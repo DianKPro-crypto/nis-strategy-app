@@ -84,7 +84,7 @@ export default {
     });
 
     /* le pied du mur : sol, fer ouvert, empreintes */
-    scene.add(ctx.ground({ size: 80, segments: 48, heightFn: (x, z) => 0.03 * ctx.noise.fbm2(x * 0.4, z * 0.4, 3), material: soil(ctx, { stops: STONE, repeat: 44, seed: 31 }) }));
+    scene.add(ctx.ground({ size: 80, segments: 48, heightFn: (x, z) => 0.03 * ctx.noise.fbm2(x * 0.4, z * 0.4, 3), material: soil(ctx, { stops: ["#B8754A", "#D09462"], repeat: 70, seed: 31, scale: 16, normal: 0.5 }) }));
     const iron = new THREE.MeshStandardMaterial({ color: "#2B2623", roughness: 0.62, metalness: 0.85 });
     const fer = new THREE.Group();
     const half = (rot) => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.021, 10, 28, Math.PI), iron); m.rotation.set(-Math.PI / 2, 0, rot); m.castShadow = true; return m; };

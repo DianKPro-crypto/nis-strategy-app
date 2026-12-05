@@ -25,7 +25,7 @@ OVERLAYS = {
             (140, 700, "italic", ["qui", "repousse"]),
         ]),
         dict(id="b", top=1180, start=2.8, end=5.6, scrim=0.55, lines=[
-            (132, 400, "italic", ["patiemment"]),
+            (132, 600, "italic", ["patiemment"]),
             (144, 800, "italic", ["obstinément"]),
         ]),
     ],

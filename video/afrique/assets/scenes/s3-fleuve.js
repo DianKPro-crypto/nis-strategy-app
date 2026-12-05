@@ -58,17 +58,17 @@ export default {
     const WET = [[0, "#2E140C"], [0.4, "#4E2213"], [0.75, "#6E321C"], [1, "#935033"]];
     const field = ctx.ground({ size: [70, 170], segments: [420, 120], heightFn: (x, z) => furrow(x + X0, z - 55), material: ctx.mat.laterite({ stops: WET, repeat: [22, 52], roughness: 0.9 }) });
     field.position.set(X0, 0, -55);
-    const blood = new THREE.MeshStandardMaterial({ color: "#3A070B", roughness: 0.12, metalness: 0, emissive: "#5A0E12", emissiveIntensity: 0.22, envMapIntensity: 1.4 });
+    const blood = new THREE.MeshStandardMaterial({ color: "#5A0A10", roughness: 0.5, metalness: 0, emissive: "#5A0E12", emissiveIntensity: 0.3, envMapIntensity: 0.3 });
     const flows = [];
-    const FAR = -78;
+    const FAR = -52;
     [-2, -1, 0, 1, 2].forEach((k, i) => {
       const x = X0 + k * PITCH;
       const g = new THREE.Group();
       const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5), blood);
       const head = new THREE.Mesh(new THREE.CircleGeometry(0.23, 20).rotateX(-Math.PI / 2), blood);
       g.add(strip, head);
-      g.position.set(x, -0.105, FAR);
-      flows.push({ g, strip, head, speed: [15.5, 17.5, 16.4, 18.6, 15.0][i], t0: 4.05 + [0.5, 0.05, 0.3, 0.0, 0.42][i] });
+      g.position.set(x, -0.09, FAR);
+      flows.push({ g, strip, head, speed: [10.0, 11.6, 10.7, 12.2, 9.7][i], t0: 4.05 + [0.5, 0.05, 0.3, 0.0, 0.42][i] });
       scene.add(g);
     });
     const partB = new THREE.Group();

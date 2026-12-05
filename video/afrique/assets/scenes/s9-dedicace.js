@@ -18,6 +18,7 @@ export default {
     camera.near = 0.1;
     rig.fill.intensity = 1.1; rig.fill.color.set("#FFE8C8");
     rig.fill.position.set(1, 8, PZ + 8);
+    rig.key.castShadow = false; // pas d'ombres de feuillage étirées sur le sol autour de la plaque
 
     /* la plaque : 1,05 × 1,5 m, inclinée (normale à 50° au-dessus de l'horizon), sur un bloc de latérite */
     const PW = 1.05, PH = 1.5, PX = 1200, TILT = (-50 * Math.PI) / 180;
@@ -40,7 +41,7 @@ export default {
     });
     const ORIGIN = [0.8, 0.82]; // là où la feuille se pose (coin supérieur droit, loin des lettres)
     const plateMat = engrave(ctx, ctx.mat.bronze({ color: "#3E2B1A", roughness: 0.62, patina: 0.1, repeat: 1 }), insc, {
-      fill: "#E3B34C", fillRough: 0.3, glow: 0.3, cut: "#0E0906", cutRough: 0.9, depth: 14, squares: [12, 17], jitter: 0.14, soft: 0.05, mode: 0, origin: ORIGIN, reveal: -1,
+      fill: "#E3B34C", fillRough: 0.3, glow: 0.3, cut: "#3A2616", cutRough: 0.7, depth: 14, squares: [12, 17], jitter: 0.14, soft: 0.05, mode: 0, origin: ORIGIN, reveal: -1,
     });
     const group = new THREE.Group();
     const plate = new THREE.Mesh(panelGeometry(THREE, PW, PH, { uvPerMetre: 0.9 }), plateMat);
