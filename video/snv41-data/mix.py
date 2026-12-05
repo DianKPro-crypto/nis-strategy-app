@@ -55,7 +55,8 @@ def wood(v=1.0):
 def pitch(e):
     v, i = e['v'], e['id']
     if i in ('dotA', 'dotB'):  return 62 + (v - 2074) / (3325 - 2074) * 7      # D4 → A4, monte avec le nombre d'enfants
-    if i in ('cellC', 'cellD'): return {2328: 69, 1663: 66}[v]                  # descente en majeur (A4, F#4)
+    if i in ('cellC', 'cellD', 'dotE', 'dotF'): return {2660: 71, 2328: 69, 1995: 67, 1663: 66}[v]   # descente en majeur
+    if i in ('dotM1', 'dotM2'): return {48: 72, 69: 76}[v]
     if i == 'dotS1': return 69                                                  # 39 %
     if i == 'dotS2': return 81                                                  # 93 % : une octave plus haut
     if i == 'dotV':  return 74

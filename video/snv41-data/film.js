@@ -1,5 +1,5 @@
 // « Moitié moins » — SNV Djibouti 2027-2030 v4.1, style Data Storytelling.
-// Toutes les valeurs viennent de FACTS.md (résumé stratégique v4.1). Aucun chiffre interpolé n'est tracé.
+// Toutes les valeurs viennent de FACTS.md (SNV version finale 4.1). Aucun chiffre interpolé n'est tracé.
 import * as E from './engine.js';
 import { clamp, lerp, seg, ss, eio, eo } from '/core/lib.js';
 const { P, W, H } = E;
@@ -10,20 +10,23 @@ const GOLD = '#E3B34C', BLACK = '#000000';
 let LOGO = null; export const setLogo = im => { LOGO = im; };
 
 // ---------- données (FACTS.md) ----------
-const ZD = { y2019: 2074, y2025: 3325, y2028: 2328, y2030: 1663 };
-const SHARE = { y2027: 39, y2030: 93 };
+const ZD = { y2019: 2074, y2025: 3325, y2027: 2660, y2028: 2328, y2029: 1995, y2030: 1663 };   // SNV p. 45 (cibles), p. 46 (base)
+const SHARE = { y2027: 39, y2028: 48, y2029: 69, y2030: 93 };                                  // SNV p. 67-68, tableau 14
 
 // ---------- graphique A : enfants zéro dose ----------
 const AX0 = -720, AX1 = 640, AY0 = 260, AY1 = -260;          // boîte (y vers le bas)
 const XA = yr => AX0 + (yr - 2019) / 11 * (AX1 - AX0);
 const YA = v => AY0 - v / 4000 * (AY0 - AY1);
-const pA = { a: [XA(2019), YA(ZD.y2019)], b: [XA(2025), YA(ZD.y2025)], c: [XA(2028), YA(ZD.y2028)], d: [XA(2030), YA(ZD.y2030)] };
+const pA = { a: [XA(2019), YA(ZD.y2019)], b: [XA(2025), YA(ZD.y2025)], c: [XA(2028), YA(ZD.y2028)], d: [XA(2030), YA(ZD.y2030)],
+  e: [XA(2027), YA(ZD.y2027)], f: [XA(2029), YA(ZD.y2029)] };
 const zdCol = v => E.rgb(E.rampRGB(v / ZD.y2025));               // rampe séquentielle (rouges) : couleur = valeur
 
 // ---------- graphique B : part de l'État dans les vaccins ----------
-const BX0 = 1640, BX1 = 2780, BCa = 1900, BCb = 2520;
+const BX0 = 1640, BX1 = 2780, XB = yr => 1860 + (yr - 2027) * 230, BCa = XB(2027), BCb = XB(2030);
 const YB = p => AY0 - p / 100 * (AY0 - AY1);
-const pB = { a: [BCa, YB(SHARE.y2027)], b: [BCb, YB(SHARE.y2030)] };
+const pB = { a: [BCa, YB(SHARE.y2027)], m1: [XB(2028), YB(SHARE.y2028)], m2: [XB(2029), YB(SHARE.y2029)], b: [BCb, YB(SHARE.y2030)] };
+// instant où le trait pointillé passe sur chaque point intermédiaire (même vitesse le long du trait)
+const _segT = (pts, t0, t1) => { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return L.map(l => t0 + (t1 - t0) * l / L[L.length - 1]); };
 const shCol = p => E.rgb(E.rampRGB(-p / 100));                   // rampe séquentielle (bleus)
 
 // ---------- verdict ----------
@@ -63,15 +66,19 @@ add('noteB', { type: 'text', t0: 13.4, t1: 15.0, x: pA.b[0] + 50, y: pA.b[1] - 6
 add('noteC', { type: 'text', t0: 15.4, t1: 17.4, x: AX0 + 20, y: AY1 + 40, text: '8 sur 10 vivent à Djibouti-ville', size: 50, color: P.blue });
 add('hover1', { type: 'hover', t0: 17.9, t1: 20.6, at: [pA.b[0] + 30, pA.b[1] - 30], lift: .7 });
 add('cellC', { type: 'cell', t0: 21.7, t1: 22.9, at: pA.c, v: ZD.y2028, lab: [-52, 82, 'right'] });
-add('dashBC', { type: 'line', t0: 23.0, t1: 24.2, pts: [pA.b, pA.c], dashed: true });
+add('dashBC', { type: 'line', t0: 23.0, t1: 24.2, pts: [pA.b, pA.e, pA.c], dashed: true });
+add('dotE', { type: 'tap', t0: _segT([pA.b, pA.e, pA.c], 23.0, 24.2)[1], at: pA.e, v: ZD.y2027, small: true });
 add('cellD', { type: 'cell', t0: 24.4, t1: 25.6, at: pA.d, v: ZD.y2030, lab: [0, 86, 'center'] });
-add('dashCD', { type: 'line', t0: 25.7, t1: 26.6, pts: [pA.c, pA.d], dashed: true });
+add('dashCD', { type: 'line', t0: 25.7, t1: 26.6, pts: [pA.c, pA.f, pA.d], dashed: true });
+add('dotF', { type: 'tap', t0: _segT([pA.c, pA.f, pA.d], 25.7, 26.6)[1], at: pA.f, v: ZD.y2029, small: true });
 add('brack', { type: 'line', t0: 27.0, t1: 27.8, pts: [[AX1 + 110, pA.b[1]], [AX1 + 140, pA.b[1]], [AX1 + 140, pA.d[1]], [AX1 + 110, pA.d[1]]] });
 add('half', { type: 'text', t0: 27.9, t1: 28.8, x: AX1 + 165, y: (pA.b[1] + pA.d[1]) / 2 + 26, text: '÷ 2', size: 96, color: P.blue });
 add('bxaxis', { type: 'line', t0: 33.0, t1: 34.0, pts: [[BX0 - 30, AY0], [BX1, AY0]] });
 add('byaxis', { type: 'line', t0: 33.3, t1: 34.3, pts: [[BX0 - 30, AY0], [BX0 - 30, AY1 - 20]] });
 add('dotS1', { type: 'tap', t0: 35.2, at: pB.a, v: SHARE.y2027 });
-add('slope', { type: 'line', t0: 36.4, t1: 38.4, pts: [pB.a, pB.b], dashed: true });
+add('slope', { type: 'line', t0: 36.4, t1: 38.4, pts: [pB.a, pB.m1, pB.m2, pB.b], dashed: true });
+{ const T = _segT([pB.a, pB.m1, pB.m2, pB.b], 36.4, 38.4);
+  add('dotM1', { type: 'tap', t0: T[1], at: pB.m1, v: SHARE.y2028 }); add('dotM2', { type: 'tap', t0: T[2], at: pB.m2, v: SHARE.y2029 }); }
 add('dotS2', { type: 'tap', t0: 38.6, at: pB.b, v: SHARE.y2030 });
 add('noteS', { type: 'text', t0: 39.8, t1: 41.6, x: pB.b[0] - 40, y: pB.b[1] - 64, text: 'puis 100 % après Gavi', size: 54, color: P.blue, align: 'right' });
 add('hover2', { type: 'hover', t0: 46.4, t1: 48.6, at: [vDot[0] + 40, vDot[1] - 40], lift: .9 });
@@ -208,7 +215,7 @@ export function renderFilm(g, t) {
       g.restore();
       E.setType(g, fmt(v), AX0 - 50, YA(v) + 10, { size: 28, color: P.inkSoft, align: 'right', alpha: a });
     });
-    [2019, 2025, 2028, 2030].forEach((yr, i) => E.setType(g, String(yr), XA(yr), AY0 + 46, { size: 30, color: P.ink, align: 'center', alpha: clamp(tk * 4 - i) }));
+    [2019, 2025, 2027, 2028, 2029, 2030].forEach((yr, i) => E.setType(g, String(yr), XA(yr), AY0 + 46, { size: 30, color: P.ink, align: 'center', alpha: clamp(tk * 6 - i) }));
     E.setType(g, 'enfants zéro dose', AX0 - 20, AY1 - 40, { size: 30, color: P.ink, weight: 500, alpha: tk });
   }
   // séparation passé / futur (planifié)
@@ -227,6 +234,7 @@ export function renderFilm(g, t) {
   drawText(g, S.noteB, t, z);
   drawText(g, S.noteC, t, z);
   drawLine(g, S.dashBC, t, { color: P.blue }); drawLine(g, S.dashCD, t, { color: P.blue });
+  drawTap(g, S.dotE, t, 9, zdCol(ZD.y2027)); drawTap(g, S.dotF, t, 9, zdCol(ZD.y2029));
   drawCell(g, S.cellC, t, '2 328', 'jalon 2028');
   drawCell(g, S.cellD, t, '1 663', 'cible 2030');
   drawLine(g, S.brack, t, { color: P.blue, width: 2.6 });
@@ -245,12 +253,14 @@ export function renderFilm(g, t) {
         if (p) { g.beginPath(); g.moveTo(BX0 - 30, YB(p)); g.lineTo(BX1, YB(p)); g.stroke(); } g.restore();
         E.setType(g, p + ' %', BX0 - 50, YB(p) + 10, { size: 28, color: P.inkSoft, align: 'right', alpha: a });
       });
-      E.setType(g, '2027', BCa, AY0 + 46, { size: 30, color: P.ink, align: 'center', alpha: tb });
-      E.setType(g, '2030', BCb, AY0 + 46, { size: 30, color: P.ink, align: 'center', alpha: tb });
+      [2027, 2028, 2029, 2030].forEach((yr, i) => E.setType(g, String(yr), XB(yr), AY0 + 46, { size: 30, color: P.ink, align: 'center', alpha: clamp(tb * 4 - i) }));
     }
     drawTap(g, S.dotS1, t, 16, shCol(SHARE.y2027));
     if (t > S.dotS1.t0 + .1) E.setType(g, '39 %', pB.a[0] - 34, pB.a[1] + 14, { size: 44, color: P.ink, weight: 500, align: 'right', progress: clamp((t - S.dotS1.t0 - .1) / .4) });
     drawLine(g, S.slope, t, { color: P.blue });
+    drawTap(g, S.dotM1, t, 14, shCol(SHARE.y2028)); drawTap(g, S.dotM2, t, 16, shCol(SHARE.y2029));
+    if (t > S.dotM1.t0 + .1) E.setType(g, '48 %', pB.m1[0] + 26, pB.m1[1] + 46, { size: 36, color: P.ink, weight: 500, progress: clamp((t - S.dotM1.t0 - .1) / .4) });
+    if (t > S.dotM2.t0 + .1) E.setType(g, '69 %', pB.m2[0] + 26, pB.m2[1] + 46, { size: 36, color: P.ink, weight: 500, progress: clamp((t - S.dotM2.t0 - .1) / .4) });
     drawTap(g, S.dotS2, t, 20, shCol(SHARE.y2030));
     if (t > S.dotS2.t0 + .1) E.setType(g, '93 %', pB.b[0] + 40, pB.b[1] + 16, { size: 56, color: P.blue, weight: 500, progress: clamp((t - S.dotS2.t0 - .1) / .4) });
     drawText(g, S.noteS, t, z);
