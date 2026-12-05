@@ -77,7 +77,7 @@ Aucun point bloquant. Les deux relecteurs concluent : diffusable en cercle priv�
 | Moment | Constat des relecteurs (second rendu) | Gravité | Troisième rendu |
 | --- | --- | --- | --- |
 | 34 – 44 s | le porteur est **nu** (fesse modelée de profil), mains en boules ; sous la lumière plate de midi il se lit « figurine de pâte à modeler » ; la meilleure image est la silhouette du couchant (43,5 s) | majeur | **pagne noué** (ceinture, nœud, pan sur la hanche) ; bras dans le plan du profil, **mains à plat sur la pierre** ; front, nez et mâchoire esquissés ; **contre-jour pendant tout le plan** : le soleil, bas derrière la figure, descend de 27° à 4° ; plus de saut de reflets |
-| 24 – 31 s | ESCLAVAGE est le plus petit des quatre mots (capitales de 219, 181, 140 et 110 px) ; coulées fines comme des fils : « des pancartes suspendues » | majeur | **même corps pour les quatre mots** (capitales d'environ 120 px, ESCLAVAGE le plus large et tenu le plus longtemps), chacun sur une pierre entière ; coulées de 11 à 21 px, et coulées courtes qui s'arrêtent en route |
+| 24 – 31 s | ESCLAVAGE est le plus petit des quatre mots (capitales de 219, 181, 140 et 110 px) ; coulées fines comme des fils : « des pancartes suspendues » | majeur | **même corps pour les quatre mots** (capitales de 115 px mesurées sur le rendu, ESCLAVAGE le plus large et tenu le plus longtemps), chacun sur une pierre entière ; coulées de 10 à 13 px (mesurées), et coulées courtes qui s'arrêtent en route |
 | 18 – 31 s | deux rouges : coulées « brique » dans le champ, presque noires sur le mur | majeur | le mur reprend le **grenat du champ** (il reste rouge dans l'ombre de la taille) |
 | 24 – 34 s | la pierre se lit « panneau de liège » | majeur | grain plus fin, tons resserrés, une teinte légère par pierre ; reste une matière calculée (§ 3) |
 | 32 – 34 s | empreintes « autocollants », ombres de la chaîne décalées (elle flotte) | majeur | empreintes **en creux** (un bord s'éclaire, l'autre s'ombre), semelle d'un seul tenant ; sol aplani : le fer et les maillons reposent dans le sable |
@@ -146,18 +146,22 @@ dédié avant diffusion publique. La signature (79,25 – 83,75 s) joue presque 
 
 ## 6. Fichiers livrés
 
-Dans `renders/` (dossier hors dépôt : les fichiers sont remis directement).
+Dans `renders/` (dossier hors dépôt : les fichiers sont remis directement). Tailles en mégaoctets décimaux.
 
-**Second rendu (remis le 5 décembre 2026).** Mesuré avec `ffprobe`, `blackdetect` et `volumedetect`.
+**Troisième rendu (5 décembre 2026) — la version à diffuser.** Mesuré avec `ffprobe`, `blackdetect` et `volumedetect` ;
+84 images (une par seconde) extraites du fichier et relues.
 
 | Fichier | Format | Durée | Taille | Usage |
 | --- | --- | --- | --- | --- |
-| `afrique-mon-afrique_hommage-david-diop_9x16.mp4` | 1080 × 1920, 24 i/s, H.264 High, AAC 48 kHz stéréo, 2010 images | 83,75 s | 662,8 Mo | master (archive) |
-| `…_9x16_HD.mp4` | 1080 × 1920, H.264 plafonné à 8 Mb/s, AAC 192 kb/s | 83,75 s | 71,7 Mo | projection, envoi par courriel ou lien |
-| `…_9x16_whatsapp.mp4` | 720 × 1280, H.264 1,5 Mb/s, AAC 128 kb/s | 83,75 s | 15,8 Mo | WhatsApp (Statut : moins de 90 s) |
-| `…_9x16_HD_musique-basse-pour-voix.mp4` | comme la HD, musique baissée de 11 dB | 83,75 s | 71,7 Mo | lit musical pour poser la voix |
+| `afrique-mon-afrique_hommage-david-diop_9x16_v3.mp4` | 1080 × 1920, 24 i/s, H.264 High, AAC 48 kHz stéréo, 2010 images | 83,75 s | 702,2 Mo | master (archive) |
+| `…_9x16_v3_whatsapp.mp4` | 720 × 1280, H.264 1,5 Mb/s, AAC 128 kb/s, 2010 images | 83,75 s | 15,6 Mo | WhatsApp (Statut : moins de 90 s) |
+| `…_9x16_v3_HD.mp4` | 1080 × 1920, H.264 plafonné à 8 Mb/s, AAC 192 kb/s | 83,75 s | @@HD3@@ | projection, envoi par courriel ou lien |
+| `…_9x16_v3_HD_musique-basse-pour-voix.mp4` | comme la HD, musique baissée de 11 dB | 83,75 s | @@HD3@@ | lit musical pour poser la voix |
 
-Seule plage noire : 77,92 – 79,46 s (le silence voulu avant la signature). Niveau sonore : moyenne −17,3 dB, crête −2,3 dB.
+- Écran noir : 77,92 – 79,3 s (le silence voulu après l'épitaphe) ; la ligne « Un hommage présenté par » est seule à l'écran jusqu'à 79,95 s, puis le logo.
+- Niveau sonore : moyenne −17,3 dB, crête −2,3 dB (identique au second rendu : la musique n'a pas changé).
+- `npx hyperframes check --json` sur le projet du troisième rendu : `ok: true`, 0 erreur, 0 avertissement (lint, exécution, mise en page, contraste 6/6, 51 échantillons d'image, audio).
+- Mesuré sur les images du rendu : capitales des quatre mots du mur 115 px ; coulées 10 à 13 px.
 
-**Troisième rendu.** En cours au moment de cette révision du fichier ; ses données (durée, taille, contrôles) sont ajoutées ici dès la fin du rendu.
-
+**Second rendu (même jour, remplacé par le troisième).** Master 695,0 Mo ; HD 71,7 Mo ; WhatsApp 15,8 Mo ; lit de voix 71,7 Mo.
+Même durée, même format. Il reste dans `renders/` sous les noms sans `_v3`.
