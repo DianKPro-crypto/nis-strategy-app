@@ -25,7 +25,7 @@ export default {
     scene.fog = new THREE.FogExp2("#E0CDB0", 0.0);
     const rig = ctx.lightRig(scene, {
       center: [0, 1, 1.5],
-      key: { color: "#FFF1DC", intensity: 3.7, dir: sunDir, shadow: true, shadowSize: 2048, shadowBox: 4.6, shadowFar: 80, bias: -0.0005, normalBias: 0.012 },
+      key: { color: "#FFF1DC", intensity: 3.7, dir: sunDir, shadow: true, shadowSize: 2048, shadowBox: 4.6, shadowFar: 80, bias: -0.0005, normalBias: 0.02 },
       fill: { color: "#D9B48A", intensity: 0.45, dir: [0.3, -0.6, 0.7] },
       hemi: { sky: "#B9C6D2", ground: "#C9A27A", intensity: 0.7 },
     });
@@ -170,7 +170,7 @@ export default {
         const flat = Math.abs(pts[i][1] - pts[i - 1][1]) < 1e-6; // dans un joint : plus étroit, plus sombre (le liquide s'y attarde)
         if (L[i] - L[i - 1] < 1e-4) continue;
         seg(pts[i - 1][0], pts[i - 1][1] - (flat ? 0.012 : 0), pts[i][0], pts[i][1] - (flat ? 0.012 : 0), flat ? 0.034 : hAt(L[i - 1]), flat ? 0.034 : hAt(L[i]), tAt(L[i - 1]), tAt(L[i]) + 0.02,
-          i === 1 ? 0 : str * aAt(L[i - 1]) * (flat ? 1.2 : 1), str * aAt(L[i]) * (flat ? 1.2 : 1), seed + i * 0.37);
+          i === 1 ? 0 : str * aAt(L[i - 1]) * (flat ? 1.2 : 1), str * aAt(L[i]) * (flat ? 1.2 : 1), (flat ? -1 : 1) * (seed + i * 0.37));
       }
     };
     const feet = []; // où les traînées d'ESCLAVAGE touchent le sable
@@ -212,7 +212,7 @@ float sN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(sH(i), sH(i + vec2(1.0, 0.0)), f.x), mix(sH(i + vec2(0.0, 1.0)), sH(i + vec2(1.0, 1.0)), f.x), f.y); }`)
         .replace("#include <opaque_fragment>", `#include <opaque_fragment>
 {
-  float a = vSt.x, d = vSt.y, len = vSt.z, seed = vSt.w;
+  float a = vSt.x, d = vSt.y, len = vSt.z, seed = abs(vSt.w), flatS = step(vSt.w, 0.0);
   float p = clamp((uT - vTm.x) / max(0.001, vTm.y - vTm.x), 0.0, 1.0);
   float n1 = sN(vec2(d * 5.0, seed * 3.1)), n2 = sN(vec2(a * 3.0 + seed, d * 0.8)), n3 = sN(vec2(a * 9.0 + seed * 2.0, d * 2.2));
   float aa = abs(a + 0.26 * (n1 - 0.5));
@@ -222,6 +222,7 @@ float sN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   float front = 1.0 - smoothstep(fr - 0.22, fr, d);
   float fade = mix(vTm.z, vTm.w, d / len);
   float al = clamp((0.56 * prof + 0.2 * core) * (0.72 + 0.4 * n2) * (0.86 + 0.28 * n3) * front * fade * step(0.0005, p), 0.0, 1.0);
+  al *= mix(1.0, smoothstep(0.0, 0.035, d) * smoothstep(0.0, 0.035, len - d), flatS); // dans un joint : les deux bouts s'estompent (plus de rectangle)
   gl_FragColor = vec4(mix(vec3(1.0), uTint, al), 1.0);
 }`);
     };
