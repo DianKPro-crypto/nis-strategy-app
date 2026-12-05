@@ -30,10 +30,12 @@
       right: -60px;
       top: -90px;
       bottom: -90px;
+      /* Strong because this demo sits on a bright dawn sky (gold on it must reach 3:1). On a dark area of the
+         3D picture — where the film puts its text — 0.35 or less is enough. */
       background: radial-gradient(
         ellipse 54% 52% at 50% 50%,
-        rgba(11, 11, 12, 0.5) 0%,
-        rgba(11, 11, 12, 0.3) 50%,
+        rgba(11, 11, 12, 0.66) 0%,
+        rgba(11, 11, 12, 0.5) 48%,
         rgba(11, 11, 12, 0) 100%
       );
     }
@@ -165,7 +167,13 @@
 
     // ---- block 1: title --------------------------------------------------------
     if (COVER) {
-      tl.fromTo("#t-demo-titre-text", { scale: 1 }, { scale: 1.035, duration: 7.8, ease: "none" }, 0); // slow breath, no entrance
+      // No entrance: the title is complete on frame 0. Put the words in the exit's start state NOW — otherwise they
+      // carry no inline style until the exit tween has rendered once, and a seek that comes back from later
+      // (snapshot --at 30,5) finds them with GSAP's inline transform: same picture, different bytes on the glyph edges.
+      gsap.set(".t-demo-tw", ON);
+      // No slow "breath" (continuous scale tween) on the text either: measured, the pixels of a text block that is
+      // being scaled depend on what Chrome drew before (up to 2/255 in the shadows between two seek histories).
+      // The 3D camera moves behind the title; that is the life of the shot.
     } else {
       tl.fromTo("#t-demo-titre-scrim", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "sine.out" }, 0.1);
       wordsIn(".t-demo-tw", 0.2, 0.11);

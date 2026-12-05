@@ -1623,7 +1623,7 @@ function makeCtx(renderer) {
    */
   function silhouette(shape, { depth = 0.25, bevel = 0.03, bevelSegments = 2, curveSegments = 10, smooth = false, holes = null, material = null } = {}) {
     let sh = shape;
-    if (!(shape && shape.isShape)) {
+    if (Array.isArray(shape)) { // (THREE.Shape has no .isShape flag in r171 -> test the array form instead)
       const pts = shape.map((p) => new THREE.Vector2(p[0], p[1]));
       sh = new THREE.Shape();
       if (smooth) {
@@ -1680,7 +1680,7 @@ function makePlaceholder(ctx, id, err) {
     }
     c.fillText(line, w / 2, y);
   }, 1024, 1024);
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ map: texture, transparent: true }));
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 4.3), new THREE.MeshBasicMaterial({ map: texture, transparent: true })); // fits the 9:16 frame
   label.position.set(0, 3.4, 0);
   scene.add(label);
   const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 200);
@@ -1808,14 +1808,17 @@ export async function boot({ canvas, manifest = "./scenes/manifest.js", duration
     if (!s.building) {
       s.building = (async () => {
         const t0 = performance.now();
-        try {
-          if (!s.def) throw s.err || new Error("import failed");
-          const inst = await s.def.build(ctx, s.params || {});
-          if (!inst || !inst.scene || !inst.camera) throw new Error("build() must return {scene, camera, update}");
-          if (typeof inst.update !== "function") inst.update = () => {};
-          s.inst = inst;
-        } catch (err) {
-          swapToPlaceholder(s, err);
+        // a scene already swapped for its placeholder (it threw in update) is only compiled again, never rebuilt
+        if (!(s.inst && s.inst.isPlaceholder)) {
+          try {
+            if (!s.def) throw s.err || new Error("import failed");
+            const inst = await s.def.build(ctx, s.params || {});
+            if (!inst || !inst.scene || !inst.camera) throw new Error("build() must return {scene, camera, update}");
+            if (typeof inst.update !== "function") inst.update = () => {};
+            s.inst = inst;
+          } catch (err) {
+            swapToPlaceholder(s, err);
+          }
         }
         // compile every program for the linear scene target, then one throwaway draw + readback
         for (let attempt = 0; attempt < 2; attempt++) {
@@ -1913,7 +1916,6 @@ export async function boot({ canvas, manifest = "./scenes/manifest.js", duration
     if (pl.b.building === null) await ensureBuilt(pl.b);
     if (lastKey === T) return; // this exact frame is already on the canvas
     drawFrame(T);
-    console.warn("[afrique-trace] drawn " + T); // TEMP-TRACE
     if ((pl.a && pl.a.building === null) || pl.b.building === null) {
       // a scene blew up inside update(): its placeholder was swapped in, compile it and redraw
       return renderAt(T);
@@ -1942,7 +1944,6 @@ export async function boot({ canvas, manifest = "./scenes/manifest.js", duration
     return running;
   }
   window.addEventListener("hf-seek", (e) => {
-    console.warn("[afrique-trace] seek " + e.detail.time); // TEMP-TRACE
     const p = seek(e.detail.time);
     if (e.detail.waitUntil) e.detail.waitUntil(p);
   });
