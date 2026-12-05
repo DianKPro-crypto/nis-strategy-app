@@ -1,0 +1,294 @@
+/* DIAN K. PRO Cleanup — français (langue par défaut) */
+
+/* Général */
+"app.productSuffix" = "CLEANUP";
+"common.ok" = "OK";
+"common.cancel" = "Annuler";
+"common.close" = "Fermer";
+"common.backToDashboard" = "Retour au tableau de bord";
+"common.measuring" = "Mesure en cours…";
+"common.unavailable" = "Indisponible";
+
+/* Menu de l’application */
+"menu.about" = "À propos de DIAN K. PRO Cleanup";
+
+/* Tableau de bord */
+"dashboard.badge.readOnly" = "Analyse en lecture seule";
+"dashboard.cleanButton" = "Nettoyer";
+"dashboard.cleanButton.hint" = "Lance une analyse en lecture seule. Rien n’est supprimé sans votre accord.";
+"dashboard.cleanSubtitle" = "Analyse en lecture seule · rien n’est supprimé sans votre accord";
+"dashboard.storage.title" = "Stockage";
+"dashboard.storage.available" = "%1$@ disponibles sur %2$@";
+"dashboard.storage.availableOf" = "disponibles sur %@";
+"dashboard.storage.used" = "%@ utilisés";
+"dashboard.storage.unavailable" = "Informations de stockage indisponibles pour le moment.";
+"dashboard.storage.a11y" = "Stockage, volume %1$@ : %2$@ disponibles sur %3$@.";
+"dashboard.memory.title" = "Mémoire";
+"dashboard.memory.installed" = "%@ installés";
+"dashboard.memory.empty" = "Aucune application mesurable pour le moment.";
+"dashboard.memory.partial" = "Certains processus système ne peuvent pas être mesurés.";
+"dashboard.memory.row.a11y" = "%1$@ : %2$@ de la mémoire, %3$@.";
+"dashboard.lastCleanup.title" = "Dernier nettoyage";
+"dashboard.lastCleanup.summary" = "%1$@ · %2$@ libérés";
+"dashboard.lastCleanup.none" = "Aucun nettoyage effectué pour l’instant.";
+"dashboard.history" = "Historique";
+"dashboard.settings" = "Réglages";
+"dashboard.about" = "À propos";
+
+/* Analyse */
+"scanning.title" = "Analyse en cours";
+"scanning.subtitle" = "Lecture seule : rien n’est modifié pendant l’analyse.";
+"scanning.step.temp" = "Fichiers temporaires inutilisés depuis plus de %ld jours, dans votre dossier temporaire personnel";
+"scanning.step.browsers" = "Navigateurs ouverts par des outils de test automatisés";
+"scanning.step.readOnly" = "Votre navigateur personnel et vos fenêtres actives restent protégés";
+"scanning.a11y" = "Analyse en cours";
+"scanning.cancel.hint" = "Interrompt l’analyse. Rien n’a été modifié.";
+
+/* Exécution */
+"executing.title" = "Nettoyage en cours";
+"executing.stoppingTitle" = "Arrêt en cours";
+"executing.count" = "%1$ld sur %2$ld éléments traités";
+"executing.preparing" = "Préparation…";
+"executing.stop" = "Arrêter";
+"executing.stopping" = "Arrêt…";
+"executing.stop.explanation" = "Si vous arrêtez, les éléments pas encore traités seront laissés intacts.";
+"executing.a11y" = "%1$ld sur %2$ld éléments traités. Élément en cours : %3$@";
+
+/* Échec */
+"failed.title" = "Opération interrompue";
+"failed.nothingChanged" = "Aucune modification n’a été effectuée.";
+
+/* Barre des menus */
+"menubar.disk" = "Stockage";
+"menubar.disk.value" = "%@ disponibles";
+"menubar.topApp" = "Application la plus gourmande";
+"menubar.topApp.value" = "%1$@ · %2$@";
+"menubar.clean" = "Nettoyer…";
+"menubar.clean.hint" = "Ouvre la fenêtre principale de DIAN K. PRO Cleanup.";
+"menubar.quit" = "Quitter";
+
+/* Réglages */
+"settings.section.general" = "Général";
+"settings.menuBar" = "Afficher l’icône dans la barre des menus";
+"settings.menuBar.hint" = "L’application reste disponible dans la barre des menus après la fermeture de la fenêtre.";
+"settings.launchAtLogin" = "Ouvrir à l’ouverture de session";
+"settings.launchAtLogin.requiresApproval" = "À autoriser dans Réglages Système › Ouverture.";
+"settings.launchAtLogin.openSettings" = "Ouvrir les Réglages";
+"settings.launchAtLogin.error" = "Impossible de modifier ce réglage : %@";
+"settings.section.rules" = "Règles de sécurité";
+"settings.rules.tempFolder" = "Dossier analysé";
+"settings.rules.tempFolder.rejected" = "Refusé par sécurité : %@";
+"settings.rules.threshold" = "Ancienneté minimale";
+"settings.rules.threshold.value" = "Strictement plus de %ld jours";
+"settings.rules.browsers" = "Navigateurs";
+"settings.rules.browsers.value" = "Seules les instances ouvertes de façon fiable par un outil de test sont proposées, et fermées poliment (jamais de fermeture forcée). Safari : information uniquement.";
+"settings.rules.protection" = "Toujours protégés";
+"settings.rules.protection.value" = "Votre navigateur personnel, la fenêtre active ou utilisée depuis moins de 5 minutes, les fichiers ouverts, verrouillés ou appartenant à un autre utilisateur.";
+"settings.rules.footer" = "Ces règles sont fixes. En cas de doute, l’élément est protégé.";
+"settings.section.history" = "Historique";
+"settings.history.count" = "Rapports conservés";
+"settings.history.count.value" = "%1$ld sur %2$ld";
+"settings.history.clear" = "Effacer l’historique…";
+"settings.history.clear.confirmTitle" = "Effacer l’historique des nettoyages ?";
+"settings.history.clear.message" = "Les rapports enregistrés sur ce Mac seront supprimés. Vos fichiers ne sont pas concernés.";
+"settings.history.clear.confirm" = "Effacer l’historique";
+
+/* À propos */
+"about.windowTitle" = "À propos";
+"about.version" = "Version %1$@ (%2$@)";
+"about.privacy.title" = "Confidentialité";
+"about.privacy.local" = "Tout reste sur votre Mac : analyse, rapports et historique.";
+"about.privacy.noNetwork" = "Aucune connexion réseau.";
+"about.privacy.noTelemetry" = "Aucune télémétrie, aucun suivi.";
+"about.privacy.consent" = "Rien n’est supprimé ni fermé sans votre accord explicite.";
+
+/* Export et erreurs */
+"export.panel.title" = "Exporter le rapport";
+"error.title" = "Une erreur est survenue";
+"error.export" = "Le rapport n’a pas pu être exporté.";
+"error.historySave" = "Le nettoyage est terminé, mais le rapport n’a pas pu être ajouté à l’historique.";
+"error.historyClear" = "L’historique n’a pas pu être effacé.";
+
+/* Écrans provisoires (remplacés par les écrans Revue, Rapport et Historique) */
+"review.placeholder.title" = "Vérification";
+"review.placeholder.summary" = "%1$ld éléments temporaires (%2$@) et %3$ld navigateurs de test sélectionnés.";
+"review.placeholder.confirm" = "Confirmer le nettoyage";
+"report.placeholder.title" = "Nettoyage terminé";
+"report.placeholder.exportJSON" = "Exporter en JSON";
+"report.placeholder.exportCSV" = "Exporter en CSV";
+"history.placeholder.title" = "Historique";
+
+/* Pluriels : en français, 0 se met au singulier */
+"plural.zeroIsSingular" = "1";
+
+/* Revue — vérification avant nettoyage */
+"review.eyebrow" = "Vérification";
+"review.title" = "Vérifiez avant de nettoyer";
+"review.subtitle" = "Rien n’a encore été modifié. Décochez ce que vous souhaitez garder : seuls les éléments cochés seront traités, après votre confirmation.";
+"review.chip.windows.one" = "%ld fenêtre de test";
+"review.chip.windows.other" = "%ld fenêtres de test";
+"review.chip.temp.one" = "%ld élément temporaire";
+"review.chip.temp.other" = "%ld éléments temporaires";
+"review.chip.bytes" = "%@ à libérer";
+"review.notices.a11y" = "Informations sur l’analyse";
+"review.stale.message" = "Cette analyse date de plus de 10 minutes. Pour un résultat à jour, relancez l’analyse.";
+"review.stale.rescan" = "Analyser à nouveau";
+"review.empty.title" = "Rien à nettoyer";
+"review.empty.message" = "Aucun fichier temporaire inutilisé depuis plus de 7 jours et aucune fenêtre de test identifiée avec certitude. Votre Mac est déjà propre ; les éléments protégés restent consultables ci-dessous.";
+"review.browsers.title" = "Navigateurs de test";
+"review.browsers.subtitle" = "Ouverts par des outils de test automatisés et identifiés avec certitude. Ils seront fermés poliment, jamais de force.";
+"review.temp.title" = "Fichiers temporaires (plus de 7 jours)";
+"review.temp.subtitle" = "Dans votre dossier temporaire personnel uniquement. Chaque élément est revérifié juste avant sa suppression.";
+"review.temp.sort" = "Trier par";
+"review.temp.sort.size" = "Taille";
+"review.temp.sort.date" = "Date";
+"review.temp.sort.help" = "Trier par taille (les plus gros d’abord) ou par date (les plus anciens d’abord)";
+"review.temp.inactiveDays.one" = "Inactif depuis %ld jour";
+"review.temp.inactiveDays.other" = "Inactif depuis %ld jours";
+"review.temp.folderFiles.one" = "Dossier · %ld fichier";
+"review.temp.folderFiles.other" = "Dossier · %ld fichiers";
+"review.temp.row.a11y" = "%1$@, %2$@, %3$@, modifié le %4$@. Emplacement : %5$@";
+"review.section.selectedCount" = "%1$ld sur %2$ld sélectionnés";
+"review.selectAll" = "Tout sélectionner";
+"review.selectNone" = "Tout désélectionner";
+"review.row.toggle.hint" = "Coche ou décoche cet élément. Rien n’est fait avant votre confirmation.";
+"review.browser.identifier" = "PID %1$ld · lancé %2$@";
+"review.browser.why" = "Pourquoi :";
+"review.browser.certain" = "Identifié avec certitude";
+"review.browser.row.a11y" = "%1$@, %2$@, %3$@. Pourquoi : %4$@. %5$@";
+"review.protected.title" = "Protégés — jamais touchés (%ld)";
+"review.protected.hint" = "Affiche les éléments protégés et la raison de leur protection.";
+"review.protected.badge" = "Protégé";
+"review.protected.browsers" = "Navigateurs protégés (%ld)";
+"review.protected.group" = "%1$@ (%2$ld)";
+"review.protected.more.one" = "… et %ld autre";
+"review.protected.more.other" = "… et %ld autres";
+"review.protected.limit" = "Affichage limité aux %ld premiers éléments ; les nombres ci-dessus restent exacts.";
+"review.protected.none" = "Aucun élément protégé lors de cette analyse.";
+"review.protected.browser.a11y" = "Protégé : %1$@, %2$@. %3$@";
+"review.protected.temp.a11y" = "Protégé : %1$@. %2$@";
+"review.bottom.nothingYet" = "Rien n’a encore été modifié";
+"review.cancel.hint" = "Revient au tableau de bord sans rien modifier.";
+"review.cleanSelection" = "Nettoyer la sélection";
+"review.cleanSelection.hint" = "Ouvre un récapitulatif à confirmer. Rien n’est fait avant votre confirmation.";
+"review.confirm.title" = "Confirmer le nettoyage ?";
+"review.confirm.tempItems.one" = "%ld élément temporaire";
+"review.confirm.tempItems.other" = "%ld éléments temporaires";
+"review.confirm.temp" = "Supprimer %1$@ (%2$@) de votre dossier temporaire.";
+"review.confirm.browsers.one" = "Fermer poliment %ld navigateur de test.";
+"review.confirm.browsers.other" = "Fermer poliment %ld navigateurs de test.";
+"review.confirm.protection" = "Votre navigateur personnel, vos fenêtres actives et les éléments protégés ne sont pas touchés.";
+"review.confirm.definitive" = "Cette action est définitive pour les fichiers temporaires.";
+"review.confirm.action" = "Nettoyer";
+
+/* Navigateurs */
+"browser.family.other" = "Navigateur";
+"browser.tool.devTools" = "DevTools (CDP)";
+"browser.tool.unknown" = "outil d’automatisation";
+"browser.identifier" = "PID %1$ld · lancé %2$@";
+"browser.headless" = "Sans fenêtre (headless)";
+"browser.visibleWindows.one" = "%ld fenêtre visible";
+"browser.visibleWindows.other" = "%ld fenêtres visibles";
+
+/* Signaux d’automatisation */
+"signal.enableAutomationFlag" = "lancé en mode automatisation";
+"signal.remoteDebuggingPipe" = "piloté par un outil via un canal de contrôle privé";
+"signal.remoteDebuggingPort" = "port de pilotage à distance ouvert";
+"signal.temporaryProfile" = "profil jetable dans un dossier temporaire";
+"signal.testingBinary" = "navigateur de test (installé par un outil de test)";
+"signal.driverParent" = "lancé par un pilote de test (WebDriver)";
+"signal.marionette" = "pilotage Firefox Marionette actif";
+"signal.playwrightJuggler" = "version de test Playwright";
+"signal.headless" = "fonctionne sans fenêtre";
+
+/* Raisons de protection */
+"skip.tooRecent" = "Utilisé il y a moins de 7 jours";
+"skip.symlink" = "Lien symbolique : jamais suivi ni supprimé";
+"skip.unsupportedFileType" = "Élément système (socket, canal ou périphérique) : jamais touché";
+"skip.notOwnedByUser" = "Appartient à un autre utilisateur";
+"skip.openByProcess" = "Ouvert par une application en cours d’utilisation";
+"skip.protectedFlag" = "Verrouillé ou protégé par le système";
+"skip.outsideAuthorizedRoot" = "En dehors de votre dossier temporaire autorisé";
+"skip.unreadable" = "Informations illisibles : protégé par prudence";
+"skip.directoryHasIneligibleContent" = "Dossier contenant des éléments récents ou protégés";
+"skip.crossesDevice" = "Situé sur un autre volume";
+"skip.changedSinceScan" = "Modifié depuis l’analyse";
+"skip.rootNotAuthorized" = "Dossier temporaire refusé par les contrôles de sécurité";
+"skip.personalBrowser" = "Votre navigateur personnel";
+"skip.ambiguousAutomation" = "Origine incertaine : protégé par prudence";
+"skip.activelyUsed" = "Fenêtre au premier plan en ce moment";
+"skip.recentlyActive" = "Utilisé il y a moins de 5 minutes";
+"skip.activityUnknown" = "Fenêtres visibles : activité récente inconnue, protégé par prudence — relancez dans quelques minutes";
+"skip.safariInfoOnly" = "Safari automatisé : signalé à titre d’information, jamais fermé";
+"skip.notSupported" = "Détection non fiable dans ce cas : protégé par prudence";
+"skip.deselectedByUser" = "Décoché par vous";
+"skip.cancelled" = "Nettoyage interrompu avant cet élément";
+
+/* Informations d’analyse */
+"notice.safariAutomationDetected" = "Une automatisation de Safari est en cours. Elle est signalée à titre d’information uniquement : Safari n’est jamais fermé par DIAN K. PRO Cleanup.";
+"notice.agentControlledPersonalBrowser" = "Des agents IA pilotent votre Chrome personnel : ces fenêtres ne peuvent pas être distinguées des vôtres et sont protégées.";
+"notice.processInfoPartiallyUnavailable" = "Certaines informations sur les applications ouvertes sont indisponibles. Les navigateurs concernés sont protégés par prudence.";
+"notice.tempRootRejected" = "Votre dossier temporaire n’a pas passé les contrôles de sécurité : il n’a pas été analysé et rien n’y sera supprimé.";
+
+/* Rapport */
+"report.eyebrow" = "Nettoyage terminé";
+"report.eyebrow.historical" = "Rapport de nettoyage";
+"report.hero.freed" = "%@ libérés";
+"report.disk.available" = "Espace disque disponible : %1$@ sur %2$@";
+"report.disk.unavailable" = "Espace disque disponible : indisponible";
+"report.cancelled" = "Nettoyage interrompu : les éléments restants n’ont pas été touchés.";
+"report.metric.tempDeleted" = "Fichiers temporaires supprimés";
+"report.metric.tempItems.one" = "%ld élément sélectionné supprimé";
+"report.metric.tempItems.other" = "%ld éléments sélectionnés supprimés";
+"report.metric.browsersClosed" = "Fenêtres de test fermées";
+"report.metric.notResponding.one" = "%ld sans réponse (laissée ouverte)";
+"report.metric.notResponding.other" = "%ld sans réponse (laissées ouvertes)";
+"report.metric.protectedSkipped" = "Éléments protégés / ignorés";
+"report.metric.deselected.one" = "+ %ld décoché par vous";
+"report.metric.deselected.other" = "+ %ld décochés par vous";
+"report.metric.protectedSkipped.help" = "Protégés par les règles : %1$ld · Ignorés à l’exécution : %2$ld · Décochés par vous : %3$ld · Navigateurs sans réponse : %4$ld";
+"report.metric.duration" = "Durée";
+"report.metric.date" = "Date et heure";
+"report.memory.title" = "Les 5 programmes qui utilisent le plus de mémoire";
+"report.memory.partial" = "Mesure partielle";
+"report.failures.one" = "%ld élément n’a pas pu être traité";
+"report.failures.other" = "%ld éléments n’ont pas pu être traités";
+"report.export" = "Exporter";
+"report.export.hint" = "Enregistre ce rapport sur votre Mac, au format PDF, JSON ou CSV.";
+"report.export.pdf" = "PDF…";
+"report.export.json" = "JSON…";
+"report.export.csv" = "CSV…";
+"report.done" = "Terminé";
+"report.back" = "Retour";
+
+/* Historique */
+"history.title" = "Historique";
+"history.subtitle" = "Les %ld derniers nettoyages, conservés uniquement sur ce Mac.";
+"history.empty.title" = "Aucun nettoyage pour l’instant";
+"history.empty.message" = "Après chaque nettoyage, son rapport apparaîtra ici.";
+"history.row.files.one" = "%ld fichier supprimé";
+"history.row.files.other" = "%ld fichiers supprimés";
+"history.row.browsers.one" = "%ld fenêtre fermée";
+"history.row.browsers.other" = "%ld fenêtres fermées";
+"history.row.protected.one" = "%ld protégé ou ignoré";
+"history.row.protected.other" = "%ld protégés ou ignorés";
+"history.row.cancelled" = "Interrompu";
+"history.row.hint" = "Affiche le détail de ce rapport.";
+"history.row.a11y" = "%1$@ : %2$@. %3$@";
+
+/* Rapport PDF */
+"pdf.title" = "Rapport de nettoyage";
+"pdf.metric.deselected" = "Décochés par vous";
+"pdf.metric.notResponding" = "Navigateurs sans réponse";
+"pdf.memory.program" = "Programme";
+"pdf.memory.memory" = "Mémoire";
+"pdf.memory.percent" = "% RAM";
+"pdf.counts.title" = "Détail des éléments";
+"pdf.counts.tempItems" = "Éléments temporaires supprimés";
+"pdf.counts.tempFiles" = "Fichiers supprimés (dossiers inclus)";
+"pdf.counts.browsersClosed" = "Navigateurs de test fermés";
+"pdf.counts.protected" = "Protégés par les règles (jamais proposés)";
+"pdf.counts.skipped" = "Ignorés à l’exécution (modifiés, interrompus, en échec)";
+"pdf.counts.failures" = "Échecs";
+"pdf.generated" = "Généré le %@";
+"pdf.privacy" = "Rapport généré localement par DIAN K. PRO Cleanup. Aucune donnée n’a quitté ce Mac.";
