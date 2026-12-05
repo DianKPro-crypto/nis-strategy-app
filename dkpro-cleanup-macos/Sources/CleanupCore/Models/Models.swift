@@ -370,3 +370,6 @@ public struct CleanupReport: Codable, Hashable, Sendable, Identifiable {
         self.failures = failures; self.wasCancelled = wasCancelled; self.results = results
     }
 }
+
+// Lets validation helpers return `Result<_, SkipReason>`.
+extension SkipReason: Error {}
