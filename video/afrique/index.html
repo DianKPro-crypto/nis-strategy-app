@@ -1,61 +1,63 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=1920, height=1080" />
+    <meta name="viewport" content="width=1080, height=1920" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script type="importmap">
+      { "imports": { "three": "./assets/vendor/three.module.min.js", "three/addons/": "./assets/vendor/jsm/" } }
+    </script>
     <style>
-      /* Placeholders: replace all three with the film's own palette and display face. */
-      :root {
-        --ground: #000;
-        --ink: #ffffff;
-        --font-display: sans-serif;
-      }
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        margin: 0;
-        width: 1920px;
-        height: 1080px;
-        overflow: hidden;
-        background: var(--ground);
-      }
-      #root {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-family: var(--font-display);
-      }
-      #title {
-        color: var(--ink);
-        font-size: 72px;
-        font-weight: 600;
-        letter-spacing: -0.03em;
-      }
+      /* Film fonts, vendored (OFL): the full Latin set, so canvas-drawn inscriptions get é, è, ’ and – too. */
+      @font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 400 900; font-display: block; src: url("assets/fonts/playfair-display-latin-wght-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 400 900; font-display: block; src: url("assets/fonts/playfair-display-latin-wght-italic.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: block; src: url("assets/fonts/inter-latin-wght-normal.woff2") format("woff2"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0c; }
+      #gl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 0; }
+      /* Declares the two film families so HyperFrames injects their @font-face; the 3D engine's
+         canvas text (ctx.tex.textPlane) can then load them by name. Never shown. */
+      #font-anchor { position: absolute; left: -9999px; top: 0; font-family: "Playfair Display", "Inter", serif; }
     </style>
   </head>
   <body>
-    <div
-      id="root"
-      data-composition-id="main"
-      data-start="0"
-      data-duration="10"
-      data-width="1920"
-      data-height="1080"
-    >
-      <h1 id="title" class="clip" data-start="0" data-duration="10" data-track-index="0">Title</h1>
+    <!-- AFRIQUE — hommage à David Diop. 9:16, 24 i/s, 78 s de film 3D + outro Dian K Pro (4,5 s). -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="82.5" data-fps="24" data-width="1080" data-height="1920">
+      <!-- 3D: one canvas for the whole film. The engine draws it on every hf-seek (assets/engine.js, ENGINE.md). -->
+      <canvas id="gl" class="clip" data-start="0" data-duration="78" data-track-index="0" width="1080" height="1920" data-layout-allow-overflow></canvas>
+
+      <!-- ================= TYPOGRAPHIC OVERLAYS — one host per scene =================
+           File: compositions/t-<sceneId>.html (copy compositions/_template-texte.html).
+           host id = data-composition-id = the id of the file's root = its timeline key.
+           data-start / data-duration: the scene's slot in GLOBAL seconds. z-index 2..9. -->
+      <div id="t-demo" data-composition-id="t-demo" data-composition-src="compositions/_template-texte.html" data-start="0" data-duration="9"
+        data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 2"></div>
+      <!-- ================= END OVERLAYS ============================================= -->
+
+      <div id="outro" data-composition-id="outro" data-composition-src="compositions/outro.html" data-start="78" data-duration="4.5"
+        data-track-index="8" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 10"></div>
+
+      <audio id="music" class="clip" src="assets/audio/musique_orange_un_engagement.mp3" data-start="0" data-duration="79.6"
+        data-volume="1" data-fade-out="1.5" data-track-index="9"></audio>
     </div>
+    <span id="font-anchor" aria-hidden="true" data-layout-ignore></span>
+
     <script>
-      const tl = gsap.timeline({ paused: true });
-      // Example: tl.fromTo("#title", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 0);
-      window.__timelines["main"] = tl;
-      tl.seek(0);
+      // 1. The 3D engine is ready when this promise resolves; HyperFrames waits for it before the first seek.
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["scene3d"] = new Promise(function (resolve) { window.__afriqueReady = resolve; });
+      // 2. Root timeline (the engine does not use GSAP: it draws from hf-seek).
+      window.__timelines = window.__timelines || {};
+      if (window.gsap) window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+    <script type="module">
+      // Dynamic import so that ANY failure (missing file, syntax error) still releases the render.
+      import("./assets/engine.js")
+        // ?manifest=./scenes/_test-xyz.manifest.js loads another scene list (isolated tests with tools/bench.cjs --manifest).
+        .then((m) => m.boot({ canvas: document.getElementById("gl"), manifest: new URLSearchParams(location.search).get("manifest") || "./scenes/manifest.js" }))
+        .catch((err) => console.error("[afrique] engine failed to boot:", err))
+        .finally(() => window.__afriqueReady());
     </script>
   </body>
 </html>
