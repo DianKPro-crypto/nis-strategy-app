@@ -336,8 +336,13 @@ final class BrowserClassifierTests: XCTestCase {
 
     func testProcArgsParsing() {
         var bytes: [UInt8] = [3, 0, 0, 0]
-        bytes += Array("/bin/exe".utf8) + [0, 0, 0, 0]
-        bytes += Array("exe".utf8) + [0] + Array("--a".utf8) + [0] + Array("b c".utf8) + [0] + Array("ENV=1".utf8) + [0]
+        let zero: [UInt8] = [0]
+        bytes.append(contentsOf: Array("/bin/exe".utf8))
+        bytes.append(contentsOf: [0, 0, 0, 0] as [UInt8])
+        for part in ["exe", "--a", "b c", "ENV=1"] {
+            bytes.append(contentsOf: Array(part.utf8))
+            bytes.append(contentsOf: zero)
+        }
         let parsed = SystemProcessLister.parseProcArgs(bytes)
         XCTAssertEqual(parsed?.executablePath, "/bin/exe")
         XCTAssertEqual(parsed?.arguments ?? [], ["--a", "b c"])
