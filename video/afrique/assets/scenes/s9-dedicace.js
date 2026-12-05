@@ -48,7 +48,8 @@ export default {
     const group = new THREE.Group();
     const plate = new THREE.Mesh(panelGeometry(THREE, PW, PH, { uvPerMetre: 0.9 }), plateMat);
     plate.receiveShadow = true;
-    const stone = soil(ctx, { stops: ["#7A4A30", "#A9704A"], repeat: 2, normal: 0.4, seed: 9, scale: 14 });
+    // le cadre : une pierre sombre et unie (l'ancien cadre de latérite rouge, au bruit vermiculé, tirait l'œil hors du nom)
+    const stone = soil(ctx, { stops: ["#231A14", "#30251C"], repeat: 2, normal: 0.25, seed: 9, scale: 22, warp: 0 });
     const slab = new THREE.Mesh(new THREE.BoxGeometry(PW + 0.14, PH + 0.14, 0.1), stone);
     slab.position.z = -0.052; slab.castShadow = slab.receiveShadow = true;
     const back = new THREE.Mesh(new THREE.BoxGeometry(PW - 0.1, PH * 0.8, 0.5), stone); // l'appui, caché derrière la plaque
