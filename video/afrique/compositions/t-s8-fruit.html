@@ -3,32 +3,31 @@
   <style>
     #root { position: absolute; inset: 0; }
     #t-s8-fruit-a { position: absolute; left: 64px; top: 1120px; width: 956px; height: 521px; }
-    #t-s8-fruit-a-box { position: absolute; left: 0; top: 0; width: max-content; }
-    #t-s8-fruit-a-text { position: relative; font-family: "Playfair Display", serif; color: #fbf5e8; white-space: nowrap;
-      text-shadow: 0 3px 26px rgba(11, 11, 12, 0.7), 0 1px 3px rgba(11, 11, 12, 0.55); }
-    #t-s8-fruit-a-scrim { position: absolute; inset: -32px; background: rgba(30, 20, 12, 0.3); filter: blur(32px); }
-    #t-s8-fruit-a-scrim2 { position: absolute; left: -12px; right: -12px; top: 262px; height: 212px; background: rgba(30, 20, 12, 0.21); filter: blur(24px); }
+    #t-s8-fruit-a-text { position: absolute; left: 0; top: 0; font-family: "Playfair Display", serif; color: #fbf5e8; white-space: nowrap;
+      text-shadow: 0 3px 26px rgba(11, 11, 12, 0.7), 0 0 10px rgba(11, 11, 12, 0.45), 0 1px 3px rgba(11, 11, 12, 0.55); }
+    #t-s8-fruit-a-scrim2 { position: absolute; left: -12px; top: 262px; width: 746px; height: 212px; background: rgb(30, 20, 12); filter: blur(24px); }
+    #t-s8-fruit-a-scrim { position: absolute; left: 0; top: 0; filter: blur(32px); }
     .t-s8-fruit-a-w { display: inline-block; }
   </style>
   <div id="root" data-composition-id="t-s8-fruit" data-width="1080" data-height="1920">
     <div id="t-s8-fruit-a" class="clip" data-start="0.60" data-duration="5.00" data-layout-allow-overflow data-layout-allow-safe-zone>
-      <div id="t-s8-fruit-a-box">
-        <div id="t-s8-fruit-a-scrim" class="t-s8-fruit-a-s"></div>
-        <div id="t-s8-fruit-a-scrim2" class="t-s8-fruit-a-s"></div>
-        <div id="t-s8-fruit-a-text">
-          <div style="font-size: 112px; font-weight: 500; font-style: italic; line-height: 1.14"><span id="t-s8-fruit-a-w00" class="t-s8-fruit-a-w">L’amère</span> <span id="t-s8-fruit-a-w01" class="t-s8-fruit-a-w">saveur</span></div>
-          <div style="font-size: 92px; font-weight: 500; font-style: italic; line-height: 1.14"><span id="t-s8-fruit-a-w10" class="t-s8-fruit-a-w">de</span> <span id="t-s8-fruit-a-w11" class="t-s8-fruit-a-w">la</span></div>
-          <div style="font-size: 236px; font-weight: 800; font-style: normal; line-height: 1.14"><span id="t-s8-fruit-a-w20" class="t-s8-fruit-a-w">liberté</span></div>
-        </div>
+      <div id="t-s8-fruit-a-scrim"><div style="position: absolute; left: -32px; top: -32.0px; width: 804px; height: 160.7px; background: rgb(30, 20, 12)"></div><div style="position: absolute; left: -32px; top: 127.7px; width: 254px; height: 105.9px; background: rgb(30, 20, 12)"></div><div style="position: absolute; left: -32px; top: 232.6px; width: 786px; height: 301.0px; background: rgb(30, 20, 12)"></div></div>
+      <div id="t-s8-fruit-a-scrim2"></div>
+      <div id="t-s8-fruit-a-text">
+        <div style="font-size: 112px; font-weight: 500; font-style: italic; line-height: 1.14"><span id="t-s8-fruit-a-w00" class="t-s8-fruit-a-w">L’amère</span> <span id="t-s8-fruit-a-w01" class="t-s8-fruit-a-w">saveur</span></div>
+        <div style="font-size: 92px; font-weight: 500; font-style: italic; line-height: 1.14"><span id="t-s8-fruit-a-w10" class="t-s8-fruit-a-w">de</span> <span id="t-s8-fruit-a-w11" class="t-s8-fruit-a-w">la</span></div>
+        <div style="font-size: 236px; font-weight: 800; font-style: normal; line-height: 1.14"><span id="t-s8-fruit-a-w20" class="t-s8-fruit-a-w">liberté</span></div>
       </div>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo(".t-s8-fruit-a-s", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "sine.out" }, 0.60);
+    tl.fromTo("#t-s8-fruit-a-scrim", { opacity: 0 }, { opacity: 0.3, duration: 0.3, ease: "sine.out" }, 0.60);
+    tl.fromTo("#t-s8-fruit-a-scrim2", { opacity: 0 }, { opacity: 0.21, duration: 0.3, ease: "sine.out" }, 0.60);
     tl.fromTo(".t-s8-fruit-a-w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power1.out", stagger: 0.11 }, 0.64);
     tl.fromTo(".t-s8-fruit-a-w", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(5px)", duration: 0.26, ease: "power1.in", immediateRender: false }, 5.28);
-    tl.fromTo(".t-s8-fruit-a-s", { opacity: 1 }, { opacity: 0, duration: 0.26, ease: "sine.in", immediateRender: false }, 5.28);
+    tl.fromTo("#t-s8-fruit-a-scrim", { opacity: 0.3 }, { opacity: 0, duration: 0.26, ease: "sine.in", immediateRender: false }, 5.28);
+    tl.fromTo("#t-s8-fruit-a-scrim2", { opacity: 0.21 }, { opacity: 0, duration: 0.26, ease: "sine.in", immediateRender: false }, 5.28);
     tl.fromTo("#t-s8-fruit-a-w20", { color: "#fbf5e8" }, { color: "#e3b34c", duration: 0.45, ease: "sine.inOut", immediateRender: false }, 3.2);
     window.__timelines["t-s8-fruit"] = tl;
   </script>

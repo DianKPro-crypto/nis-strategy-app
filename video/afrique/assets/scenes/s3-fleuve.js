@@ -1,9 +1,10 @@
 /* s3-fleuve · 14 – 24 s · LA GRAND-MÈRE ET LE FLEUVE LOINTAIN, puis LE SANG DANS LES SILLONS.
  * A (14 – 18) : la statue de terre cuite chante au bord de l'eau, au crépuscule, loin, de l'autre côté du fleuve ; lent recul.
  *   Le vers est posé sur l'eau (15,0 – 17,7), jamais sur elle.
- * B (18 – 24) : un champ labouré ; sept coulées grenat, déjà en marche à l'ouverture du plan, descendent les sillons
- *   depuis l'horizon et passent sous l'objectif (raccord #141820). */
+ * B (18 – 24) : un champ labouré ; sept filets de sang noir, déjà en marche à l'ouverture du plan, descendent au fond des
+ *   sillons depuis l'horizon et passent sous l'objectif (raccord #141820). */
 import * as FIG from "../kits/figures.js";
+import { soil } from "../kits/soil.js";
 import { SEAM_GLITTER } from "./s2-allee.js";
 
 const D = Math.PI / 180;
@@ -24,7 +25,7 @@ export default {
     scene.environment = ctx.envFromSky(sky);
     scene.environmentIntensity = 0.6;
     scene.fog = new THREE.FogExp2("#C99870", 0.008);
-    ctx.lightRig(scene, {
+    const rig = ctx.lightRig(scene, {
       center: [0, 2, 0],
       key: { color: "#FFB877", intensity: 2.6, dir: sunDir, shadow: true, shadowSize: 2048, shadowBox: 8, shadowFar: 90 },
       rim: { color: "#9DB4D6", intensity: 0.45, dir: [-0.8, 0.45, -0.3] },
@@ -67,54 +68,73 @@ export default {
     partA.add(bank, water, grassA);
     scene.add(partA);
 
-    /* ---- B : le champ labouré (à x = 300), cinq coulées ---- */
-    const X0 = 300, PITCH = 1.15;
-    const furrow = (x, z) => -0.17 * Math.cos(((x - X0) / PITCH) * 2 * Math.PI) + 0.035 * ctx.noise.fbm2(x * 0.7, z * 0.35, 3);
-    const WET = [[0, "#2E140C"], [0.4, "#4E2213"], [0.75, "#6E321C"], [1, "#935033"]];
-    const field = ctx.ground({ size: [70, 170], segments: [420, 120], heightFn: (x, z) => furrow(x + X0, z - 55), material: ctx.mat.laterite({ stops: WET, repeat: [22, 52], roughness: 0.9 }) });
-    field.position.set(X0, 0, -55);
-    /* une coulée : un ruban bombé dont la pointe arrondie est à l'origine locale et dont le corps part vers l'horizon (-z).
-     * Le terrain le recoupe : la rive suit donc le relief du sillon. */
-    const flowGeometry = (W, L) => {
-      const NS = 160, NC = 8, pos = [], col = [], idx = [];
-      for (let i = 0; i <= NS; i++) {
-        const u = i / NS, d = L * u * u; // serré près de la pointe
-        const w = W * Math.min(1, Math.sqrt(d / 1.6));
-        for (let j = 0; j <= NC; j++) {
-          const a = (j / NC) * 2 - 1;
-          pos.push((a * w) / 2, 0.04 * (1 - a * a) * Math.min(1, 0.2 + d / 0.6), -d);
-          // teinte : plus sombre aux rives et à la pointe, veinée dans la longueur
-          const v = (0.5 + 0.5 * (1 - a * a)) * (0.82 + 0.3 * ctx.noise.fbm2(d * 0.35, a * 1.5 + 4, 3)) * (0.6 + 0.4 * Math.min(1, d / 1.2));
-          col.push(v, v, v);
-        }
-      }
-      for (let i = 0; i < NS; i++) for (let j = 0; j < NC; j++) {
-        const p0 = i * (NC + 1) + j, p1 = p0 + NC + 1;
-        idx.push(p0, p0 + 1, p1, p0 + 1, p1 + 1, p1);
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-      g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-      g.setIndex(idx); g.computeVertexNormals();
-      return g;
-    };
-    const blood = new THREE.MeshStandardMaterial({ color: "#3A0408", roughness: 0.3, metalness: 0, emissive: "#6A0612", emissiveIntensity: 0.4, envMapIntensity: 0.12, vertexColors: true });
-    // le reflet du soleil reste un liseré chaud : il ne blanchit pas la coulée
-    blood.onBeforeCompile = (sh) => {
-      sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;").replace(
-        "vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;",
-        "vec3 totalSpecular = ( min( reflectedLight.directSpecular, vec3( 1.6 ) ) * 0.4 + reflectedLight.indirectSpecular ) * vec3( 1.0, 0.5, 0.36 );");
-    };
-    const flows = [];
-    const flowGeo = flowGeometry(0.62, 125);
-    [-3, -2, -1, 0, 1, 2, 3].forEach((k, i) => {
-      const m = new THREE.Mesh(flowGeo, blood);
-      m.position.set(X0 + k * PITCH, -0.112, -60);
-      m.frustumCulled = false;
-      // z de la pointe à t = 4,0 (le plan s'ouvre sur des coulées déjà en marche), vitesse en m/s
-      flows.push({ m, z4: [-40, -25, -31, -27, -33, -23, -44][i], speed: [6.4, 5.7, 6.7, 6.1, 7.0, 5.5, 6.2][i] });
-      scene.add(m);
+    /* ---- B : le champ labouré (à x = 300) ; le sang noir court AU FOND de sept sillons ----
+     * Pas de maillage pour le liquide : il est peint par le matériau du sol, là où le fond du sillon passe sous le niveau
+     * de la coulée (rive irrégulière, terre mouillée sur les deux berges, surface en creux, jamais un tube). */
+    const X0 = 300, PITCH = 1.15, AMP = 0.13;
+    // profil d'un billon : -1 au fond (plat) du sillon, +1 à la crête ; a = abscisse en pas de sillon (même formule dans le shader)
+    const prof = (a) => -1 + 2 * Math.pow((1 - Math.cos(a * 2 * Math.PI)) / 2, 1.3);
+    const furrow = (x, z) => AMP * prof((x - X0) / PITCH) + 0.03 * ctx.noise.fbm2(x * 0.3, z * 0.1, 2);
+    // mottes : texture étirée 2 x en z (la perspective rasante écrase la profondeur de moitié au premier plan) et peu contrastée :
+    // un grain fin et contrasté se lit en poils couchés sur les billons
+    const fieldMat = soil(ctx, { stops: [[0, "#7D4630"], [0.5, "#93573A"], [1, "#A9694A"]], repeat: [28, 34], normal: 0.3, roughness: 0.96, seed: 61, scale: 12, warp: 0.03 });
+    fieldMat.normalScale.set(0.25, 0.25); // soleil à 5 degrés : le moindre relief de texture zèbre le sol
+    const noiseTex = ctx.memo("s3-fleuve|bruit-1", () => {
+      const n = 256, r = ctx.tex.fbmHeight({ size: n, scale: 6, octaves: 4, seed: 41 }).data, g = ctx.tex.fbmHeight({ size: n, scale: 3, octaves: 3, seed: 43 }).data;
+      const px = new Uint8Array(n * n * 4);
+      for (let i = 0; i < n * n; i++) { px[i * 4] = r[i] * 255; px[i * 4 + 1] = g[i] * 255; px[i * 4 + 3] = 255; }
+      const t = new THREE.DataTexture(px, n, n, THREE.RGBAFormat);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+      return t;
     });
+    // z de la pointe à t = 4,0 (le plan s'ouvre sur des coulées déjà en marche), vitesse en m/s ; sillons -3 … +3
+    const flows = [-42, -27, -33, -29, -35, -25, -46].map((z4, i) => ({ z4, speed: [6.4, 5.7, 6.7, 6.1, 7.0, 5.5, 6.2][i] }));
+    const uField = { uFront: { value: flows.map(() => -999) }, uNoise: { value: noiseTex }, uTime: { value: 0 },
+      uLiq: { value: new THREE.Vector3(0.1, 0.019, 0.016) }, uSheen: { value: new THREE.Vector3(0.09, 0.012, 0.01) } };
+    fieldMat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, uField);
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vFP;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvFP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+        varying vec3 vFP; uniform float uFront[ 7 ]; uniform sampler2D uNoise; uniform float uTime; uniform vec3 uLiq; uniform vec3 uSheen;`)
+        .replace("#include <map_fragment>", `#include <map_fragment>
+        float fa = ( vFP.x - ${X0.toFixed(1)} ) / ${PITCH};
+        float fk = floor( fa + 0.5 );
+        vec2 nzF = texture2D( uNoise, vFP.xz * vec2( 0.55, 0.27 ) ).rg;                     // grain fin : la rive
+        vec2 nzW = texture2D( uNoise, vFP.xz * vec2( 0.11, 0.035 ) + 0.37 ).rg;  // ondes larges : flaques et étranglements
+        float nzE = texture2D( uNoise, vFP.xz * vec2( 0.3, 0.1 ) + 0.61 ).r;       // la rive : ondulations longues (pas de dents)
+        float fA = fa - fk - 0.03 * sin( vFP.z * 0.5 + fk * 2.1 ) - 0.04 * ( nzW.g - 0.5 ); // le filet serpente au fond
+        float fP = -1.0 + 2.0 * pow( ( 1.0 - cos( 6.28318 * fA ) ) * 0.5, 1.3 );
+        // sec et clair en crête, humide et sombre au fond
+        diffuseColor.rgb *= mix( vec3( 0.74, 0.66, 0.62 ), vec3( 1.12, 1.07, 1.0 ), smoothstep( -0.7, 0.8, fP + ( nzF.r - 0.5 ) * 0.8 ) );
+        float liq = 0.0, film = 0.0;
+        int fi = int( fk ) + 3;
+        if ( fi >= 0 && fi < 7 ) {
+          float fd = uFront[ fi ] - vFP.z + ( nzW.g - 0.5 ) * 0.9;                      // distance derrière la pointe
+          float fs = smoothstep( -3.5, 3.0, fd );
+          float lv = mix( -1.3, -0.86 + 0.26 * ( nzW.r - 0.5 ), fs );             // sous le fond devant la pointe (aucune flaque détachée), puis le niveau monte : une langue, puis la coulée
+          float fe = lv - ( fP + ( nzE - 0.5 ) * 0.24 * smoothstep( 0.0, 0.1, abs( fA ) ) ); // > 0 : sous le niveau ; le bruit de rive est nul dans l'axe : aucune flaque détachée devant la pointe
+          float fw = max( fwidth( fe ) * 1.2, 0.02 );
+          liq = smoothstep( -fw, fw, fe );
+          film = 1.0 - smoothstep( 0.0, 0.2, fe );                                // film mince près des rives, profond et plus noir au milieu
+          // les deux berges : une frange imbibée, au bord net et irrégulier, puis une terre humide qui s'éclaircit en montant
+          float fb = -fe + ( nzE - 0.5 ) * 0.4 + ( nzW.r - 0.5 ) * 0.2, fg = smoothstep( 0.3, 0.75, fs );
+          float soak = fg * ( 1.0 - smoothstep( 0.3, 0.42, fb ) ), damp = fg * ( 1.0 - smoothstep( 0.3, 1.2, fb ) );
+          diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.62, 0.56, 0.54 ), damp ) * mix( vec3( 1.0 ), vec3( 0.6, 0.34, 0.32 ), soak );
+        }`)
+        .replace("#include <opaque_fragment>", `if ( liq > 0.0 ) {
+          // sang noir : un grenat presque noir, plus clair en film mince ; un reflet rouge seulement à l'angle rasant, aucun blanc
+          vec3 fV = normalize( cameraPosition - vFP );
+          float fFr = pow( 1.0 - clamp( fV.y, 0.0, 1.0 ), 7.0 );
+          float fRun = texture2D( uNoise, vec2( vFP.x * 1.7, ( vFP.z - uTime * 6.0 ) * 0.12 ) ).r;  // des filets qui courent
+          vec3 liqCol = uLiq * ( 0.82 + 0.43 * film ) * ( 0.96 + 0.08 * fRun ) + uSheen * fFr * ( 0.5 + fRun );
+          outgoingLight = mix( outgoingLight, liqCol, liq );
+        }
+        #include <opaque_fragment>`);
+    };
+    fieldMat.customProgramCacheKey = () => "s3-champ-sang-noir-4";
+    const field = ctx.ground({ size: [60 * PITCH, 170], segments: [720, 140], heightFn: (x, z) => furrow(x + X0, z - 55), material: fieldMat });
+    field.position.set(X0, 0, -55);
     const partB = new THREE.Group();
     partB.add(field);
     scene.add(partB);
@@ -125,9 +145,9 @@ export default {
       { t: 4.0, pos: [13.5, 1.9, 36], target: [0, 0.3, 1], fov: 24 },
     ];
     const keysB = [
-      { t: 4.0, pos: [X0 + 0.1, 1.5, 12], target: [X0, 0.1, -34], fov: 36 },
-      { t: 8.2, pos: [X0 + 0.3, 0.95, 7.5], target: [X0, -0.1, -16], fov: 40 },
-      { t: 10, pos: [X0 + 0.32, 0.62, 6.4], target: [X0 + 0.1, -0.2, 1.5], fov: 44, ease: "inCubic" },
+      { t: 4.0, pos: [X0 + 0.38, 1.55, 12], target: [X0, 0.1, -34], fov: 36 },
+      { t: 8.2, pos: [X0 + 0.42, 1.38, 8.2], target: [X0 + 0.03, -0.1, -20], fov: 38 },
+      { t: 10, pos: [X0 + 0.44, 1.28, 7.4], target: [X0 + 0.08, -0.15, -7], fov: 40, ease: "inCubic" },
     ];
 
     return {
@@ -135,12 +155,11 @@ export default {
       update(t) {
         const B = t >= 4;
         partA.visible = !B; fig.mesh.visible = !B; partB.visible = B;
+        rig.hemi.intensity = B ? 2.0 : 0.6; scene.environmentIntensity = B ? 1.0 : 0.6; // le champ : la terre reste rouge dans l'ombre des billons
         ctx.fly(camera, B ? keysB : keysA, t, { drift: 0.02, seed: B ? 9 : 6 });
         waterMat.userData.setTime(t); grassA.setTime(t);
-        for (const f of flows) {
-          f.m.visible = B;
-          f.m.position.z = f.z4 + (t - 4) * f.speed;
-        }
+        for (let i = 0; i < flows.length; i++) uField.uFront.value[i] = flows[i].z4 + (t - 4) * flows[i].speed;
+        uField.uTime.value = t;
       },
       look(t) {
         const inF = 1 - at(t, 0, 0.35, ease.outCubic), outF = at(t, 9.5, 9.96, ease.inCubic);
