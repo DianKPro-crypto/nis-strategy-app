@@ -1,11 +1,11 @@
 /* s7-repousse · 58 – 64 s · IL REPOUSSE. L'arbre grandit sous nos yeux, en trois poussées (58,5 · 60,2 · 61,9 s),
  * dans un cadre large presque fixe qui contient déjà l'arbre adulte : il double de taille à l'image.
- * Raccord 64,0 s : fondu dans le vert des feuilles (#7FA24A). */
+ * Raccord 64,0 s : fondu dans le vert des feuilles (#5F7A3E). */
 import { world } from "./_arbre.js";
 import { SEAM_BARK } from "./s6-arbre.js";
 import { track } from "../kits/cam.js";
 
-export const SEAM_LEAF = "#7FA24A";
+export const SEAM_LEAF = "#5F7A3E"; // l'olive du feuillage (plus de vert citron)
 
 export default {
   id: "s7-repousse", start: 58, end: 64, transitionIn: { type: "cut" },
