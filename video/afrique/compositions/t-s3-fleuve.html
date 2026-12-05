@@ -1,0 +1,44 @@
+<template>
+  <!-- Calque typographique t-s3-fleuve — GÉNÉRÉ par tools/make-overlays.py (ne pas éditer à la main). -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #t-s3-fleuve-a { position: absolute; left: 64px; top: 1210px; width: 956px; height: 384px; }
+    #t-s3-fleuve-a-box { position: absolute; left: 0; top: 0; width: max-content; }
+    #t-s3-fleuve-a-text { position: relative; font-family: "Playfair Display", serif; color: #fbf5e8; white-space: nowrap;
+      text-shadow: 0 3px 26px rgba(11, 11, 12, 0.7), 0 1px 3px rgba(11, 11, 12, 0.55); }
+    .t-s3-fleuve-a-w { display: inline-block; }
+    #t-s3-fleuve-b { position: absolute; left: 64px; top: 290px; width: 956px; height: 298px; }
+    #t-s3-fleuve-b-box { position: absolute; left: 0; top: 0; width: max-content; }
+    #t-s3-fleuve-b-text { position: relative; font-family: "Playfair Display", serif; color: #14100c; white-space: nowrap;
+      text-shadow: none; }
+    .t-s3-fleuve-b-w { display: inline-block; }
+  </style>
+  <div id="root" data-composition-id="t-s3-fleuve" data-width="1080" data-height="1920">
+    <div id="t-s3-fleuve-a" class="clip" data-start="0.25" data-duration="3.70" data-layout-allow-overflow data-layout-allow-safe-zone>
+      <div id="t-s3-fleuve-a-box">
+        <div id="t-s3-fleuve-a-text">
+          <div style="font-size: 68px; font-weight: 500; font-style: italic; line-height: 1.14"><span id="t-s3-fleuve-a-w00" class="t-s3-fleuve-a-w">que</span> <span id="t-s3-fleuve-a-w01" class="t-s3-fleuve-a-w">chante</span></div>
+          <div style="font-size: 116px; font-weight: 700; font-style: italic; line-height: 1.14"><span id="t-s3-fleuve-a-w10" class="t-s3-fleuve-a-w">ma</span> <span id="t-s3-fleuve-a-w11" class="t-s3-fleuve-a-w">grand-mère</span></div>
+          <div style="font-size: 68px; font-weight: 500; font-style: italic; line-height: 1.14"><span id="t-s3-fleuve-a-w20" class="t-s3-fleuve-a-w">Au</span> <span id="t-s3-fleuve-a-w21" class="t-s3-fleuve-a-w">bord</span> <span id="t-s3-fleuve-a-w22" class="t-s3-fleuve-a-w">de</span> <span id="t-s3-fleuve-a-w23" class="t-s3-fleuve-a-w">son</span> <span id="t-s3-fleuve-a-w24" class="t-s3-fleuve-a-w">fleuve</span></div>
+          <div style="font-size: 68px; font-weight: 500; font-style: italic; line-height: 1.14"><span id="t-s3-fleuve-a-w30" class="t-s3-fleuve-a-w">lointain</span></div>
+        </div>
+      </div>
+    </div>
+    <div id="t-s3-fleuve-b" class="clip" data-start="4.40" data-duration="2.75" data-layout-allow-overflow data-layout-allow-safe-zone>
+      <div id="t-s3-fleuve-b-box">
+        <div id="t-s3-fleuve-b-text">
+          <div style="font-size: 112px; font-weight: 500; font-style: normal; line-height: 1.14"><span id="t-s3-fleuve-b-w00" class="t-s3-fleuve-b-w">Je</span> <span id="t-s3-fleuve-b-w01" class="t-s3-fleuve-b-w">ne</span> <span id="t-s3-fleuve-b-w02" class="t-s3-fleuve-b-w">t’ai</span></div>
+          <div style="font-size: 132px; font-weight: 700; font-style: italic; line-height: 1.14"><span id="t-s3-fleuve-b-w10" class="t-s3-fleuve-b-w">jamais</span> <span id="t-s3-fleuve-b-w11" class="t-s3-fleuve-b-w">connue</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".t-s3-fleuve-a-w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power1.out", stagger: 0.07 }, 0.29);
+    tl.fromTo(".t-s3-fleuve-a-w", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(5px)", duration: 0.2, ease: "power1.in", immediateRender: false }, 3.74);
+    tl.fromTo(".t-s3-fleuve-b-w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power1.out", stagger: 0.11 }, 4.44);
+    tl.fromTo(".t-s3-fleuve-b-w", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(5px)", duration: 0.26, ease: "power1.in", immediateRender: false }, 6.83);
+    window.__timelines["t-s3-fleuve"] = tl;
+  </script>
+</template>
