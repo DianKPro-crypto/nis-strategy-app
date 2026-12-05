@@ -21,8 +21,8 @@
     </style>
   </head>
   <body>
-    <!-- AFRIQUE — hommage à David Diop. 9:16, 24 i/s, 78 s de film 3D + outro Dian K Pro (4,5 s). -->
-    <div id="root" data-composition-id="main" data-start="0" data-duration="82.5" data-fps="24" data-width="1080" data-height="1920">
+    <!-- AFRIQUE — hommage à David Diop. 9:16, 24 i/s, 78 s de film 3D + 1,25 s de noir + outro Dian K Pro (4,5 s) = 83,75 s. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="83.75" data-fps="24" data-width="1080" data-height="1920">
       <!-- 3D: one canvas for the whole film. The engine draws it on every hf-seek (assets/engine.js, ENGINE.md). -->
       <canvas id="gl" class="clip" data-start="0" data-duration="78" data-track-index="0" width="1080" height="1920" data-layout-allow-overflow></canvas>
 
@@ -34,14 +34,19 @@
         data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 2"></div>
       <div id="t-s5-dos" data-composition-id="t-s5-dos" data-composition-src="compositions/t-s5-dos.html" data-start="34" data-duration="10"
         data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 3"></div>
+      <div id="t-s6-arbre" data-composition-id="t-s6-arbre" data-composition-src="compositions/t-s6-arbre.html" data-start="44" data-duration="14"
+        data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 6"></div>
       <div id="t-s7-repousse" data-composition-id="t-s7-repousse" data-composition-src="compositions/t-s7-repousse.html" data-start="58" data-duration="6"
         data-track-index="3" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 4"></div>
       <div id="t-s8-fruit" data-composition-id="t-s8-fruit" data-composition-src="compositions/t-s8-fruit.html" data-start="64" data-duration="6"
         data-track-index="4" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 5"></div>
       <!-- ================= END OVERLAYS ============================================= -->
 
-      <div id="outro" data-composition-id="outro" data-composition-src="compositions/outro.html" data-start="78" data-duration="4.5"
+      <!-- 78 – 79,25 s : noir de marque, sur la queue de la musique. L'épitaphe a son silence avant la signature. -->
+      <div id="outro" data-composition-id="outro" data-composition-src="compositions/outro.html" data-start="79.25" data-duration="4.5"
         data-track-index="8" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 10"></div>
+      <div id="t-signature" data-composition-id="t-signature" data-composition-src="compositions/t-signature.html" data-start="79.25" data-duration="4.5"
+        data-track-index="6" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 11"></div>
 
       <audio id="music" class="clip" src="assets/audio/musique_orange_un_engagement.mp3" data-start="0" data-duration="79.6"
         data-volume="1" data-fade-out="1.5" data-track-index="9"></audio>

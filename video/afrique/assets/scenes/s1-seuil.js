@@ -1,4 +1,5 @@
-/* s1-seuil · 0 – 4 s · LE PORTAIL. Le titre gravé et doré à la feuille sur le vantail de bronze.
+/* s1-seuil · 0 – 4 s · LE PORTAIL. Le titre gravé et doré à la feuille sur le vantail de bronze ; dans les deux caissons,
+ * le nom du poète, ses dates, le recueil et l'éditeur (la page de garde dit à qui l'on rend hommage).
  * Caméra fixe 0 – 2,2 s : une bande de soleil traverse les lettres. Puis on entre par l'ouverture (raccord 4,0 s sur le montant). */
 import * as FIG from "../kits/figures.js";
 import { inscription, engrave, panelGeometry } from "../kits/engrave.js";
@@ -53,10 +54,16 @@ export default {
     /* vantail gauche : le titre */
     const LW = 3.2, LH = 5.6, PX = 400;
     const insc = await inscription(ctx, {
-      w: LW * PX, h: LH * PX, key: "titre", blur: 5,
+      w: LW * PX, h: LH * PX, key: "titre-2", blur: 5,
       lines: [
         { text: "Afrique", font: '900 SIZEpx "Playfair Display"', size: 280, fit: 1050, x: 112, y: 520 },
         { text: "mon Afrique", font: 'italic 600 SIZEpx "Playfair Display"', size: 190, fit: 1050, x: 116, y: 800 },
+        // les deux caissons : à qui est le poème (la page de garde le dit dès la première image)
+        { text: "Hommage à", font: 'italic 500 SIZEpx "Playfair Display"', size: 84, x: 176, y: 1218 },
+        { text: "David Diop", font: '900 SIZEpx "Playfair Display"', size: 160, fit: 900, x: 172, y: 1392 },
+        { text: "poète · 1927 – 1960", font: '600 SIZEpx "Playfair Display"', size: 76, x: 176, y: 1508 },
+        { text: "Coups de pilon", font: 'italic 600 SIZEpx "Playfair Display"', size: 120, fit: 800, x: 176, y: 1800 },
+        { text: "Présence Africaine, 1956", font: '600 SIZEpx "Inter"', size: 58, x: 180, y: 1908, spacing: 2 },
       ],
       draw: (g, w, h) => { g.lineWidth = 7; g.strokeRect(56, 56, w - 112, h - 112); g.lineWidth = 5; g.beginPath(); g.moveTo(116, 930); g.lineTo(520, 930); g.stroke(); g.lineWidth = 4; g.strokeRect(116, 1080, w - 232, 500); g.strokeRect(116, 1640, w - 232, 470); },
     });
@@ -101,7 +108,7 @@ export default {
       look(t) {
         const f = camera.position.distanceTo(leaf.position);
         return { exposure: 1.0, contrast: 1.06, saturation: 1.04, vignette: 0.26, bloom: { strength: 0.3, threshold: 1.0 },
-          dof: t < 2.4 ? { focus: f, range: 7, maxBlur: 6 } : null, fade: at(t, 3.72, 3.96), fadeColor: SEAM_BRONZE };
+          dof: t < 2.4 ? { focus: f, range: 7, maxBlur: 6 } : null, fade: at(t, 3.3, 3.8, ease.inOutSine), fadeColor: SEAM_BRONZE }; // avant que le titre ne sorte tronqué du cadre
       },
     };
   },

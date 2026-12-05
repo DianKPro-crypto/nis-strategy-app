@@ -1,6 +1,8 @@
 /* s3-fleuve · 14 – 24 s · LA GRAND-MÈRE ET LE FLEUVE LOINTAIN, puis LE SANG DANS LES SILLONS.
- * A (14 – 18) : la statue de terre cuite chante au bord de l'eau, au crépuscule ; lent recul. Texte DOM 15,4 – 17,6.
- * B (18 – 24) : un champ labouré ; cinq coulées grenat avancent dans les sillons et passent sous l'objectif (raccord #141820). */
+ * A (14 – 18) : la statue de terre cuite chante au bord de l'eau, au crépuscule, loin, de l'autre côté du fleuve ; lent recul.
+ *   Le vers est posé sur l'eau (15,0 – 17,7), jamais sur elle.
+ * B (18 – 24) : un champ labouré ; sept coulées grenat, déjà en marche à l'ouverture du plan, descendent les sillons
+ *   depuis l'horizon et passent sous l'objectif (raccord #141820). */
 import * as FIG from "../kits/figures.js";
 import { SEAM_GLITTER } from "./s2-allee.js";
 
@@ -58,26 +60,56 @@ export default {
     const WET = [[0, "#2E140C"], [0.4, "#4E2213"], [0.75, "#6E321C"], [1, "#935033"]];
     const field = ctx.ground({ size: [70, 170], segments: [420, 120], heightFn: (x, z) => furrow(x + X0, z - 55), material: ctx.mat.laterite({ stops: WET, repeat: [22, 52], roughness: 0.9 }) });
     field.position.set(X0, 0, -55);
-    const blood = new THREE.MeshStandardMaterial({ color: "#5A0A10", roughness: 0.5, metalness: 0, emissive: "#5A0E12", emissiveIntensity: 0.3, envMapIntensity: 0.3 });
+    /* une coulée : un ruban bombé dont la pointe arrondie est à l'origine locale et dont le corps part vers l'horizon (-z).
+     * Le terrain le recoupe : la rive suit donc le relief du sillon. */
+    const flowGeometry = (W, L) => {
+      const NS = 160, NC = 8, pos = [], col = [], idx = [];
+      for (let i = 0; i <= NS; i++) {
+        const u = i / NS, d = L * u * u; // serré près de la pointe
+        const w = W * Math.min(1, Math.sqrt(d / 1.6));
+        for (let j = 0; j <= NC; j++) {
+          const a = (j / NC) * 2 - 1;
+          pos.push((a * w) / 2, 0.04 * (1 - a * a) * Math.min(1, 0.2 + d / 0.6), -d);
+          // teinte : plus sombre aux rives et à la pointe, veinée dans la longueur
+          const v = (0.5 + 0.5 * (1 - a * a)) * (0.82 + 0.3 * ctx.noise.fbm2(d * 0.35, a * 1.5 + 4, 3)) * (0.6 + 0.4 * Math.min(1, d / 1.2));
+          col.push(v, v, v);
+        }
+      }
+      for (let i = 0; i < NS; i++) for (let j = 0; j < NC; j++) {
+        const p0 = i * (NC + 1) + j, p1 = p0 + NC + 1;
+        idx.push(p0, p0 + 1, p1, p0 + 1, p1 + 1, p1);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      g.setIndex(idx); g.computeVertexNormals();
+      return g;
+    };
+    const blood = new THREE.MeshStandardMaterial({ color: "#3A0408", roughness: 0.3, metalness: 0, emissive: "#6A0612", emissiveIntensity: 0.4, envMapIntensity: 0.12, vertexColors: true });
+    // le reflet du soleil reste un liseré chaud : il ne blanchit pas la coulée
+    blood.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;").replace(
+        "vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;",
+        "vec3 totalSpecular = ( min( reflectedLight.directSpecular, vec3( 1.6 ) ) * 0.4 + reflectedLight.indirectSpecular ) * vec3( 1.0, 0.5, 0.36 );");
+    };
     const flows = [];
-    const FAR = -52;
-    [-2, -1, 0, 1, 2].forEach((k, i) => {
-      const x = X0 + k * PITCH;
-      const g = new THREE.Group();
-      const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5), blood);
-      const head = new THREE.Mesh(new THREE.CircleGeometry(0.23, 20).rotateX(-Math.PI / 2), blood);
-      g.add(strip, head);
-      g.position.set(x, -0.09, FAR);
-      flows.push({ g, strip, head, speed: [10.0, 11.6, 10.7, 12.2, 9.7][i], t0: 4.05 + [0.5, 0.05, 0.3, 0.0, 0.42][i] });
-      scene.add(g);
+    const flowGeo = flowGeometry(0.62, 125);
+    [-3, -2, -1, 0, 1, 2, 3].forEach((k, i) => {
+      const m = new THREE.Mesh(flowGeo, blood);
+      m.position.set(X0 + k * PITCH, -0.112, -60);
+      m.frustumCulled = false;
+      // z de la pointe à t = 4,0 (le plan s'ouvre sur des coulées déjà en marche), vitesse en m/s
+      flows.push({ m, z4: [-40, -25, -31, -27, -33, -23, -44][i], speed: [6.4, 5.7, 6.7, 6.1, 7.0, 5.5, 6.2][i] });
+      scene.add(m);
     });
     const partB = new THREE.Group();
     partB.add(field);
     scene.add(partB);
 
+    /* elle est loin, de l'autre côté de l'eau, dans le tiers haut du cadre : le fleuve occupe le bas et porte le vers */
     const keysA = [
-      { t: 0, pos: [8.6, 0.85, 15.5], target: [0, 2.3, 0], fov: 24 },
-      { t: 4.0, pos: [13.6, 1.3, 24.5], target: [0, 1.9, 0], fov: 24 },
+      { t: 0, pos: [9.5, 1.5, 25], target: [0, 0.9, 1], fov: 24 },
+      { t: 4.0, pos: [13.5, 1.9, 36], target: [0, 0.3, 1], fov: 24 },
     ];
     const keysB = [
       { t: 4.0, pos: [X0 + 0.1, 1.5, 12], target: [X0, 0.1, -34], fov: 36 },
@@ -93,10 +125,8 @@ export default {
         ctx.fly(camera, B ? keysB : keysA, t, { drift: 0.02, seed: B ? 9 : 6 });
         waterMat.userData.setTime(t); grassA.setTime(t);
         for (const f of flows) {
-          const len = Math.max(0.001, (t - f.t0) * f.speed);
-          f.g.visible = B && t > f.t0;
-          f.strip.scale.z = len;
-          f.head.position.z = len;
+          f.m.visible = B;
+          f.m.position.z = f.z4 + (t - 4) * f.speed;
         }
       },
       look(t) {

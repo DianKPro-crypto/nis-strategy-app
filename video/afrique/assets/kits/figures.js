@@ -954,12 +954,15 @@ function grandmotherParts() {
   parts.push(Lm([0, 2.84, -0.46], [0, 3.3, -0.56], [0.16, 0.16], [0.13, 0.13], { blend: 0.1, marks: 0.2 }));
   parts.push(El([0, 3.52, -0.63], [0.22, 0.3, 0.25], [-32, 0, 0], { blend: 0.05, marks: 0.06 }));
   // knotted head-wrap: two laps of cloth overhanging the brow, one knot at the nape and its hanging end
-  parts.push(El([0, 3.67, -0.74], [0.29, 0.22, 0.32], [-32, 0, 0], { blend: 0.03, marks: 0.5 }));
-  parts.push(El([0.03, 3.78, -0.83], [0.24, 0.15, 0.26], [-22, 0, 9], { blend: 0.05, marks: 0.5 }));
+  parts.push(El([0, 3.69, -0.75], [0.36, 0.25, 0.39], [-32, 0, 0], { blend: 0.03, marks: 0.5 }));
+  parts.push(El([0.03, 3.86, -0.86], [0.33, 0.19, 0.34], [-22, 0, 9], { blend: 0.05, marks: 0.5 }));
+  // the wrap is tied high: a flared crown and its knot, so the silhouette says "headwrap" from far away
+  parts.push(El([-0.04, 4.02, -0.93], [0.27, 0.15, 0.27], [-14, 0, -8], { blend: 0.06, marks: 0.5 }));
+  parts.push(El([0.2, 4.12, -0.98], [0.15, 0.11, 0.13], [0, 0, 28], { blend: 0.05, marks: 0.5 }));
   parts.push(El([-0.03, 3.4, -0.95], [0.15, 0.11, 0.12], [0, 0, 14], { blend: 0.06, marks: 0.5 }));
   parts.push(El([-0.06, 3.25, -0.92], [0.11, 0.14, 0.07], [10, 0, 8], { blend: 0.06, marks: 0.5 }));
   const anchors = {
-    base: [0, 0, 0], head: [0, 3.52, -0.63], headTop: [0, 3.95, -0.86], feetWaterline: [0, 0, 1.76],
+    base: [0, 0, 0], head: [0, 3.52, -0.63], headTop: [0, 4.22, -0.95], feetWaterline: [0, 0, 1.76],
     knees: [[-0.56, 1.8, 0.92], [0.56, 1.8, 0.92]], hands: [[-0.56, 1.88, 0.98], [0.56, 1.88, 0.98]],
   };
   return { parts, anchors };
@@ -970,7 +973,7 @@ const GRANDMOTHER_FACETS = { strength: 0.7, size: 0.25, stretch: [1, 1.7, 1], ma
 export function grandmother(ctx, opts = {}) {
   const { height = 4, seed = 3, lod = "hero" } = opts;
   const far = lod === "far";
-  const rec = ctx.memo(`figures|grandmother|${seed}|${lod}`, () => {
+  const rec = ctx.memo(`figures|grandmother-2|${seed}|${lod}`, () => {
     const { parts, anchors } = grandmotherParts();
     const raw = sculptRaw(ctx, {
       parts, seed: seed * 7 + 2, floor: 0, blend: 0.1,

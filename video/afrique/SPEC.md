@@ -5,8 +5,8 @@ Cahier de réalisation. Tout adjectif est un nombre. En cas de doute entre ce fi
 ```text
 GOAL    Le spectateur traverse la mémoire, la blessure puis la réponse du poème, et garde une image : après 58 s où rien
         de façonné n'a bougé, l'arbre repousse ; une feuille d'or tombe et dore le nom « David Diop ».
-OUTPUT  HyperFrames, 1080 x 1920 (9:16), 24 i/s, H.264 + AAC. Durée 82,5 s (<= 90 s : Statut WhatsApp).
-TIME    78 s de film 3D (1872 images) + 4,5 s d'outro Dian K Pro (108 images) = 1980 images.
+OUTPUT  HyperFrames, 1080 x 1920 (9:16), 24 i/s, H.264 + AAC. Durée 83,75 s (<= 90 s : Statut WhatsApp).
+TIME    78 s de film 3D (1872 images) + 1,25 s de noir (30 images) + 4,5 s d'outro Dian K Pro (108 images) = 2010 images.
         Musique « Orange, un engagement » 79,6 s, fondu de sortie 1,5 s. Repères (s -> image) :
         4 -> 96 · 14 -> 336 · 18 -> 432 · 24 -> 576 · 34 -> 816 · 44 -> 1056 · 58 -> 1392 · 64 -> 1536 · 70 -> 1680 · 78 -> 1872
 LOOK    Un mémorial de cinq matières (bronze patiné, terre cuite, latérite/pierre, fer, feuille d'or) + le vivant (arbre, fleurs).
@@ -19,10 +19,11 @@ BANNED  Voir § 9.
 QA      Voir § 10.
 ```
 
-> **État au rendu final.** Le film livré s'écarte de ce cahier sur six plans (s3, s4, s5, s7, s8, s9) : la liste des
-> écarts, leur raison, les faiblesses restantes et les images à valider sont dans [`REVIEW.md`](REVIEW.md) § 3 à § 5.
-> Restent exacts ici : la liste blanche des textes (§ 2), les durées et raccords, les règles (§ 1), les repères de voix (§ 8).
-> Dans le film livré, **aucun fouet ni corde enroulée n'apparaît** (le plan de 42,5 s a été retiré).
+> **État au second rendu (après revue indépendante).** Le film livré s'écarte de ce cahier sur huit plans (s1, s3, s4, s5,
+> s7, s8, s9 et la fin) : la liste des écarts, leur raison, les faiblesses restantes et les images à valider sont dans
+> [`REVIEW.md`](REVIEW.md) § 2 à § 5. **À jour ici** : l'en-tête, la liste blanche des textes (§ 2) et les repères de voix (§ 8).
+> **Périmés** (gardés pour mémoire) : les descriptions de plans du § 6 pour ces scènes, et dans le § 1 les règles 4 et 5 —
+> dans le film livré il n'y a **ni fouet, ni corde, ni sillons d'ocre** ; le porteur est un homme debout, tête visible.
 
 ---
 
@@ -45,13 +46,19 @@ Orthotypographie française : apostrophe courbe (’), capitales accentuées, ti
 
 | Scène | Texte exact | Forme | Fenêtre (s) |
 | --- | --- | --- | --- |
-| s1 | `Afrique` / `mon Afrique` | gravé 3D, feuille d'or sur bronze | 0 – 4 (lisible dès l'image 0) |
-| s3 | `Je ne t’ai` / `jamais connue` | DOM, Playfair Display Italic 500, 124 px, ivoire | 15,4 – 17,6 |
-| s4 | `SANG` · `SUEUR` · `TRAVAIL` · `ESCLAVAGE` | taillé 3D, Playfair Display 900 capitales | un mot à la fois, 24 – 33,2 |
-| s5 | `Afrique` / `dis-moi Afrique` | DOM, Italic 500, 170 px / 118 px, ivoire | 34,6 – 38,0 |
-| s7 | `qui repousse` puis `patiemment` / `obstinément` | DOM, Italic 700 150 px, puis Italic 500 132 px | 58,6 – 60,4 puis 60,8 – 63,6 |
-| s8 | `l’amère saveur` / `de la` / `liberté` | DOM, Italic 500 100 px / 64 px / Italic 800 210 px | 64,6 – 69,6 (« liberté » passe à l'or à 67,2) |
-| s9 | `Hommage` · `David` / `Diop` · `1927 – 1960` · `Coups de pilon, 1956` · `Présence Africaine` | gravé 3D, feuille d'or sur bronze | doré et fixe 72,8 – 78 |
+| s1 | `Afrique` / `mon Afrique` · `Hommage à` / `David Diop` / `poète · 1927 – 1960` · `Coups de pilon` / `Présence Africaine, 1956` | gravé 3D, feuille d'or sur bronze | 0 – 3,3 (lisible dès l'image 0) |
+| s3 | `que chante` / `ma grand-mère` / `au bord de son fleuve` / `lointain` | DOM, Italic 400 68 px et 700 116 px, ivoire, sur l'eau | 15,0 – 17,7 |
+| s3 | `Je ne t’ai` / `jamais connue` | DOM, romain 400 112 px puis Italic 700 132 px, sur le ciel du champ | 18,4 – 21,0 |
+| s4 | `SANG` · `SUEUR` · `TRAVAIL` · `ESCLAVAGE` | taillé 3D, Playfair Display 900 capitales, une seule matière grenat | un mot à la fois, 24 – 31,2 |
+| s5 | `Afrique dis-moi Afrique` / `Est-ce donc toi` / `ce dos qui se courbe` | DOM, Italic 400 80 px, 700 96 px, 700 90 px, dans le ciel | 34,7 – 38,2 |
+| s6 | `cet arbre` / `robuste` / `et jeune` | DOM, Italic 400 80 px puis 700 100 px, à gauche du tronc | 49,4 – 53,3 |
+| s7 | `qui repousse` puis `patiemment` / `obstinément` | DOM, Italic 700 140 px, puis Italic 600 116 px / 800 128 px, sous l'arbre | 58,5 – 60,6 puis 60,9 – 63,6 |
+| s8 | `l’amère saveur` / `de la` / `liberté` | DOM, Italic 400 112 px / 92 px, romain 800 236 px | 64,6 – 69,6 (« liberté » passe à l'or à 67,2) |
+| s9 | `Hommage à` · `David` / `Diop` · `poète · 1927 – 1960` · `Coups de pilon, 1956` · `Présence Africaine` | gravé 3D, feuille d'or sur bronze | doré 72,8 – 77,5 |
+| fin | `Un hommage présenté par` | DOM, Inter 500 36 px capitales, au-dessus du logo | 79,5 – 83,75 |
+
+Ces extraits sont tirés du poème tel que Dr Sidibé l'a fourni ; le libellé exact (ponctuation, coupe des vers) est à
+vérifier sur l'édition Présence Africaine avant diffusion.
 
 Règles : rien sous 44 px ; mots héros 120 – 260 px ; tout le texte dans x 60 – 1020 et y 260 – 1600 (lignes principales y 260 – 1330) ;
 aligné à gauche (x 96 – 130) ; contraste >= 7:1 sur un fond sombre **prévu dans l'image 3D** (eau ardoise, basalte à l'ombre,
@@ -308,16 +315,16 @@ L'instrumental fourni, intact, est le seul son requis. Aucun bruitage par défau
 | --- | --- | --- |
 | 1,0 | le titre, l'appel | portail |
 | 4,5 | les guerriers, les savanes | allée |
-| 10,5 | la grand-mère, le fleuve lointain | fin d'allée, puis fleuve à 14 |
-| 15,4 | « jamais connue » | recul sur le fleuve |
-| 18,5 | le regard, le sang répandu dans les champs | vasque, sillons |
-| 24,2 | sang – sueur – travail – esclavage (un mot par arrêt : 24,2 · 26,9 · 29,2 · 31,5) | mur |
-| 34,6 | « dis-moi Afrique », le dos, les zébrures, les routes de midi | porteur |
+| 14,5 | la grand-mère, le fleuve lointain | la grand-mère de l'autre côté de l'eau (carton 15,0) |
+| 18,3 | « jamais connue », le regard, le sang répandu dans les champs | le champ, les coulées (carton 18,4) |
+| 24,2 | sang – sueur – travail – esclavage (un mot par arrêt : 24,2 · 26,2 · 28,0 · 29,8) | mur |
+| 34,6 | « dis-moi Afrique », le dos, les zébrures, les routes de midi | l'homme qui porte le bloc (carton 34,7) |
 | 44,5 | la voix grave répond | aube, vol vers l'arbre |
-| 50,0 | l'arbre robuste et jeune, seul parmi les fleurs blanches et fanées | arc autour de l'arbre |
+| 49,2 | l'arbre robuste et jeune, seul parmi les fleurs blanches et fanées | cadre large (carton 49,4) |
 | 58,4 | « qui repousse », patiemment, obstinément | croissance |
 | 64,4 | les fruits, la liberté | fruit doré |
 | 70 – 78 | silence | dédicace |
+| 78 – 83,75 | silence | noir, puis signature |
 
 Tolérance : +/- 1,5 s par station. Les durées de scène sont centralisées dans `assets/scenes/manifest.js` pour recaler le film sur l'enregistrement.
 

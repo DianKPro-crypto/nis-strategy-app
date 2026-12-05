@@ -53,7 +53,7 @@ de corde dans un champ de coton).
 
 ---
 
-**État :** la piste A est construite et rendue. Écarts avec le cahier, faiblesses et images à valider : [`REVIEW.md`](REVIEW.md).
+**État :** la piste A est construite, revue par trois relecteurs indépendants, corrigée et rendue une seconde fois (83,75 s). Écarts avec le cahier, constats de la revue, faiblesses restantes et images à valider : [`REVIEW.md`](REVIEW.md).
 
 ## Hypothèses (à confirmer par Dr Sidibé)
 

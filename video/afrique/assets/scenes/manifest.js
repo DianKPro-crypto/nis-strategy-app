@@ -6,7 +6,7 @@
  *
  *  A module that fails to import or build is replaced by a magenta placeholder
  *  carrying its id; the other scenes keep working.
- *  The canvas clip covers 0-78 s; the Dian K Pro outro covers 78-82.5 s.
+ *  The canvas clip covers 0-78 s; the Dian K Pro outro covers 79.25-83.75 s (black hold 78-79.25).
  * ========================================================================== */
 export default [
   { src: "./s1-seuil.js", id: "s1-seuil", start: 0, end: 4 }, // LE SEUIL

@@ -1,6 +1,7 @@
 /* s9-dedicace · 70 – 78 s · LA DÉDICACE. Au pied de l'arbre, parmi les fleurs, une plaque de bronze inclinée.
- * La feuille d'or tombe (70 – 71,6 s), se pose : l'or gagne les lettres (71,6 – 72,8 s). Plan fixe ensuite.
- * Hommage · David Diop · 1927 – 1960 · Coups de pilon, 1956 · Présence Africaine. Fondu au noir de marque 77,5 – 78 s. */
+ * La feuille d'or tombe (70 – 71,6 s), se pose : l'or gagne les lettres (71,6 – 72,8 s).
+ * Hommage à · David Diop · poète · 1927 – 1960 · Coups de pilon, 1956 · Présence Africaine.
+ * Le plan vit jusqu'au bout : lente avancée, deux rafales dans les fleurs, deux passages de lumière. Fondu au noir de marque 77,5 – 78 s. */
 import { world } from "./_arbre.js";
 import { leaf as heroLeaf } from "../kits/tree.js";
 import { inscription, engrave, panelGeometry } from "../kits/engrave.js";
@@ -12,7 +13,8 @@ export default {
   async build(ctx) {
     const { THREE, ease, at } = ctx;
     const PZ = 7.2;
-    const W = world(ctx, { gusts: [], petalCount: 200, keepOut: (x, z) => Math.abs(x) < 0.8 && z > PZ - 0.9 && z < PZ + 0.62 });
+    const W = world(ctx, { gusts: [{ t0: 1.9, speed: 6, strength: 0.6, width: 3 }, { t0: 4.3, speed: 7, strength: 0.75, width: 3 }], petalCount: 260,
+      keepOut: (x, z) => Math.abs(x) < 0.86 && z > PZ - 0.9 && z < PZ + 1.5 }); // aucune tige devant le texte de la plaque
     const { scene, camera, T, F, P, heightFn, baseY, rig } = W;
     T.setGrowth(1);
     camera.near = 0.1;
@@ -25,23 +27,23 @@ export default {
     const cw = PW * PX, ch = PH * PX, X = 118;
     const serif = (w, st = "") => `${st}${w} SIZEpx "Playfair Display"`;
     const insc = await inscription(ctx, {
-      w: cw, h: ch, key: "dedicace", blur: 4,
+      w: cw, h: ch, key: "dedicace-2", blur: 4,
       lines: [
-        { text: "Hommage", font: serif(600, "italic "), size: 104, x: X, y: 270 },
-        { text: "David", font: serif(900), size: 318, x: X - 8, y: 640 },
-        { text: "Diop", font: serif(900), size: 318, x: X - 8, y: 940 },
-        { text: "1927 – 1960", font: serif(600), size: 112, x: X, y: 1150, spacing: 5 },
-        { text: "Coups de pilon, 1956", font: serif(500, "italic "), size: 88, x: X, y: 1420 },
-        { text: "Présence Africaine", font: '600 SIZEpx "Inter"', size: 66, x: X, y: 1556, spacing: 3 },
+        { text: "Hommage à", font: serif(600, "italic "), size: 104, x: X, y: 262 },
+        { text: "David", font: serif(900), size: 318, x: X - 8, y: 626 },
+        { text: "Diop", font: serif(900), size: 318, x: X - 8, y: 922 },
+        { text: "poète · 1927 – 1960", font: serif(600), size: 100, fit: 960, x: X, y: 1112 },
+        { text: "Coups de pilon, 1956", font: serif(500, "italic "), size: 92, x: X, y: 1372 },
+        { text: "Présence Africaine", font: '600 SIZEpx "Inter"', size: 66, x: X, y: 1500, spacing: 3 },
       ],
       draw: (g, w, h) => {
         g.lineWidth = 6; g.strokeRect(46, 46, w - 92, h - 92);
-        g.lineWidth = 5; g.beginPath(); g.moveTo(X, 330); g.lineTo(X + 300, 330); g.moveTo(X, 1255); g.lineTo(w - X, 1255); g.stroke();
+        g.lineWidth = 5; g.beginPath(); g.moveTo(X, 320); g.lineTo(X + 300, 320); g.moveTo(X, 1216); g.lineTo(w - X, 1216); g.stroke();
       },
     });
     const ORIGIN = [0.8, 0.82]; // là où la feuille se pose (coin supérieur droit, loin des lettres)
     const plateMat = engrave(ctx, ctx.mat.bronze({ color: "#3E2B1A", roughness: 0.62, patina: 0.1, repeat: 1 }), insc, {
-      fill: "#E3B34C", fillRough: 0.3, glow: 0.3, cut: "#3A2616", cutRough: 0.7, depth: 14, squares: [12, 17], jitter: 0.14, soft: 0.05, mode: 0, origin: ORIGIN, reveal: -1,
+      fill: "#E3B34C", fillRough: 0.3, glow: 0.46, cut: "#3A2616", cutRough: 0.7, depth: 14, squares: [12, 17], jitter: 0.14, soft: 0.05, mode: 0, origin: ORIGIN, reveal: -1,
     });
     const group = new THREE.Group();
     const plate = new THREE.Mesh(panelGeometry(THREE, PW, PH, { uvPerMetre: 0.9 }), plateMat);
@@ -82,7 +84,8 @@ export default {
       update(t) {
         T.setGrowth(1); T.setTime(t); F.setTime(t); P.setTime(t);
         const settle = at(t, 0, 1.5, ease.outExpo);
-        camera.position.copy(camPos).addScaledVector(camDir, 0.5 * (1 - settle));
+        const push = at(t, 1.4, 7.9, ease.inOutSine); // le plan ne se fige jamais : lente avancée sur le nom
+        camera.position.copy(camPos).addScaledVector(camDir, 0.5 * (1 - settle) - 0.42 * push);
         camera.fov = 24; camera.updateProjectionMatrix();
         tgt.copy(aim).addScaledVector(up, 2.4 * (1 - settle));
         camera.lookAt(tgt);
@@ -93,8 +96,9 @@ export default {
         eTmp.set(4.5 * k * k, 3.2 * k, 5.2 * k * k);
         leaf.quaternion.copy(qRest).multiply(qTmp.setFromEuler(eTmp));
         plateMat.userData.setReveal(-0.05 + 1.75 * at(t, 1.6, 2.8, ease.inOutSine));
-        const b = at(t, 3.3, 5.6, ease.inOutSine);
-        plateMat.userData.setBand(-0.4 + 1.9 * b, 1.6 * Math.sin(Math.PI * b), 0.18);
+        const b = at(t, 3.2, 5.0, ease.inOutSine), b2 = at(t, 5.5, 7.4, ease.inOutSine); // deux passages de lumière
+        if (t < 5.25) plateMat.userData.setBand(-0.4 + 1.9 * b, 1.6 * Math.sin(Math.PI * b), 0.18);
+        else plateMat.userData.setBand(-0.4 + 1.9 * b2, 1.1 * Math.sin(Math.PI * b2), 0.24);
       },
       look(t) {
         const smear = 0.1 * (1 - at(t, 0, 0.42, ease.outCubic)), out = at(t, 7.5, 7.96, ease.inOutSine);

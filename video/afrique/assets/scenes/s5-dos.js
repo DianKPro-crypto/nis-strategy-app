@@ -1,6 +1,7 @@
-/* s5-dos · 34 – 44 s · LE DOS. Midi sur la route : un porteur de bronze ployé sous un bloc de basalte, vu de profil.
- * A (34 – 38) : plan large, texte DOM sur le bloc sombre. B (38 – 41,5) : la caméra rase les sept sillons d'ocre du dos.
- * C (41,5 – 44) : le soleil tombe, l'ombre s'allonge ; raccord 44,0 s dans l'ombre. */
+/* s5-dos · 34 – 44 s · LE DOS. Midi sur la route : la statue d'un porteur DEBOUT, en marche, le dos ployé sous un bloc
+ * de basalte qu'il tient à deux mains ; la tête et la nuque se détachent sur le ciel (jamais à genoux, jamais sans tête).
+ * Un seul plan, de profil : lente avancée (34 – 41,4), texte DOM dans le ciel (34,3 – 38) ; puis le soleil tombe et
+ * l'ombre s'allonge (41,2 – 43,7) ; raccord 44,0 s dans l'ombre. Rien de sculpté ne bouge. */
 import * as FIG from "../kits/figures.js";
 import { track } from "../kits/cam.js";
 import { SEAM_NOON } from "./s4-mur.js";
@@ -19,7 +20,7 @@ export default {
 
     const sunAt = (el) => new THREE.Vector3(-0.9 * Math.cos(el), Math.sin(el), -0.43 * Math.cos(el)).normalize();
     const NOON = (84 * Math.PI) / 180, LOW = (5 * Math.PI) / 180;
-    const noonSky = { top: "#8FA6BC", horizon: "#E6DCC6", bottom: "#B98A6A", sunDir: sunAt(NOON).toArray(), sunColor: "#FFF6E6", sunSize: 0.03, sunGlow: 0.25, sunIntensity: 10, exponent: 0.6 };
+    const noonSky = { top: "#B7B3A6", horizon: "#F1E5CC", bottom: "#B98A6A", sunDir: sunAt(NOON).toArray(), sunColor: "#FFF6E6", sunSize: 0.03, sunGlow: 0.25, sunIntensity: 10, exponent: 0.6 };
     const sky = ctx.sky(noonSky);
     scene.add(sky);
     const envNoon = ctx.envFromSky(sky);
@@ -31,10 +32,10 @@ export default {
       center: [0, 2, 0],
       key: { color: "#FFF6E6", intensity: 5.0, dir: sunAt(NOON).toArray(), shadow: true, shadowSize: 2048, shadowBox: 9, shadowFar: 110, normalBias: 0.03 },
       fill: { color: "#B5583A", intensity: 0.7, dir: [0.15, -1, 0.3] },
-      hemi: { sky: "#AFC0CF", ground: "#B5583A", intensity: 0.75 },
+      hemi: { sky: "#CFCBBE", ground: "#B5583A", intensity: 0.75 },
     });
     const C = (h) => new THREE.Color(h);
-    const col = { keyA: C("#FFF6E6"), keyB: C("#FF8F42"), topA: C("#8FA6BC"), topB: C("#3A465C"), horA: C("#E6DCC6"), horB: C("#E9A066"), fogA: C("#E0CDB0"), fogB: C("#C98A5A") };
+    const col = { keyA: C("#FFF6E6"), keyB: C("#FF8F42"), topA: C("#B7B3A6"), topB: C("#3A465C"), horA: C("#F1E5CC"), horB: C("#E9A066"), fogA: C("#E0CDB0"), fogB: C("#C98A5A") };
 
     const heightFn = (x, z) => ctx.noise.fbm2(x * 0.03, z * 0.03, 3) * 0.6 * ease.smoothstep(8, 26, Math.abs(z));
     scene.add(ctx.ground({ size: 700, segments: 96, heightFn, material: soil(ctx, { stops: ["#B98566", "#DDB393"], repeat: 260, seed: 12 }) }));
@@ -43,46 +44,61 @@ export default {
     road.receiveShadow = true;
     scene.add(road);
 
-    /* le porteur (face à +X : profil pour une caméra placée en +Z), le bloc, les cordes */
-    const size = [4, 2.2, 1.6];
-    const fig = FIG.porter(ctx, { height: 3.2, patina: 0.3, detail: 2 });
-    fig.mesh.material.userData.setDust?.(0.25);
-    scene.add(fig.mesh);
+    /* le porteur : debout, un pas en avant (vers +X), le buste ployé à 52°, la tête basse en avant du bloc, les deux mains à la pierre */
+    const Tn = [0.788, 0.616, 0], Nn = [-0.616, 0.788, 0];           // axe du buste, normale du dos
+    const W0 = [0.02, 2.0, 0], Sh = [0.966, 2.739, 0];               // taille, ligne d'épaules
+    const leg = (a, k, f, zz) => [
+      { type: "limb", a: [a[0], a[1], zz], b: [k[0], k[1], zz], ra: 0.27, rb: 0.2, blend: 0.14 },
+      { type: "limb", a: [k[0], k[1], zz], b: [f[0], f[1], zz], ra: 0.19, rb: 0.13, blend: 0.1 },
+      { type: "ellipsoid", c: [f[0] + 0.17, 0.1, zz], r: [0.31, 0.11, 0.15], blend: 0.08 },
+    ];
+    const arm = (zz) => [
+      { type: "limb", a: [Sh[0] - 0.02, Sh[1] - 0.02, zz * 0.5], b: [1.0, 2.99, zz * 0.86], ra: 0.17, rb: 0.14, blend: 0.12 },
+      { type: "limb", a: [1.0, 2.99, zz * 0.86], b: [1.1, 3.22, zz * 0.62], ra: 0.14, rb: 0.12, blend: 0.1 },
+      { type: "ellipsoid", c: [1.12, 3.25, zz * 0.6], r: [0.15, 0.12, 0.13], blend: 0.08 },
+    ];
+    const parts = [
+      { type: "box", c: [-0.1, 0.035, 0], half: [1.45, 0.06, 0.62], round: 0.03, blend: 0.03 },                                      // la terrasse de bronze
+      ...leg([0.07, 1.9], [0.62, 1.12], [0.55, 0.2], 0.23), ...leg([-0.03, 1.9], [-0.42, 1.08], [-0.98, 0.2], -0.23),
+      { type: "ellipsoid", c: [0.02, 1.72, 0], r: [0.4, 0.46, 0.47], blend: 0.2 },                                                  // le pagne
+      { type: "box", c: [(W0[0] + Sh[0]) / 2, (W0[1] + Sh[1]) / 2, 0], half: [0.47, 0.68, 0.25], round: 0.2, axes: { y: Tn, x: [0, 0, 1] }, taper: [1.16, 1], blend: 0.18 },
+      { type: "ellipsoid", c: [Sh[0] - 0.03, Sh[1], 0.5], r: [0.22, 0.2, 0.2], blend: 0.12 }, { type: "ellipsoid", c: [Sh[0] - 0.03, Sh[1], -0.5], r: [0.22, 0.2, 0.2], blend: 0.12 },
+      { type: "limb", a: [Sh[0] + 0.02, Sh[1] - 0.02, 0], b: [1.3, 2.75, 0], ra: 0.14, rb: 0.13, blend: 0.1 },                        // la nuque
+      { type: "ellipsoid", c: [1.38, 2.72, 0], r: [0.225, 0.3, 0.215], rot: [0, 0, -1.12], blend: 0.06 },                            // la tête, basse, de profil
+      ...arm(1), ...arm(-1),
+    ];
+    const geo = FIG.sculpt(ctx, {
+      key: "porteur-debout-2", parts, seed: 23, floor: 0, blend: 0.1, cell: 0.03, maxTris: 64000,
+      facets: { strength: 0.7, size: 0.25, stretch: [1.5, 1, 1], maxDev: 0.024, soft: 0.06, lumps: 0.005, lumpScale: 6 },
+    });
+    const PH = 0.42; // socle de pierre, comme dans l'allée
+    const fig = new THREE.Mesh(geo, FIG.bronze(ctx, { patina: 0.04, dust: 0.4 }));
+    fig.position.y = PH; fig.castShadow = fig.receiveShadow = true;
+    const plinth = FIG.plinth(ctx, { w: 3.3, h: PH, d: 1.7 }); plinth.position.x = -0.1;
+    const size = [1.7, 1.1, 1.45];
     const block = FIG.basaltBlock(ctx, { size });
-    const seat = FIG.seatBlock(ctx, fig, { size });
-    block.position.fromArray(seat.position);
-    block.quaternion.fromArray(seat.quaternion);
+    const bc = [W0[0] + Tn[0] * 0.74 + Nn[0] * 0.82, W0[1] + Tn[1] * 0.74 + Nn[1] * 0.82];
+    block.position.set(bc[0], bc[1] + PH, 0); block.rotation.z = Math.atan2(Tn[1], Tn[0]);
     block.castShadow = true;
-    const ropes = FIG.lashings(ctx, fig, { size, count: 4 });
-    ropes.material = new THREE.MeshStandardMaterial({ color: "#8A6A3E", roughness: 0.95 });
-    ropes.castShadow = true;
-    scene.add(block, ropes);
+    scene.add(fig, plinth, block);
+    const dust = ctx.dust({ count: 260, box: { min: [-9, 0.2, -6], max: [9, 7, 9] }, size: 0.05, color: "#FFF1D6", speed: 0.25, seed: 5, opacity: 0.45 });
+    scene.add(dust);
 
-    const A = fig.anchors, N = V(A.backTop.normal), T = V(A.backTop.tangent), sp = A.spine.map(V);
-    const side = new THREE.Vector3(0, 0, 0.14);
-    const b0 = sp[0].clone().addScaledVector(N, 0.56).addScaledVector(T, -0.75).add(side);
-    const b1 = sp[4].clone().addScaledVector(N, 0.42).add(side);
-    const keysA = [
-      { t: 0, pos: [0.2, 1.6, 31], target: [-0.25, 2.75, 0], fov: 16.5 },
-      { t: 4, pos: [0.7, 1.65, 28.6], target: [-0.25, 2.75, 0], fov: 16.5, ease: "linear" },
-    ];
-    const keysB = [
-      { t: 4, pos: b0.toArray(), target: sp[4].toArray(), fov: 22 },
-      { t: 7.5, pos: b1.toArray(), target: sp[8].clone().addScaledVector(N, -0.05).toArray(), fov: 22, ease: "inOutSine" },
-    ];
-    const keysC = [
-      { t: 7.5, pos: [-2.2, 1.15, 35], target: [0.6, 2.3, 0], fov: 17 },
-      { t: 10, pos: [-3.0, 1.15, 36.6], target: [0.6, 2.3, 0], fov: 17, ease: "linear" },
+    const az = (deg, dist, y) => [Math.sin(deg * Math.PI / 180) * dist, y, Math.cos(deg * Math.PI / 180) * dist];
+    /* un seul plan : lente avancée de profil (la silhouette se lit : un homme, une pierre), puis le soleil tombe */
+    const keys = [
+      { t: 0, pos: az(13, 34, 1.4), target: [0.3, 3.35, 0], fov: 15 },
+      { t: 7.4, pos: az(6, 22.5, 1.3), target: [0.35, 3.1, 0], fov: 15, ease: "inOutSine" },
+      { t: 10, pos: az(3.5, 21.2, 1.3), target: [0.35, 3.05, 0], fov: 15, ease: "linear" },
     ];
     const sun = new THREE.Vector3();
 
     return {
       scene, camera,
       update(t) {
-        const B = t >= 4 && t < 7.5;
-        block.visible = ropes.visible = !B;
-        track(ctx, camera, t < 4 ? keysA : B ? keysB : keysC, t, { drift: B ? 0.006 : 0.02, seed: 12 });
-        const k = at(t, 8.2, 9.75, ease.inOutSine);
+        track(ctx, camera, keys, t, { drift: 0.015, seed: 12 });
+        dust.setTime?.(t);
+        const k = at(t, 7.2, 9.7, ease.inOutSine);
         sun.copy(sunAt(ease.lerp(NOON, LOW, k)));
         const u = sky.material.uniforms;
         u.uSunDir.value.copy(sun);
@@ -100,12 +116,10 @@ export default {
       },
       look(t) {
         const inF = 1 - at(t, 0, 0.35, ease.outCubic), outF = at(t, 9.45, 9.96, ease.inCubic);
-        const k = at(t, 8.2, 9.75, ease.inOutSine);
-        const B = t >= 4 && t < 7.5;
+        const k = at(t, 7.2, 9.7, ease.inOutSine);
         return {
           exposure: ease.lerp(0.9, 0.8, k), contrast: 1.07, vignette: 0.22, bloom: { strength: 0.2 + 0.7 * inF + 0.25 * k, threshold: 1.1 },
-          warp: B ? null : { haze: 0.0028 * (1 - k), hazeFreq: 150, hazeSpeed: 5, band: [0.04, 0.3], smear: 0 },
-          dof: B ? { focus: 1.1, range: 0.7, maxBlur: 8 } : null,
+          warp: { haze: 0.0028 * (1 - k), hazeFreq: 150, hazeSpeed: 5, band: [0.04, 0.3], smear: 0 },
           fade: Math.max(inF, outF), fadeColor: outF > 0 ? SEAM_SHADOW : SEAM_NOON,
         };
       },

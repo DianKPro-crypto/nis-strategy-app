@@ -1,5 +1,6 @@
 /* s4-mur · 24 – 34 s · LE MUR DES QUATRE MOTS. Descente à l'aplomb d'un mur de latérite, midi.
- * SANG · SUEUR · TRAVAIL · ESCLAVAGE : chaque mot est taillé dans la pierre et se remplit de ce qui coule du précédent.
+ * SANG · SUEUR · TRAVAIL · ESCLAVAGE : chaque mot est taillé dans la pierre et se remplit de ce qui coule du précédent
+ *   (une seule matière, grenat ; des coulées effilées de lettre à lettre). ESCLAVAGE tient le plus longtemps.
  * Au pied du mur : un fer ouvert, des empreintes de pas qui s'éloignent. Raccord 34,0 s dans le blanc de midi #FFF6E6. */
 import { inscription, engrave, panelGeometry } from "../kits/engrave.js";
 import { SEAM_NIGHT } from "./s3-fleuve.js";
@@ -28,34 +29,49 @@ export default {
     });
 
     /* le mur */
-    const STONE = [[0, "#A5623F"], [0.4, "#B87548"], [0.75, "#C88755"], [1, "#D79B68"]];
+    const STONE = [[0, "#AB6842"], [0.5, "#BB794D"], [1, "#C98A59"]];
     const UVM = 0.45, WH = 48;
-    const baseMat = () => soil(ctx, { stops: STONE, repeat: 1, normal: 0.3, scale: 16 });
+    const baseMat = () => soil(ctx, { stops: STONE, repeat: 1, normal: 0.26, scale: 30, warp: 0.02 });
     const wall = new THREE.Mesh(panelGeometry(THREE, 30, WH, { uvPerMetre: UVM, origin: [0, WH / 2] }), baseMat());
     wall.position.set(0, WH / 2, 0);
     wall.receiveShadow = true;
     scene.add(wall);
 
     const PX = 400, PW = 3.4, PHH = 1.7;
+    /* une seule matière, grenat : « le sang de ta sueur, la sueur de ton travail, le travail de l'esclavage » */
+    const FILL = "#40070C";
     const WORDS = [
-      { text: "SANG", y: 34, fill: "#4A0A0F", rough: 0.1, t0: 0.15, t1: 1.25 },
-      { text: "SUEUR", y: 26, fill: "#2A1A12", rough: 0.08, t0: 2.5, t1: 3.3 },
-      { text: "TRAVAIL", y: 18, fill: "#4A190D", rough: 0.4, t0: 4.8, t1: 5.6 },
-      { text: "ESCLAVAGE", y: 10, fill: "#1E1512", rough: 0.3, t0: 7.1, t1: 7.9 },
+      { text: "SANG", y: 34, t0: 0.15, t1: 1.0, fit: PW * PX - 150, spacing: 4, drips: [[0, 0.5], [2, 0.14], [3, 0.52]] },
+      { text: "SUEUR", y: 26, t0: 2.15, t1: 2.8, fit: PW * PX - 150, spacing: 4, drips: [[0, 0.5], [2, 0.4], [4, 0.16]] },
+      { text: "TRAVAIL", y: 18, t0: 3.95, t1: 4.6, fit: PW * PX - 150, spacing: 4, drips: [[0, 0.5], [3, 0.5], [6, 0.4]] },
+      { text: "ESCLAVAGE", y: 10, t0: 5.75, t1: 6.55, fit: PW * PX - 70, spacing: 9, drips: [[1, 0.5], [5, 0.5], [7, 0.52]] },
     ];
+    const FONT = '900 SIZEpx "Playfair Display"';
+    const TOPS = { S: 0.5, A: 0.5, N: 0.14, G: 0.5, U: 0.18, E: 0.3, R: 0.3, T: 0.5, V: 0.12, I: 0.5, L: 0.3, C: 0.55 };
+    const g2 = document.createElement("canvas").getContext("2d");
     for (const w of WORDS) {
       const insc = await inscription(ctx, {
-        w: PW * PX, h: PHH * PX, key: `mur-${w.text}`, blur: 6,
-        lines: [{ text: w.text, font: '900 SIZEpx "Playfair Display"', size: 300, fit: PW * PX - 150, x: (PW * PX) / 2, y: (PHH * PX) / 2, align: "center", middle: true, spacing: 4 }],
+        w: PW * PX, h: PHH * PX, key: `mur2-${w.text}`, blur: 6,
+        lines: [{ text: w.text, font: FONT, size: 300, fit: w.fit, x: (PW * PX) / 2, y: (PHH * PX) / 2, align: "center", middle: true, spacing: w.spacing }],
       });
       w.mat = engrave(ctx, baseMat(), insc, {
-        fill: w.fill, fillMetal: 0, fillRough: w.rough, cut: "#3B1E12", cutRough: 1, depth: 22, shade: [-0.0022, 0.006],
+        fill: FILL, fillMetal: 0, fillRough: 0.16, cut: "#3B1E12", cutRough: 1, depth: 22, shade: [-0.0022, 0.006],
         squares: [46, 1], jitter: 0.5, soft: 0.06, mode: 1, reveal: -1,
       });
       const m = new THREE.Mesh(panelGeometry(THREE, PW, PHH, { uvPerMetre: UVM, origin: [0, w.y] }), w.mat);
       m.position.set(0, w.y, 0.006);
       m.receiveShadow = true;
       scene.add(m);
+      /* la métrique des lettres (même calcul que le kit de gravure) : d'où part une coulée, où elle arrive */
+      if ("letterSpacing" in g2) g2.letterSpacing = `${w.spacing}px`;
+      g2.font = FONT.replace("SIZE", "300");
+      const size = (300 * w.fit) / Math.max(1, g2.measureText(w.text).width);
+      g2.font = FONT.replace("SIZE", size.toFixed(1));
+      const left = (PW * PX) / 2 - g2.measureText(w.text).width / 2;
+      w.letterX = (i, f) => (left + (i ? g2.measureText(w.text.slice(0, i)).width : 0) + f * (g2.measureText(w.text[i]).width - w.spacing) - (PW * PX) / 2) / PX;
+      w.cap = (0.708 * size) / 2 / PX; // demi-hauteur de capitale, en mètres
+      w.tops = [...w.text].map((ch, i) => w.letterX(i, TOPS[ch] ?? 0.5));
+      w.from = w.drips.map(([i, f]) => w.letterX(i, f));
     }
     /* l'appareil du mur : assises de 2 m, joints croisés (les mots occupent une pierre entière) */
     const jointMat = new THREE.MeshStandardMaterial({ color: "#5E2F1B", roughness: 1 });
@@ -70,55 +86,128 @@ export default {
     }
     scene.add(joints);
 
-    /* les coulées d'un mot au suivant (et du dernier jusqu'au sol) */
+    /* les coulées d'un mot au suivant (et du dernier jusqu'au sol) : elles partent du pied d'une lettre, s'effilent,
+     * serpentent un peu sur la pierre et arrivent sur le haut d'une lettre du mot suivant. Jamais un trait à la règle. */
+    const dripMat = new THREE.MeshStandardMaterial({ color: FILL, roughness: 0.16, metalness: 0, envMapIntensity: 1.1, side: THREE.DoubleSide });
+    const bead = new THREE.CircleGeometry(1, 18);
     const streaks = [];
     WORDS.forEach((w, k) => {
-      const yTop = w.y - 0.55, yEnd = k < 3 ? WORDS[k + 1].y + 0.6 : 0.02;
-      const mat = new THREE.MeshStandardMaterial({ color: w.fill, roughness: Math.max(0.1, w.rough), metalness: 0, envMapIntensity: 1.2 });
-      [-0.9, -0.1, 0.75].forEach((dx, i) => {
-        const s = new THREE.Mesh(new THREE.PlaneGeometry(0.045 + 0.02 * ((i + k) % 2), 1).translate(0, -0.5, 0), mat);
-        s.position.set(dx + 0.25 * Math.sin(k * 2.1 + i), yTop, 0.008);
-        scene.add(s);
-        streaks.push({ s, len: yTop - yEnd, t0: w.t1 - 0.25 + 0.12 * i, t1: (k < 3 ? WORDS[k + 1].t0 : 8.9) + 0.1 * i });
+      const next = WORDS[k + 1], yTop = w.y - w.cap + 0.05, yEnd = next ? next.y + next.cap - 0.03 : 0.03;
+      const used = new Set();
+      w.from.forEach((x0, i) => {
+        let x1 = x0 + 0.12 * Math.sin(k * 2.1 + i * 1.7);
+        if (next) { // la lettre la plus proche, pas encore servie
+          let best = -1;
+          next.tops.forEach((x, j) => { if (!used.has(j) && (best < 0 || Math.abs(x - x0) < Math.abs(next.tops[best] - x0))) best = j; });
+          used.add(best); x1 = next.tops[best];
+        }
+        const len = yTop - yEnd, N = Math.ceil(len * 16), pos = [], idx = [], pts = [], seed = k * 3 + i + 1;
+        const w0 = 0.05 + 0.012 * ((i + k) % 2), w1 = 0.016;
+        for (let n = 0; n <= N; n++) {
+          const v = n / N, env = Math.sin(Math.PI * v);
+          const x = x0 + (x1 - x0) * ease.smoothstep(0.05, 0.95, v) + 0.045 * env * ctx.noise.fbm2(v * len * 0.55 + seed * 7.3, seed * 1.7, 2);
+          const wd = (w1 + (w0 - w1) * Math.pow(1 - v, 1.6)) * (1 + 0.22 * ctx.noise.fbm2(v * len * 2.4, seed + 9.5, 2));
+          pos.push(x - wd / 2, -v * len, 0, x + wd / 2, -v * len, 0);
+          pts.push([x, -v * len, wd]);
+        }
+        for (let n = 0; n < N; n++) { const q = n * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+        const sm = new THREE.Mesh(g, dripMat); sm.position.set(0, yTop, 0.008); sm.frustumCulled = false;
+        const head = new THREE.Mesh(bead, dripMat); head.frustumCulled = false;
+        scene.add(sm, head);
+        streaks.push({ g, head, pts, N, yTop, t0: w.t1 - 0.2 + 0.1 * i, t1: (next ? next.t0 + 0.05 : 8.3) + 0.09 * i });
       });
     });
 
     /* le pied du mur : sol, fer ouvert, empreintes */
-    scene.add(ctx.ground({ size: 80, segments: 48, heightFn: (x, z) => 0.03 * ctx.noise.fbm2(x * 0.4, z * 0.4, 3), material: soil(ctx, { stops: ["#B8754A", "#D09462"], repeat: 70, seed: 31, scale: 16, normal: 0.5 }) }));
-    const iron = new THREE.MeshStandardMaterial({ color: "#2B2623", roughness: 0.62, metalness: 0.85 });
+    scene.add(ctx.ground({ size: 80, segments: 48, heightFn: (x, z) => 0.03 * ctx.noise.fbm2(x * 0.4, z * 0.4, 3), material: soil(ctx, { stops: ["#C08052", "#CD9060"], repeat: 70, seed: 31, scale: 24, normal: 0.22, warp: 0.02 }) }));
+    const iron = new THREE.MeshStandardMaterial({ color: "#4B3B31", roughness: 0.68, metalness: 0.6 });
     const fer = new THREE.Group();
-    const half = (rot) => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.021, 10, 28, Math.PI), iron); m.rotation.set(-Math.PI / 2, 0, rot); m.castShadow = true; return m; };
-    const a = half(0), b = half(Math.PI * 0.62); b.position.set(-0.19, 0, 0.05);
-    fer.add(a, b);
-    for (let i = 0; i < 6; i++) { // la chaîne, posée, jusqu'au mur
-      const l = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.014, 8, 16), iron);
-      l.scale.x = 1.5; l.position.set(0.16 + i * 0.125, 0.006 + (i % 2) * 0.012, -0.03 - i * 0.2); l.rotation.set(i % 2 ? 0.25 : -Math.PI / 2, 0.55, 0); l.castShadow = true;
+    /* le fer ouvert : deux demi-bracelets en bande, articulés sur une charnière (à l'origine du groupe), posés sur la tranche */
+    const R = 0.085;
+    const half = (side, open) => {
+      const piv = new THREE.Group();
+      const m = new THREE.Mesh(new THREE.TorusGeometry(R, 0.011, 10, 36, Math.PI), iron);
+      m.scale.z = 2.6; m.rotation.x = side * Math.PI / 2; m.position.set(-R, 0.03, 0); m.castShadow = true;
+      const ear = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.058, 0.016), iron); // l'oreille du verrou, au bout libre
+      ear.position.set(-2 * R - 0.012, 0.03, 0); ear.castShadow = true;
+      piv.add(m, ear); piv.rotation.y = open;
+      return piv;
+    };
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.075, 12), iron); pin.position.y = 0.036; pin.castShadow = true;
+    fer.add(half(-1, 0.18), half(1, -1.75), pin);
+    /* la chaîne : des maillons ovales, un à plat, un sur la tranche, de la charnière jusqu'à l'anneau scellé dans le mur */
+    class Stadium extends THREE.Curve {
+      constructor(e, r) { super(); this.e = e; this.r = r; }
+      getPoint(t, o = new THREE.Vector3()) {
+        const e = this.e, r = this.r; let d = t * (4 * e + 2 * Math.PI * r);
+        if (d < 2 * e) return o.set(-e + d, -r, 0);
+        d -= 2 * e;
+        if (d < Math.PI * r) return o.set(e + r * Math.cos(-Math.PI / 2 + d / r), r * Math.sin(-Math.PI / 2 + d / r), 0);
+        d -= Math.PI * r;
+        if (d < 2 * e) return o.set(e - d, r, 0);
+        d -= 2 * e;
+        return o.set(-e + r * Math.cos(Math.PI / 2 + d / r), r * Math.sin(Math.PI / 2 + d / r), 0);
+      }
+    }
+    const FS = 1.6, WZ = -2.0 / FS; // le mur, dans le repère du groupe
+    const linkGeo = new THREE.TubeGeometry(new Stadium(0.03, 0.027), 44, 0.0085, 8, true);
+    const path = new THREE.CatmullRomCurve3([
+      [0.05, 0.036, -0.02], [0.3, 0.036, -0.2], [0.5, 0.036, -0.52], [0.6, 0.036, -0.88], [0.64, 0.05, WZ + 0.13], [0.65, 0.2, WZ + 0.03],
+    ].map((q) => new THREE.Vector3(...q)), false, "catmullrom", 0.5);
+    const NL = Math.floor(path.getLength() / 0.096), X = new THREE.Vector3(1, 0, 0), qa = new THREE.Quaternion(), qr = new THREE.Quaternion();
+    for (let i = 0; i <= NL; i++) {
+      const u = (i * 0.096) / path.getLength(), T = path.getTangentAt(Math.min(1, u)).normalize();
+      const l = new THREE.Mesh(linkGeo, iron);
+      l.position.copy(path.getPointAt(Math.min(1, u)));
+      const flat = i % 2 === 0, rising = l.position.y > 0.045;
+      qa.setFromUnitVectors(X, T); qr.setFromAxisAngle(T, flat && !rising ? -Math.PI / 2 + 0.08 * Math.sin(i * 2.1) : 0.3 * Math.sin(i * 1.7));
+      l.quaternion.copy(qr).multiply(qa);
+      if (flat && !rising) l.position.y = 0.012;
+      l.castShadow = true;
       fer.add(l);
     }
-    fer.position.set(-0.3, 0.06, 1.5); fer.scale.setScalar(1.5);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.011, 10, 24), iron); ring.position.set(0.65, 0.235, WZ + 0.012); ring.castShadow = true;
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.012), iron); plate.position.set(0.65, 0.285, WZ + 0.006);
+    fer.add(ring, plate);
+    fer.position.set(0.12, 0.03, 2.0); fer.scale.setScalar(FS);
     scene.add(fer);
+    /* l'empreinte d'un pied nu : talon, bord externe, avant-pied, cinq orteils (la voûte reste vide) */
     const stepTex = ctx.tex.canvas((g, w, h) => {
-      g.clearRect(0, 0, w, h); g.fillStyle = "#fff";
-      g.beginPath(); g.ellipse(w * 0.5, h * 0.33, w * 0.3, h * 0.25, 0, 0, 7); g.fill();
-      g.beginPath(); g.ellipse(w * 0.48, h * 0.78, w * 0.22, h * 0.17, 0, 0, 7); g.fill();
-      [0.24, 0.4, 0.55, 0.68, 0.79].forEach((x, i) => { g.beginPath(); g.ellipse(w * x, h * (0.075 + 0.03 * Math.abs(i - 1)), w * (0.07 - i * 0.008), h * 0.04, 0, 0, 7); g.fill(); });
-    }, 128, 256, { key: "empreinte" });
-    const stepMat = new THREE.MeshStandardMaterial({ color: "#4A2415", roughness: 1, alphaMap: stepTex, transparent: true, opacity: 0.72, depthWrite: false });
+      g.clearRect(0, 0, w, h); g.fillStyle = "#000"; g.fillRect(0, 0, w, h);
+      g.filter = "blur(3px)"; g.fillStyle = "#fff";
+      const el = (x, y, rx, ry, rot = 0) => { g.beginPath(); g.ellipse(w * x, h * y, w * rx, h * ry, rot, 0, 7); g.fill(); };
+      el(0.5, 0.83, 0.2, 0.12);            // talon
+      el(0.63, 0.61, 0.12, 0.17, -0.08);   // bord externe
+      el(0.47, 0.36, 0.3, 0.15, -0.18);    // avant-pied
+      el(0.24, 0.135, 0.095, 0.07);        // gros orteil
+      el(0.43, 0.095, 0.062, 0.05); el(0.57, 0.105, 0.055, 0.046); el(0.69, 0.135, 0.05, 0.042); el(0.79, 0.18, 0.044, 0.038);
+      g.filter = "none";
+    }, 256, 512, { key: "empreinte-2" });
+    const stepMat = new THREE.MeshStandardMaterial({ color: "#4A2415", roughness: 1, alphaMap: stepTex, transparent: true, opacity: 0.78, depthWrite: false });
     if (ctx.params?.footprints !== false) {
-      for (let i = 0; i < 9; i++) {
-        const f = new THREE.Mesh(new THREE.PlaneGeometry(0.115, 0.27).rotateX(-Math.PI / 2), stepMat);
-        const side = i % 2 ? 1 : -1, d = 0.5 + i * 0.62;
-        f.position.set(0.22 + d * 0.07 + side * 0.095, 0.045, 2.0 + d * 0.9);
+      for (let i = 0; i < 8; i++) {
+        const f = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.4).rotateX(-Math.PI / 2), stepMat);
+        const side = i % 2 ? 1 : -1, d = 0.55 + i * 0.74;
+        f.position.set(0.22 + d * 0.07 + side * 0.13, 0.045, 2.0 + d * 0.9);
         f.rotation.y = Math.PI - 0.08 + side * 0.12; if (side > 0) f.scale.x = -1;
         f.renderOrder = 120;
         scene.add(f);
       }
     }
+    /* l'ombre de contact au pied du mur (sur le sol et sur la première assise) */
+    const aoTex = ctx.tex.canvas((g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#fff"); gr.addColorStop(0.35, "#777"); gr.addColorStop(1, "#000"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, 8, 128, { key: "ao-pied" });
+    const aoMat = new THREE.MeshBasicMaterial({ color: "#2A140B", alphaMap: aoTex, transparent: true, opacity: 0.5, depthWrite: false, fog: false });
+    const aoG = new THREE.Mesh(new THREE.PlaneGeometry(30, 1.5).rotateX(-Math.PI / 2), aoMat); aoG.position.set(0, 0.05, 0.75); aoG.renderOrder = 110;
+    const aoW = new THREE.Mesh(new THREE.PlaneGeometry(30, 0.8), aoMat); aoW.rotation.z = Math.PI; aoW.position.set(0, 0.4, 0.012); aoW.renderOrder = 110;
+    scene.add(aoG, aoW);
     const dust = ctx.dust({ count: 220, box: { min: [-3, 0, 1], max: [3, 40, 9] }, size: 0.04, color: "#FFE9C8", speed: 0.1, seed: 8, opacity: 0.5 });
     scene.add(dust);
 
     /* la caméra : arrêts sur les mots, descentes entre eux */
-    const stops = [[0, 34.4], [1.3, 33.9], [2.55, 26.1], [3.5, 25.8], [4.85, 18.1], [5.8, 17.8], [7.15, 10.1], [8.0, 9.8], [9.0, 1.75], [10, 1.6]];
+    /* ESCLAVAGE tient le plus longtemps (1,5 s), puis le pied du mur (1,4 s avant le blanc) */
+    const stops = [[0, 34.4], [1.1, 34.0], [2.1, 26.1], [2.9, 25.85], [3.9, 18.1], [4.7, 17.85], [5.7, 10.12], [7.2, 9.8], [8.2, 1.75], [10, 1.6]];
     const camY = (t) => {
       for (let i = 1; i < stops.length; i++) if (t <= stops[i][0]) return ease.lerp(stops[i - 1][1], stops[i][1], ease.inOutSine(ease.clamp((t - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]))));
       return stops[stops.length - 1][1];
@@ -127,12 +216,18 @@ export default {
     return {
       scene, camera,
       update(t) {
-        const y = camY(t), foot = at(t, 8.0, 9.0, ease.inOutSine);
+        const y = camY(t), foot = at(t, 7.2, 8.2, ease.inOutSine);
         camera.position.set(0.12 * Math.sin(t * 0.5) + 0.5 * foot, y + 0.02 * Math.sin(t * 0.9) + 0.7 * foot, 16.5 - 7.0 * foot);
         camera.lookAt(0.3 * foot, y * (1 - foot) + 0.1 * foot, 3.0 * foot);
         dust.setTime(t);
         for (const w of WORDS) w.mat.userData.setReveal(-0.3 + 1.75 * at(t, w.t0, w.t1, ease.inOutSine));
-        for (const k of streaks) { const u = at(t, k.t0, k.t1, ease.inCubic); k.s.visible = u > 0; k.s.scale.y = Math.max(0.001, u * k.len); }
+        for (const k of streaks) {
+          const u = at(t, k.t0, k.t1, ease.inQuad ?? ease.inCubic), n = Math.min(k.N, Math.floor(u * k.N));
+          k.g.setDrawRange(0, n * 6);
+          const p = k.pts[n], on = u > 0 && u < 1; // la goutte de tête : visible tant que la coulée descend
+          k.head.visible = on;
+          if (on) { k.head.position.set(p[0], k.yTop + p[1], 0.009); k.head.scale.set(p[2] * 0.85, p[2] * 1.5, 1); }
+        }
       },
       look(t) {
         const inF = 1 - at(t, 0, 0.3, ease.outCubic), outF = at(t, 9.55, 9.96, ease.inCubic);
