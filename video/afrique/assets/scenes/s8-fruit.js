@@ -76,9 +76,10 @@ export default {
       m.scale.setScalar(r);
       m.rotation.set(0.1 * i, 0.6 + 1.3 * i, 0.08 - 0.1 * i);
       const b = m.position.clone().add(V(0, r * 1.18, 0));
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.004, top.distanceTo(b), 6), wood);
-      stem.position.copy(top).add(b).multiplyScalar(0.5);
-      stem.quaternion.setFromUnitVectors(V(0, 1, 0), top.clone().sub(b).normalize());
+      // le pédoncule : il quitte le rameau de biais et se redresse sous le poids du fruit (jamais une tige à la règle)
+      const bend = (i % 2 ? -1 : 1) * 0.018 * (1 + 0.3 * i);
+      const sc = new THREE.CatmullRomCurve3([top, top.clone().lerp(b, 0.3).add(V(bend, 0.004, 0.004)), top.clone().lerp(b, 0.72).add(V(bend * 0.45, 0, 0.002)), b]);
+      const stem = new THREE.Mesh(new THREE.TubeGeometry(sc, 20, 0.0034, 8), wood);
       scene.add(m, stem);
       return { m, mat, r };
     });

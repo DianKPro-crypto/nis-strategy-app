@@ -7,13 +7,13 @@
     #t-signature-text { display: inline-block; }
   </style>
   <div id="root" data-composition-id="t-signature" data-width="1080" data-height="1920">
-    <div id="t-signature-line" class="clip" data-start="0.2" data-duration="4.3">
+    <div id="t-signature-line" class="clip" data-start="0.05" data-duration="4.45">
       <span id="t-signature-text" data-var-text="bridge">Un hommage présenté par</span>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#t-signature-text", { opacity: 0 }, { opacity: 0.82, duration: 0.7, ease: "sine.out" }, 0.25);
+    tl.fromTo("#t-signature-text", { opacity: 0 }, { opacity: 0.82, duration: 0.5, ease: "sine.out" }, 0.08);
     window.__timelines["t-signature"] = tl;
   </script>
 </template>

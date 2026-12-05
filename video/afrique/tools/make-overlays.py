@@ -25,7 +25,7 @@ OVERLAYS = {
     ],
     "t-s5-dos": [
         # la question du poème, pas une étiquette : dans le ciel, jamais sur la figure
-        dict(id="a", top=262, start=0.7, end=4.2, scrim=0.5, kind="top", tint=(52, 44, 38), lines=[
+        dict(id="a", top=262, start=0.7, end=4.2, scrim=0.62, kind="top", tint=(52, 44, 38), lines=[
             (80, 400, "italic", ["Afrique", "dis-moi", "Afrique"]),
             (96, 700, "italic", ["Est-ce", "donc", "toi"]),
             (90, 700, "italic", ["ce", "dos", "qui", "se", "courbe"]),
@@ -40,11 +40,14 @@ OVERLAYS = {
         ]),
     ],
     "t-s7-repousse": [
+        # la réponse du poème, en toutes lettres (sans elle, le film ne répond pas à la question du dos) :
         # sous le pied de l'arbre (le pied est à 64 % de la hauteur), sur le champ de fleurs
-        dict(id="a", top=1320, start=0.5, end=2.6, scrim=0.5, tint=(30, 20, 12), lines=[
-            (140, 700, "italic", ["qui", "repousse"]),
+        dict(id="a", top=1262, start=0.35, end=3.0, scrim=0.52, tint=(30, 20, 12), lines=[
+            (76, 400, "italic", ["C’est", "l’Afrique"]),
+            (96, 700, "italic", ["ton", "Afrique"]),
+            (124, 700, "italic", ["qui", "repousse"]),
         ]),
-        dict(id="b", top=1300, start=2.9, end=5.6, scrim=0.5, tint=(30, 20, 12), lines=[
+        dict(id="b", top=1300, start=3.2, end=5.6, scrim=0.5, tint=(30, 20, 12), lines=[
             (116, 600, "italic", ["patiemment"]),
             (128, 800, "italic", ["obstinément"]),
         ]),

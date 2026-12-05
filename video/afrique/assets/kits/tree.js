@@ -1691,8 +1691,8 @@ export function petals(ctx, opts = {}) {
  * ========================================================================== */
 export function leaf(ctx, opts = {}) {
   const o = { length: 0.24, color: LEAF_OLD, ...opts };
-  const geometry = ctx.memo("afrique-hero-leaf|" + o.length, () => {
-    const g = makeLeafGeometry({ rows: [0, 0.12, 0.3, 0.5, 0.7, 0.88, 1], cols: 2, petiole: 0.12, camber: 0.13, cup: 0.07, curl: 0.12, splay: 0.6, length: o.length, stalk: false });
+  const geometry = ctx.memo("afrique-hero-leaf-3|" + o.length, () => {
+    const g = makeLeafGeometry({ rows: [0, 0.05, 0.11, 0.18, 0.26, 0.35, 0.44, 0.53, 0.62, 0.71, 0.79, 0.86, 0.92, 0.97, 1], cols: 4, petiole: 0.12, camber: 0.13, cup: 0.07, curl: 0.12, splay: 0.6, length: o.length, stalk: false });
     g.deleteAttribute("aSide");
     return g;
   });

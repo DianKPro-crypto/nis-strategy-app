@@ -927,8 +927,7 @@ function grandmotherParts() {
   // the skirt falling from the knees: one big plane, hollow between the shins
   parts.push(Bx([0, 0.74, 1.25], [0.9, 0.78, 0.1], 0.08, [-9, 0, 0], { taper: [0.94, 1], blend: 0.12 }));
   parts.push(Lm([0, 1.26, 1.46], [0, 0.3, 1.56], [0.2, 0.1], [0.27, 0.11], { side: [1, 0, 0], op: "sub", blend: 0.18 }));
-  // the hollow of the lap
-  parts.push(El([0, 1.8, 0.5], [0.36, 0.2, 0.44], null, { op: "sub", blend: 0.22 }));
+  // (no hollow in the lap: from far away it read as a dark slot in the chest)
   // long folds: channels cut in the cloak, from the shoulders to the ground
   const chan = (a, b, r1, r2, k) => parts.push(Lm(a, b, [r1, r1], [r2, r2], { op: "sub", blend: k ?? 0.09 }));
   chan([-0.5, 2.5, -0.98], [-0.86, 0.2, -1.28], 0.03, 0.09);
@@ -954,15 +953,15 @@ function grandmotherParts() {
   parts.push(Lm([0, 2.84, -0.46], [0, 3.3, -0.56], [0.16, 0.16], [0.13, 0.13], { blend: 0.1, marks: 0.2 }));
   parts.push(El([0, 3.52, -0.63], [0.22, 0.3, 0.25], [-32, 0, 0], { blend: 0.05, marks: 0.06 }));
   // knotted head-wrap: two laps of cloth overhanging the brow, one knot at the nape and its hanging end
-  parts.push(El([0, 3.69, -0.75], [0.36, 0.25, 0.39], [-32, 0, 0], { blend: 0.03, marks: 0.5 }));
-  parts.push(El([0.03, 3.86, -0.86], [0.33, 0.19, 0.34], [-22, 0, 9], { blend: 0.05, marks: 0.5 }));
-  // the wrap is tied high: a flared crown and its knot, so the silhouette says "headwrap" from far away
-  parts.push(El([-0.04, 4.02, -0.93], [0.27, 0.15, 0.27], [-14, 0, -8], { blend: 0.06, marks: 0.5 }));
-  parts.push(El([0.2, 4.12, -0.98], [0.15, 0.11, 0.13], [0, 0, 28], { blend: 0.05, marks: 0.5 }));
+  parts.push(El([0, 3.69, -0.75], [0.38, 0.25, 0.4], [-32, 0, 0], { blend: 0.03, marks: 0.5 }));
+  // the wrap flares out as it rises (wider than the head), a flat crown, the knot on the side: a headwrap, not a bun
+  parts.push(El([0.02, 3.88, -0.86], [0.44, 0.2, 0.41], [-22, 0, 6], { blend: 0.05, marks: 0.5 }));
+  parts.push(El([-0.02, 4.03, -0.94], [0.37, 0.13, 0.34], [-14, 0, -6], { blend: 0.06, marks: 0.5 }));
+  parts.push(El([0.42, 3.82, -0.8], [0.15, 0.12, 0.13], [0, 0, 32], { blend: 0.05, marks: 0.5 }));
   parts.push(El([-0.03, 3.4, -0.95], [0.15, 0.11, 0.12], [0, 0, 14], { blend: 0.06, marks: 0.5 }));
   parts.push(El([-0.06, 3.25, -0.92], [0.11, 0.14, 0.07], [10, 0, 8], { blend: 0.06, marks: 0.5 }));
   const anchors = {
-    base: [0, 0, 0], head: [0, 3.52, -0.63], headTop: [0, 4.22, -0.95], feetWaterline: [0, 0, 1.76],
+    base: [0, 0, 0], head: [0, 3.52, -0.63], headTop: [0, 4.17, -0.95], feetWaterline: [0, 0, 1.76],
     knees: [[-0.56, 1.8, 0.92], [0.56, 1.8, 0.92]], hands: [[-0.56, 1.88, 0.98], [0.56, 1.88, 0.98]],
   };
   return { parts, anchors };
@@ -973,7 +972,7 @@ const GRANDMOTHER_FACETS = { strength: 0.7, size: 0.25, stretch: [1, 1.7, 1], ma
 export function grandmother(ctx, opts = {}) {
   const { height = 4, seed = 3, lod = "hero" } = opts;
   const far = lod === "far";
-  const rec = ctx.memo(`figures|grandmother-2|${seed}|${lod}`, () => {
+  const rec = ctx.memo(`figures|grandmother-3|${seed}|${lod}`, () => {
     const { parts, anchors } = grandmotherParts();
     const raw = sculptRaw(ctx, {
       parts, seed: seed * 7 + 2, floor: 0, blend: 0.1,

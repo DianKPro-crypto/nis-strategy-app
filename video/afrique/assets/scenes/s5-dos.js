@@ -1,7 +1,8 @@
-/* s5-dos · 34 – 44 s · LE DOS. Midi sur la route : la statue d'un porteur DEBOUT, en marche, le dos ployé sous un bloc
- * de basalte qu'il tient à deux mains ; la tête et la nuque se détachent sur le ciel (jamais à genoux, jamais sans tête).
- * Un seul plan, de profil : lente avancée (34 – 41,4), texte DOM dans le ciel (34,3 – 38) ; puis le soleil tombe et
- * l'ombre s'allonge (41,2 – 43,7) ; raccord 44,0 s dans l'ombre. Rien de sculpté ne bouge. */
+/* s5-dos · 34 – 44 s · LE DOS. L'après-midi sur la route : la statue d'un porteur DEBOUT, en marche, ceint d'un pagne, le dos
+ * ployé sous un bloc de basalte qu'il tient à deux mains ; la tête et la nuque se détachent sur le ciel (jamais à genoux,
+ * jamais sans tête, jamais nu). Un seul plan, de profil, à contre-jour : lente avancée, texte DOM dans le ciel (34,3 – 38) ;
+ * le soleil descend pendant tout le plan, la figure devient silhouette et l'ombre s'allonge ; raccord 44,0 s dans l'ombre.
+ * Rien de sculpté ne bouge. */
 import * as FIG from "../kits/figures.js";
 import { track } from "../kits/cam.js";
 import { SEAM_NOON } from "./s4-mur.js";
@@ -19,23 +20,23 @@ export default {
     const V = (a) => new THREE.Vector3(...a);
 
     const sunAt = (el) => new THREE.Vector3(-0.9 * Math.cos(el), Math.sin(el), -0.43 * Math.cos(el)).normalize();
-    const NOON = (84 * Math.PI) / 180, LOW = (5 * Math.PI) / 180;
-    const noonSky = { top: "#B7B3A6", horizon: "#F1E5CC", bottom: "#B98A6A", sunDir: sunAt(NOON).toArray(), sunColor: "#FFF6E6", sunSize: 0.03, sunGlow: 0.25, sunIntensity: 10, exponent: 0.6 };
+    const NOON = (27 * Math.PI) / 180, LOW = (4 * Math.PI) / 180; // NOON : la hauteur du soleil à l'entrée du plan (après le blanc de midi)
+    const noonSky = { top: "#98A1A6", horizon: "#F4DFB6", bottom: "#B98A6A", sunDir: sunAt(NOON).toArray(), sunColor: "#FFE2B0", sunSize: 0.03, sunGlow: 0.4, sunIntensity: 10, exponent: 0.55 };
     const sky = ctx.sky(noonSky);
     scene.add(sky);
-    const envNoon = ctx.envFromSky(sky);
-    const envDusk = ctx.envFromSky(ctx.sky({ top: "#3A465C", horizon: "#E9A066", bottom: "#5A3A26", sunDir: sunAt(LOW).toArray(), sunColor: "#FF9A4A", sunSize: 0.03, sunGlow: 0.7, sunIntensity: 10, exponent: 0.5 }));
-    scene.environment = envNoon;
-    scene.environmentIntensity = 0.55;
+    /* un seul environnement (ciel d'entre-deux) pendant tout le plan : pas de saut de reflets sur le bronze */
+    const envMid = ctx.envFromSky(ctx.sky({ top: "#6F7C8C", horizon: "#EFBD88", bottom: "#7A5236", sunDir: sunAt((14 * Math.PI) / 180).toArray(), sunColor: "#FFB872", sunSize: 0.03, sunGlow: 0.55, sunIntensity: 10, exponent: 0.5 }));
+    scene.environment = envMid;
+    scene.environmentIntensity = 0.5;
     scene.fog = new THREE.FogExp2("#E0CDB0", 0.006);
     const rig = ctx.lightRig(scene, {
       center: [0, 2, 0],
-      key: { color: "#FFF6E6", intensity: 5.0, dir: sunAt(NOON).toArray(), shadow: true, shadowSize: 2048, shadowBox: 9, shadowFar: 110, normalBias: 0.03 },
-      fill: { color: "#B5583A", intensity: 0.7, dir: [0.15, -1, 0.3] },
-      hemi: { sky: "#CFCBBE", ground: "#B5583A", intensity: 0.75 },
+      key: { color: "#FFE2B0", intensity: 4.4, dir: sunAt(NOON).toArray(), shadow: true, shadowSize: 2048, shadowBox: 12, shadowFar: 130, normalBias: 0.03 },
+      fill: { color: "#B5583A", intensity: 0.55, dir: [0.15, -1, 0.3] },
+      hemi: { sky: "#CFCBBE", ground: "#B5583A", intensity: 0.5 },
     });
     const C = (h) => new THREE.Color(h);
-    const col = { keyA: C("#FFF6E6"), keyB: C("#FF8F42"), topA: C("#B7B3A6"), topB: C("#3A465C"), horA: C("#F1E5CC"), horB: C("#E9A066"), fogA: C("#E0CDB0"), fogB: C("#C98A5A") };
+    const col = { keyA: C("#FFE2B0"), keyB: C("#FF8F42"), topA: C("#98A1A6"), topB: C("#3A465C"), horA: C("#F4DFB6"), horB: C("#E9A066"), fogA: C("#E0CDB0"), fogB: C("#C98A5A") };
 
     const heightFn = (x, z) => ctx.noise.fbm2(x * 0.03, z * 0.03, 3) * 0.6 * ease.smoothstep(8, 26, Math.abs(z));
     scene.add(ctx.ground({ size: 700, segments: 96, heightFn, material: soil(ctx, { stops: ["#B98566", "#DDB393"], repeat: 260, seed: 12 }) }));
@@ -52,23 +53,38 @@ export default {
       { type: "limb", a: [k[0], k[1], zz], b: [f[0], f[1], zz], ra: 0.19, rb: 0.13, blend: 0.1 },
       { type: "ellipsoid", c: [f[0] + 0.17, 0.1, zz], r: [0.31, 0.11, 0.15], blend: 0.08 },
     ];
+    /* l'arête basse de la face avant du bloc : c'est là que les mains tiennent la pierre */
+    const Eg = [W0[0] + Tn[0] * (0.74 + 0.85) + Nn[0] * (0.82 - 0.55), W0[1] + Tn[1] * (0.74 + 0.85) + Nn[1] * (0.82 - 0.55)];
+    /* les bras restent dans le plan du profil (aucune extrémité ronde tournée vers l'objectif) : le bras monte vers l'avant,
+     * le coude au-dessus de la tête basse, l'avant-bras revient à la pierre, la main en moufle à plat sur la face du bloc */
+    const Hd = [Eg[0] + Tn[0] * 0.045 + Nn[0] * 0.36, Eg[1] + Tn[1] * 0.045 + Nn[1] * 0.36], El = [1.24, 3.1];
     const arm = (zz) => [
-      { type: "limb", a: [Sh[0] - 0.02, Sh[1] - 0.02, zz * 0.5], b: [1.0, 2.99, zz * 0.86], ra: 0.17, rb: 0.14, blend: 0.12 },
-      { type: "limb", a: [1.0, 2.99, zz * 0.86], b: [1.1, 3.22, zz * 0.62], ra: 0.14, rb: 0.12, blend: 0.1 },
-      { type: "ellipsoid", c: [1.12, 3.25, zz * 0.6], r: [0.15, 0.12, 0.13], blend: 0.08 },
+      { type: "limb", a: [Sh[0] - 0.02, Sh[1] - 0.02, zz * 0.5], b: [El[0], El[1], zz * 0.6], ra: 0.19, rb: 0.15, blend: 0.14 },
+      { type: "limb", a: [El[0], El[1], zz * 0.6], b: [Hd[0] + Nn[0] * -0.14, Hd[1] + Nn[1] * -0.14, zz * 0.58], ra: 0.15, rb: 0.11, blend: 0.12 },
+      { type: "box", c: [Hd[0], Hd[1], zz * 0.58], half: [0.105, 0.17, 0.05], round: 0.045, axes: { y: Nn, x: [0, 0, 1] }, taper: [0.82, 1], blend: 0.06 },
+    ];
+    /* le pagne : un pan drapé de la taille à mi-cuisse, tendu par le pas ; ceinture roulée, nœud et pan qui tombe sur la hanche */
+    const pagne = [
+      { type: "box", c: [0.1, 1.64, 0], half: [0.6, 0.37, 0.55], round: 0.07, taper: [0.68, 0.88], blend: 0.05 },
+      { type: "box", c: [0.03, 2.01, 0], half: [0.43, 0.055, 0.5], round: 0.05, blend: 0.03 },
+      { type: "ellipsoid", c: [-0.1, 2.0, 0.5], r: [0.11, 0.09, 0.09], blend: 0.04 },
+      { type: "box", c: [-0.17, 1.56, 0.56], half: [0.13, 0.42, 0.045], round: 0.04, axes: { y: [0.16, 1, 0], x: [1, 0, 0] }, taper: [0.7, 1], blend: 0.04 },
     ];
     const parts = [
       { type: "box", c: [-0.1, 0.035, 0], half: [1.45, 0.06, 0.62], round: 0.03, blend: 0.03 },                                      // la terrasse de bronze
       ...leg([0.07, 1.9], [0.62, 1.12], [0.55, 0.2], 0.23), ...leg([-0.03, 1.9], [-0.42, 1.08], [-0.98, 0.2], -0.23),
-      { type: "ellipsoid", c: [0.02, 1.72, 0], r: [0.4, 0.46, 0.47], blend: 0.2 },                                                  // le pagne
+      ...pagne,
       { type: "box", c: [(W0[0] + Sh[0]) / 2, (W0[1] + Sh[1]) / 2, 0], half: [0.47, 0.68, 0.25], round: 0.2, axes: { y: Tn, x: [0, 0, 1] }, taper: [1.16, 1], blend: 0.18 },
-      { type: "ellipsoid", c: [Sh[0] - 0.03, Sh[1], 0.5], r: [0.22, 0.2, 0.2], blend: 0.12 }, { type: "ellipsoid", c: [Sh[0] - 0.03, Sh[1], -0.5], r: [0.22, 0.2, 0.2], blend: 0.12 },
-      { type: "limb", a: [Sh[0] + 0.02, Sh[1] - 0.02, 0], b: [1.3, 2.75, 0], ra: 0.14, rb: 0.13, blend: 0.1 },                        // la nuque
-      { type: "ellipsoid", c: [1.38, 2.72, 0], r: [0.225, 0.3, 0.215], rot: [0, 0, -1.12], blend: 0.06 },                            // la tête, basse, de profil
+      { type: "ellipsoid", c: [Sh[0] - 0.03, Sh[1], 0.5], r: [0.2, 0.19, 0.19], blend: 0.12 }, { type: "ellipsoid", c: [Sh[0] - 0.03, Sh[1], -0.5], r: [0.2, 0.19, 0.19], blend: 0.12 },
+      { type: "limb", a: [Sh[0] + 0.02, Sh[1] - 0.03, 0], b: [1.33, 2.68, 0], ra: 0.14, rb: 0.13, blend: 0.1 },                        // la nuque
+      /* la tête, plus basse que les épaules, de profil : le crâne, puis le front, le nez, la mâchoire (le visage regarde la route) */
+      { type: "ellipsoid", c: [1.42, 2.63, 0], r: [0.225, 0.3, 0.215], rot: [0, 0, -1.12], blend: 0.06 },
+      { type: "ellipsoid", c: [1.505, 2.415, 0], r: [0.085, 0.1, 0.05], rot: [0, 0, -1.12], blend: 0.05 },
+      { type: "ellipsoid", c: [1.3, 2.43, 0], r: [0.11, 0.1, 0.13], blend: 0.08 },
       ...arm(1), ...arm(-1),
     ];
     const geo = FIG.sculpt(ctx, {
-      key: "porteur-debout-2", parts, seed: 23, floor: 0, blend: 0.1, cell: 0.03, maxTris: 64000,
+      key: "porteur-debout-4", parts, seed: 23, floor: 0, blend: 0.1, cell: 0.03, maxTris: 64000,
       facets: { strength: 0.7, size: 0.25, stretch: [1.5, 1, 1], maxDev: 0.024, soft: 0.06, lumps: 0.005, lumpScale: 6 },
     });
     const PH = 0.42; // socle de pierre, comme dans l'allée
@@ -98,25 +114,25 @@ export default {
       update(t) {
         track(ctx, camera, keys, t, { drift: 0.015, seed: 12 });
         dust.setTime?.(t);
-        const k = at(t, 7.2, 9.7, ease.inOutSine);
+        const k = at(t, 0.4, 9.6, ease.inOutSine);
         sun.copy(sunAt(ease.lerp(NOON, LOW, k)));
         const u = sky.material.uniforms;
         u.uSunDir.value.copy(sun);
         u.uTop.value.lerpColors(col.topA, col.topB, k);
         u.uHorizon.value.lerpColors(col.horA, col.horB, k);
         u.uSunColor.value.lerpColors(col.keyA, col.keyB, k);
-        u.uSunGlow.value = ease.lerp(0.25, 0.7, k);
+        u.uSunGlow.value = ease.lerp(0.4, 0.7, k);
         rig.key.position.copy(rig.key.target.position).addScaledVector(sun, 40);
         rig.key.color.lerpColors(col.keyA, col.keyB, k);
-        rig.key.intensity = ease.lerp(5.0, 2.4, k);
-        rig.hemi.intensity = ease.lerp(0.75, 0.3, k);
-        rig.fill.intensity = ease.lerp(0.7, 0.2, k);
-        scene.environment = k < 0.5 ? envNoon : envDusk;
+        rig.key.intensity = ease.lerp(4.4, 2.4, k);
+        rig.hemi.intensity = ease.lerp(0.5, 0.3, k);
+        rig.fill.intensity = ease.lerp(0.55, 0.2, k);
+        scene.environmentIntensity = ease.lerp(0.5, 0.36, k);
         scene.fog.color.lerpColors(col.fogA, col.fogB, k);
       },
       look(t) {
         const inF = 1 - at(t, 0, 0.35, ease.outCubic), outF = at(t, 9.45, 9.96, ease.inCubic);
-        const k = at(t, 7.2, 9.7, ease.inOutSine);
+        const k = at(t, 0.4, 9.6, ease.inOutSine);
         return {
           exposure: ease.lerp(0.9, 0.8, k), contrast: 1.07, vignette: 0.22, bloom: { strength: 0.2 + 0.7 * inF + 0.25 * k, threshold: 1.1 },
           warp: { haze: 0.0028 * (1 - k), hazeFreq: 150, hazeSpeed: 5, band: [0.04, 0.3], smear: 0 },
