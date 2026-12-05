@@ -50,12 +50,12 @@ export default {
     box(12, 6.3, 1.3, -7.9, 3.15, -0.65, wallMat);
     box(12, 6.3, 1.3, 8.5, 3.15, -0.65, wallMat);
     box(4.4, 0.7, 1.3, 0.3, 5.95, -0.65, wallMat);
-    box(28.6, 0.22, 1.6, 0.3, 6.41, -0.65, ctx.mat.laterite({ stops: WALL, repeat: [24, 1] })); // chaperon
+    box(28.6, 0.32, 1.6, 0.3, 6.46, -0.65, ctx.mat.laterite({ stops: WALL, repeat: [24, 1] })); // chaperon
 
     /* vantail gauche : le titre */
     const LW = 3.2, LH = 5.6, PX = 400;
     const insc = await inscription(ctx, {
-      w: LW * PX, h: LH * PX, key: "titre-2", blur: 5,
+      w: LW * PX, h: LH * PX, key: "titre-3", blur: 5,
       lines: [
         { text: "Afrique", font: '900 SIZEpx "Playfair Display"', size: 280, fit: 1050, x: 112, y: 520 },
         { text: "mon Afrique", font: 'italic 600 SIZEpx "Playfair Display"', size: 190, fit: 1050, x: 116, y: 800 },
@@ -64,7 +64,7 @@ export default {
         { text: "David Diop", font: '900 SIZEpx "Playfair Display"', size: 160, fit: 900, x: 172, y: 1392 },
         { text: "poète · 1927 – 1960", font: '600 SIZEpx "Playfair Display"', size: 76, x: 176, y: 1508 },
         { text: "Coups de pilon", font: 'italic 600 SIZEpx "Playfair Display"', size: 120, fit: 800, x: 176, y: 1800 },
-        { text: "Présence Africaine, 1956", font: '600 SIZEpx "Inter"', size: 58, x: 180, y: 1908, spacing: 2 },
+        { text: "Présence Africaine, 1956", font: '600 SIZEpx "Inter"', size: 74, x: 180, y: 1922, spacing: 1 },
       ],
       draw: (g, w, h) => { g.lineWidth = 7; g.strokeRect(56, 56, w - 112, h - 112); g.lineWidth = 5; g.beginPath(); g.moveTo(116, 930); g.lineTo(520, 930); g.stroke(); g.lineWidth = 4; g.strokeRect(116, 1080, w - 232, 500); g.strokeRect(116, 1640, w - 232, 470); },
     });
@@ -116,7 +116,7 @@ export default {
         return { exposure: 1.0, contrast: 1.06, saturation: 1.04, vignette: 0.26, bloom: { strength: 0.3, threshold: 1.0 },
           dof: k > 0.02 ? { focus: f, range: 7, maxBlur: 6 * k } : null,
           // fondu >= 97 % à 3,75 s : les lettres dorées sont encore à plus de 40 px des bords ; 0,25 s de bronze avant la coupe
-          fade: at(t, 3.0, 3.8, ease.inOutSine), fadeColor: SEAM_BRONZE };
+          fade: at(t, 3.0, 3.76, ease.inOutSine), fadeColor: SEAM_BRONZE };
       },
     };
   },

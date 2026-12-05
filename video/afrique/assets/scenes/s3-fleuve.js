@@ -75,10 +75,10 @@ export default {
     // profil d'un billon : -1 au fond (plat) du sillon, +1 à la crête ; a = abscisse en pas de sillon (même formule dans le shader)
     const prof = (a) => -1 + 2 * Math.pow((1 - Math.cos(a * 2 * Math.PI)) / 2, 1.3);
     const furrow = (x, z) => AMP * prof((x - X0) / PITCH) + 0.03 * ctx.noise.fbm2(x * 0.3, z * 0.1, 2);
-    // mottes : texture étirée 2 x en z (la perspective rasante écrase la profondeur de moitié au premier plan) et peu contrastée :
-    // un grain fin et contrasté se lit en poils couchés sur les billons
-    const fieldMat = soil(ctx, { stops: [[0, "#7D4630"], [0.5, "#93573A"], [1, "#A9694A"]], repeat: [28, 34], normal: 0.3, roughness: 0.96, seed: 61, scale: 12, warp: 0.03 });
-    fieldMat.normalScale.set(0.25, 0.25); // soleil à 5 degrés : le moindre relief de texture zèbre le sol
+    // mottes : la texture de base est isotrope et presque unie (étirée ou contrastée, elle se lisait en poils couchés) ;
+    // les mottes sont peintes par le shader, en mètres monde, à deux échelles, et s'effacent avec la distance
+    const fieldMat = soil(ctx, { stops: [[0, "#8D5036"], [0.5, "#93573A"], [1, "#995D3E"]], repeat: [14, 12], normal: 0.0, roughness: 0.96, seed: 61, scale: 12, warp: 0 });
+    fieldMat.normalScale.set(0.2, 0.2); // soleil à 5 degrés : le moindre relief de texture zèbre le sol
     const noiseTex = ctx.memo("s3-fleuve|bruit-1", () => {
       const n = 256, r = ctx.tex.fbmHeight({ size: n, scale: 6, octaves: 4, seed: 41 }).data, g = ctx.tex.fbmHeight({ size: n, scale: 3, octaves: 3, seed: 43 }).data;
       const px = new Uint8Array(n * n * 4);
@@ -100,20 +100,25 @@ export default {
         .replace("#include <map_fragment>", `#include <map_fragment>
         float fa = ( vFP.x - ${X0.toFixed(1)} ) / ${PITCH};
         float fk = floor( fa + 0.5 );
-        vec2 nzF = texture2D( uNoise, vFP.xz * vec2( 0.55, 0.27 ) ).rg;                     // grain fin : la rive
+        vec2 nzF = texture2D( uNoise, vFP.xz * vec2( 0.31, 0.31 ) ).rg;                     // grain fin : la rive
         vec2 nzW = texture2D( uNoise, vFP.xz * vec2( 0.11, 0.035 ) + 0.37 ).rg;  // ondes larges : flaques et étranglements
         float nzE = texture2D( uNoise, vFP.xz * vec2( 0.3, 0.1 ) + 0.61 ).r;       // la rive : ondulations longues (pas de dents)
         float fA = fa - fk - 0.03 * sin( vFP.z * 0.5 + fk * 2.1 ) - 0.04 * ( nzW.g - 0.5 ); // le filet serpente au fond
         float fP = -1.0 + 2.0 * pow( ( 1.0 - cos( 6.28318 * fA ) ) * 0.5, 1.3 );
         // sec et clair en crête, humide et sombre au fond
-        diffuseColor.rgb *= mix( vec3( 0.74, 0.66, 0.62 ), vec3( 1.12, 1.07, 1.0 ), smoothstep( -0.7, 0.8, fP + ( nzF.r - 0.5 ) * 0.8 ) );
+        diffuseColor.rgb *= mix( vec3( 0.74, 0.66, 0.62 ), vec3( 1.12, 1.07, 1.0 ), smoothstep( -0.7, 0.8, fP + ( nzF.r - 0.5 ) * 0.3 ) );
+        // marbrure douce de la terre (taches de 30 cm à 1 m, étirées en profondeur : la vue rasante les écrase) ; aucun grain fin,
+        // qui se lisait en poils couchés : les mottes sont de vrais volumes posés sur les billons
+        float cD = length( cameraPosition - vFP );
+        float c2 = texture2D( uNoise, vFP.xz * vec2( 0.9, 0.22 ) + 0.21 ).g, c3 = texture2D( uNoise, vFP.xz * vec2( 0.23, 0.06 ) + 0.57 ).r;
+        diffuseColor.rgb *= 1.0 + ( ( c2 - 0.5 ) * 0.22 + ( c3 - 0.5 ) * 0.2 ) * ( 1.0 - smoothstep( 20.0, 70.0, cD ) );
         float liq = 0.0, film = 0.0;
         int fi = int( fk ) + 3;
         if ( fi >= 0 && fi < 7 ) {
           float fd = uFront[ fi ] - vFP.z + ( nzW.g - 0.5 ) * 0.9;                      // distance derrière la pointe
           float fs = smoothstep( -3.5, 3.0, fd );
           float lv = mix( -1.3, -0.86 + 0.26 * ( nzW.r - 0.5 ), fs );             // sous le fond devant la pointe (aucune flaque détachée), puis le niveau monte : une langue, puis la coulée
-          float fe = lv - ( fP + ( nzE - 0.5 ) * 0.24 * smoothstep( 0.0, 0.1, abs( fA ) ) ); // > 0 : sous le niveau ; le bruit de rive est nul dans l'axe : aucune flaque détachée devant la pointe
+          float fe = lv - ( fP + ( nzE - 0.5 ) * 0.24 * smoothstep( 0.0, 0.1, abs( fA ) ) * ( 1.0 - 0.75 * smoothstep( 14.0, 40.0, cD ) ) ); // > 0 : sous le niveau ; le bruit de rive est nul dans l'axe : aucune flaque détachée devant la pointe
           float fw = max( fwidth( fe ) * 1.2, 0.02 );
           liq = smoothstep( -fw, fw, fe );
           film = 1.0 - smoothstep( 0.0, 0.2, fe );                                // film mince près des rives, profond et plus noir au milieu
@@ -132,16 +137,39 @@ export default {
         }
         #include <opaque_fragment>`);
     };
-    fieldMat.customProgramCacheKey = () => "s3-champ-sang-noir-4";
+    fieldMat.customProgramCacheKey = () => "s3-champ-sang-noir-7";
     const field = ctx.ground({ size: [60 * PITCH, 170], segments: [720, 140], heightFn: (x, z) => furrow(x + X0, z - 55), material: fieldMat });
     field.position.set(X0, 0, -55);
+    // les mottes : de vrais volumes (2 à 8 cm), sur les flancs et les crêtes, denses devant la caméra ; le soleil rasant leur
+    // donne un côté clair, un côté sombre et une ombre portée : c'est ce qui fait lire de la terre et non du tissu
+    const clods = ctx.memo("s3-fleuve|mottes-3", () => {
+      let sd = 9173; const rnd = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);
+      const N = 30000, g = new THREE.IcosahedronGeometry(1, 1), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+      const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: "#B07050", roughness: 1, metalness: 0 }), N);
+      let n = 0;
+      while (n < N) {
+        const z = 11.5 - 46 * Math.pow(rnd(), 1.5), x = X0 + (rnd() - 0.5) * (5 + (12 - z) * 0.75);
+        const pr = prof((x - X0) / PITCH);
+        if (pr < -0.55 && rnd() < 0.92) continue; // le fond des sillons reste libre : c'est le lit des coulées
+        const r = 0.009 + 0.03 * Math.pow(rnd(), 3);
+        e.set(rnd() * 6.28, rnd() * 6.28, rnd() * 6.28); q.setFromEuler(e);
+        sc.set(r * (0.8 + 0.7 * rnd()), r * (0.62 + 0.33 * rnd()), r * (0.8 + 0.7 * rnd()));
+        v.set(x, furrow(x, z) + sc.y * 0.1, z);
+        im.setMatrixAt(n, m.compose(v, q, sc));
+        const k = 0.9 + 0.2 * rnd(); im.setColorAt(n, col.setRGB(k, k * (0.96 + 0.06 * rnd()), k * 0.95));
+        n++;
+      }
+      im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true;
+      return im;
+    });
+    clods.castShadow = true; clods.receiveShadow = true; clods.frustumCulled = false;
     const partB = new THREE.Group();
-    partB.add(field);
+    partB.add(field, clods);
     scene.add(partB);
 
     /* elle est loin, de l'autre côté de l'eau, dans le tiers haut du cadre : le fleuve occupe le bas et porte le vers */
     const keysA = [
-      { t: 0, pos: [9.5, 1.5, 25], target: [0, 0.9, 1], fov: 24 },
+      { t: 0, pos: [9.5, 1.5, 25], target: [0, 0.78, 1], fov: 24 },
       { t: 4.0, pos: [13.5, 1.9, 36], target: [0, 0.3, 1], fov: 24 },
     ];
     const keysB = [
@@ -165,7 +193,7 @@ export default {
         const inF = 1 - at(t, 0, 0.35, ease.outCubic), outF = at(t, 9.5, 9.96, ease.inCubic);
         if (t < 4) return { exposure: 1.0, contrast: 1.05, vignette: 0.26, bloom: { strength: 0.3 + 0.6 * inF, threshold: 1.1 }, fade: inF, fadeColor: SEAM_GLITTER,
           dof: { focus: camera.position.length(), range: 9, maxBlur: 6 } };
-        return { exposure: 0.92, contrast: 1.08, saturation: 1.05, vignette: 0.3, bloom: { strength: 0.25, threshold: 1.1 }, fade: outF, fadeColor: SEAM_NIGHT };
+        return { exposure: 0.92, contrast: 1.08, saturation: 1.05, vignette: 0.18, bloom: { strength: 0.25, threshold: 1.1 }, fade: outF, fadeColor: SEAM_NIGHT };
       },
     };
   },

@@ -928,7 +928,8 @@ function grandmotherParts() {
   }
   // 2. le boubou : UNE cloche, des épaules tombantes aux coudes (les bras sont dessous) ; le haut du dos s'arrondit (l'âge)
   parts.push(Lm([0, 2.68, -0.36], [0, 1.82, -0.28], [0.64, 0.36], [0.95, 0.56], { side: [1, 0, 0], blend: 0.2 }));
-  parts.push(El([0, 2.5, -0.56], [0.46, 0.42, 0.25], [8, 0, 0], { blend: 0.22 }));
+  parts.push(El([0, 2.52, -0.62], [0.52, 0.46, 0.3], [10, 0, 0], { blend: 0.24 })); // le dos rond, porté en avant
+  parts.push(Lm([0, 3.06, -0.3], [0, 2.3, -0.34], [0.3, 0.27], [0.86, 0.52], { side: [1, 0, 0], blend: 0.24 })); // le châle : un cône du menton aux coudes, épaules tombantes, aucun angle
   parts.push(El([0, 1.72, 0.24], [0.6, 0.3, 0.5], null, { blend: 0.25 })); // le giron, plein : aucun creux sombre sous les mains
   for (const s of [-1, 1]) {
     // l'avant-bras sous la manche, posé sur la cuisse
@@ -938,13 +939,15 @@ function grandmotherParts() {
   // 3. le cou, court ; la tête ovoïde, inclinée de 14 degrés vers l'eau, portée en avant des épaules
   const HC = GM_HEAD.c, HR = GM_HEAD.rot, hp = gmHead;
   parts.push(Lm([0, 2.92, -0.34], [0, 3.2, -0.2], [0.18, 0.18], [0.16, 0.16], { blend: 0.12, marks: 0.2 }));
-  parts.push(El([0, 2.97, -0.31], [0.35, 0.14, 0.3], [10, 0, 0], { blend: 0.16 })); // le châle, roulé autour du cou
+  parts.push(El([0, 3.04, -0.3], [0.42, 0.19, 0.35], [10, 0, 0], { blend: 0.18 })); // le châle, roulé autour du cou
   parts.push(El(HC, [0.21, 0.29, 0.24], HR, { blend: 0.05, marks: 0.06 }));
   // 4. le moussor : un bandeau au ras du front et des oreilles, puis l'étoffe monte, plus large que le crâne, couchée vers
   //    l'arrière ; le nœud fait un second lobe, plus bas, au-dessus du front
-  parts.push(El(hp(0, 0.1, -0.02), [0.26, 0.16, 0.29], HR, { blend: 0.07, marks: 0.4 }));
-  parts.push(El(hp(0.0, 0.38, -0.13), [0.39, 0.3, 0.36], [HR[0] - 14, 0, HR[2] - 5], { blend: 0.07, marks: 0.5 }));
-  parts.push(El(hp(-0.04, 0.44, 0.12), [0.21, 0.14, 0.15], [HR[0] + 16, 0, HR[2] + 10], { blend: 0.05, marks: 0.5 }));
+  parts.push(El(hp(0, 0.11, -0.05), [0.24, 0.15, 0.255], HR, { blend: 0.07, marks: 0.4 }));
+  parts.push(El(hp(0.0, 0.42, -0.15), [0.46, 0.37, 0.42], [HR[0] - 14, 0, HR[2] - 5], { blend: 0.07, marks: 0.5 }));
+  // le nœud : un lobe plein, bas sur la nuque, qui déborde du dôme vers l'arrière (la silhouette n'est plus une ellipse)
+  parts.push(El(hp(0, 0.3, -0.58), [0.3, 0.16, 0.2], [HR[0] - 32, 0, HR[2]], { blend: 0.07, marks: 0.5 }));
+  parts.push(El(hp(-0.04, 0.5, 0.02), [0.2, 0.13, 0.15], [HR[0] + 16, 0, HR[2] + 10], { blend: 0.05, marks: 0.5 }));
   parts.push(Lm(hp(0.02, 0.04, -0.2), [0.05, 2.96, -0.47], [0.17, 0.12], [0.22, 0.11], { side: [1, 0, 0], blend: 0.12, marks: 0.5 })); // le bout du foulard, sur la nuque
   const anchors = {
     base: [0, 0, 0], head: HC, headTop: hp(0, 0.68, -0.2), feetWaterline: [0, 0, 1.76],
@@ -981,7 +984,7 @@ const GRANDMOTHER_FACETS = { strength: 0.5, size: 0.3, stretch: [1, 1.9, 1], max
 export function grandmother(ctx, opts = {}) {
   const { height = 4, seed = 3, lod = "hero" } = opts;
   const far = lod === "far";
-  const rec = ctx.memo(`figures|grandmother-4|${seed}|${lod}`, () => {
+  const rec = ctx.memo(`figures|grandmother-7|${seed}|${lod}`, () => {
     const { parts, anchors } = grandmotherParts();
     const raw = sculptRaw(ctx, {
       parts, seed: seed * 7 + 2, floor: 0, blend: 0.1,
