@@ -53,6 +53,8 @@ de corde dans un champ de coton).
 
 ---
 
+**État :** la piste A est construite et rendue. Écarts avec le cahier, faiblesses et images à valider : [`REVIEW.md`](REVIEW.md).
+
 ## Hypothèses (à confirmer par Dr Sidibé)
 
 - Durée 82,5 s, donc compatible Statut WhatsApp (≤ 90 s). Pas de sous-titres. Pas de déclinaison 16:9 (non demandée).

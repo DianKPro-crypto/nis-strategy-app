@@ -19,6 +19,11 @@ BANNED  Voir § 9.
 QA      Voir § 10.
 ```
 
+> **État au rendu final.** Le film livré s'écarte de ce cahier sur six plans (s3, s4, s5, s7, s8, s9) : la liste des
+> écarts, leur raison, les faiblesses restantes et les images à valider sont dans [`REVIEW.md`](REVIEW.md) § 3 à § 5.
+> Restent exacts ici : la liste blanche des textes (§ 2), les durées et raccords, les règles (§ 1), les repères de voix (§ 8).
+> Dans le film livré, **aucun fouet ni corde enroulée n'apparaît** (le plan de 42,5 s a été retiré).
+
 ---
 
 ## 1. La règle du film
