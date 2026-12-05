@@ -50,7 +50,7 @@ export function world(ctx, { gusts = [], petalCount = 600, flowers = true, keepO
     exclude: clearing, heightFn, seed: 3, source: [0, 0], gusts,
   });
   scene.add(F.group);
-  F.setSun(sunDir, "#FFC680", 1.7);
+  F.setSun(sunDir, "#FFC680", 1.0); // contre-jour retenu : le champ reste calme derrière les cartons
   const P = petals(ctx, { field: F, count: petalCount, seed: 5, fallen: 460, fallenRing: [1.0, 3.3], exclude: keepOut }); // des pétales déjà tombés
   scene.add(P.mesh);
   P.setSun(sunDir, "#FFC680", 1.7);
