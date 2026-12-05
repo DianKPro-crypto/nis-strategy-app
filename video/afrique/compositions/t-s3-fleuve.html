@@ -1,13 +1,29 @@
 <template>
-  <!-- Calque typographique de la scène s3-fleuve : à écrire par l'auteur de la scène (modèle : _template-texte.html, textes : SPEC.md § 2). -->
+  <!-- Calque typographique t-s3-fleuve — GÉNÉRÉ par tools/make-overlays.py (ne pas éditer à la main). -->
   <style>
-    #root {
-      position: absolute;
-      inset: 0;
-    }
+    #root { position: absolute; inset: 0; }
+    #t-s3-fleuve-a { position: absolute; left: 64px; top: 300px; width: 956px; height: 332px; }
+    #t-s3-fleuve-a-scrim { position: absolute; left: -64px; right: -60px; top: -110px; bottom: -110px;
+      background: radial-gradient(ellipse 62% 56% at 38% 50%, rgba(11, 11, 12, 0.58) 0%, rgba(11, 11, 12, 0.36) 50%, rgba(11, 11, 12, 0) 100%); }
+    #t-s3-fleuve-a-text { position: absolute; left: 0; top: 0; font-family: "Playfair Display", serif; color: #fbf5e8; white-space: nowrap;
+      text-shadow: 0 3px 26px rgba(11, 11, 12, 0.7), 0 1px 3px rgba(11, 11, 12, 0.55); }
+    .t-s3-fleuve-a-w { display: inline-block; }
   </style>
-  <div id="root" data-composition-id="t-s3-fleuve" data-width="1080" data-height="1920"></div>
+  <div id="root" data-composition-id="t-s3-fleuve" data-width="1080" data-height="1920">
+    <div id="t-s3-fleuve-a" class="clip" data-start="1.4" data-duration="2.20" data-layout-allow-overflow data-layout-allow-safe-zone>
+      <div id="t-s3-fleuve-a-scrim"></div>
+      <div id="t-s3-fleuve-a-text">
+        <div style="font-size: 124px; font-weight: 400; font-style: italic; line-height: 1.14"><span id="t-s3-fleuve-a-w00" class="t-s3-fleuve-a-w">Je</span> <span id="t-s3-fleuve-a-w01" class="t-s3-fleuve-a-w">ne</span> <span id="t-s3-fleuve-a-w02" class="t-s3-fleuve-a-w">t’ai</span></div>
+        <div style="font-size: 150px; font-weight: 700; font-style: italic; line-height: 1.14"><span id="t-s3-fleuve-a-w10" class="t-s3-fleuve-a-w">jamais</span> <span id="t-s3-fleuve-a-w11" class="t-s3-fleuve-a-w">connue</span></div>
+      </div>
+    </div>
+  </div>
   <script>
-    window.__timelines["t-s3-fleuve"] = gsap.timeline({ paused: true });
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#t-s3-fleuve-a-scrim", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "sine.out" }, 1.4);
+    tl.fromTo(".t-s3-fleuve-a-w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power1.out", stagger: 0.11 }, 1.44);
+    tl.fromTo(".t-s3-fleuve-a-w", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(5px)", duration: 0.26, ease: "power1.in", immediateRender: false }, 3.28);
+    tl.fromTo("#t-s3-fleuve-a-scrim", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "sine.in", immediateRender: false }, 3.26);
+    window.__timelines["t-s3-fleuve"] = tl;
   </script>
 </template>

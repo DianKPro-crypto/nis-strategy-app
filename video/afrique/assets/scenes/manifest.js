@@ -1,27 +1,21 @@
 /* =============================================================================
- *  SCENE MANIFEST — the ordered list of scene modules. This is the ONLY file
- *  edited to register a scene.
+ *  SCENE MANIFEST — the ordered list of scene modules and THE place where the
+ *  film's timing lives (start / end in global seconds, 24 fps). To retime the
+ *  film on the recorded voice, change the numbers here and the matching
+ *  data-start / data-duration of the text overlays in index.html.
  *
- *  An entry is either
- *    "./s3-fleuve.js"                         (the module's own id/start/end/transitionIn are used)
- *  or
- *    { src: "./s3-fleuve.js", start: 14, end: 24, transitionIn: {...}, id: "...", params: {...} }
- *      (any field given here OVERRIDES the module's; params is passed to build(ctx, params))
- *
- *  Paths are relative to this file. A module that fails to import or build is
- *  replaced by a magenta placeholder carrying its id; the other scenes keep working.
- *
- *  The canvas clip covers 0-78 s; the outro covers 78-82.5 s.
+ *  A module that fails to import or build is replaced by a magenta placeholder
+ *  carrying its id; the other scenes keep working.
+ *  The canvas clip covers 0-78 s; the Dian K Pro outro covers 78-82.5 s.
  * ========================================================================== */
 export default [
-  // --- DEMO (three takes of the template, to exercise the transitions). Replace with the real scenes. ---
-  { src: "./_template.js", id: "demo-aube", start: 0, end: 26, params: { palette: "aube" } },
-  {
-    src: "./_template.js", id: "demo-midi", start: 26, end: 52, params: { palette: "midi", word: "Afrique" },
-    transitionIn: { type: "ink", duration: 1.2, color: "#0B0B0C", center: [0.5, 0.42], seed: 4 },
-  },
-  {
-    src: "./_template.js", id: "demo-crepuscule", start: 52, end: 78, params: { palette: "crepuscule" },
-    transitionIn: { type: "flood", duration: 1.0, color: "#E3B34C", angle: 90 },
-  },
+  { src: "./s1-seuil.js", id: "s1-seuil", start: 0, end: 4 }, // LE SEUIL
+  { src: "./s2-allee.js", id: "s2-allee", start: 4, end: 14 }, // L'ALLÉE
+  { src: "./s3-fleuve.js", id: "s3-fleuve", start: 14, end: 24 }, // LE FLEUVE
+  { src: "./s4-mur.js", id: "s4-mur", start: 24, end: 34 }, // LE MUR
+  { src: "./s5-dos.js", id: "s5-dos", start: 34, end: 44 }, // LE DOS
+  { src: "./s6-arbre.js", id: "s6-arbre", start: 44, end: 58 }, // L'ARBRE
+  { src: "./s7-repousse.js", id: "s7-repousse", start: 58, end: 64 }, // IL REPOUSSE
+  { src: "./s8-fruit.js", id: "s8-fruit", start: 64, end: 70 }, // LE FRUIT
+  { src: "./s9-dedicace.js", id: "s9-dedicace", start: 70, end: 78 }, // LA DÉDICACE
 ];
