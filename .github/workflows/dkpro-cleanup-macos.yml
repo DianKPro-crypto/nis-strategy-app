@@ -1,0 +1,48 @@
+name: DK Pro Cleanup (macOS)
+
+on:
+  push:
+    paths:
+      - "dkpro-cleanup-macos/**"
+      - ".github/workflows/dkpro-cleanup-macos.yml"
+  pull_request:
+    paths:
+      - "dkpro-cleanup-macos/**"
+  workflow_dispatch:
+
+concurrency:
+  group: dkpro-cleanup-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: dkpro-cleanup-macos
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+      - name: Unit tests
+        run: swift test --parallel 2>&1 | tee test.log
+      - name: Build app bundle and DMG
+        run: ./scripts/build-app.sh
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: DKProCleanup-dmg
+          path: dkpro-cleanup-macos/dist/*.dmg
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: dkpro-cleanup-macos/*.log
+          if-no-files-found: ignore
