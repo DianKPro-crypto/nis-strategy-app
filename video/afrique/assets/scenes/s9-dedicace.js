@@ -1,6 +1,6 @@
 /* s9-dedicace · 70 – 78 s · LA DÉDICACE. Au pied de l'arbre, parmi les fleurs, une plaque de bronze inclinée.
  * La feuille d'or tombe (70 – 71,6 s), se pose : l'or gagne les lettres (71,6 – 72,8 s).
- * Hommage à · David Diop · poète · 1927 – 1960 · Coups de pilon, 1956 · Présence Africaine.
+ * Hommage à · David Diop · poète · 1927 – 1960 · Coups de pilon · Présence Africaine, 1956 (même libellé que le portail).
  * Le plan vit jusqu'au bout : lente avancée, deux rafales dans les fleurs, deux passages de lumière. Fondu au noir de marque 77,5 – 78 s. */
 import { world } from "./_arbre.js";
 import { leaf as heroLeaf } from "../kits/tree.js";
@@ -27,14 +27,14 @@ export default {
     const cw = PW * PX, ch = PH * PX, X = 118;
     const serif = (w, st = "") => `${st}${w} SIZEpx "Playfair Display"`;
     const insc = await inscription(ctx, {
-      w: cw, h: ch, key: "dedicace-2", blur: 4,
+      w: cw, h: ch, key: "dedicace-3", blur: 4,
       lines: [
         { text: "Hommage à", font: serif(600, "italic "), size: 104, x: X, y: 262 },
         { text: "David", font: serif(900), size: 318, x: X - 8, y: 626 },
         { text: "Diop", font: serif(900), size: 318, x: X - 8, y: 922 },
         { text: "poète · 1927 – 1960", font: serif(600), size: 100, fit: 960, x: X, y: 1112 },
-        { text: "Coups de pilon, 1956", font: serif(500, "italic "), size: 92, x: X, y: 1372 },
-        { text: "Présence Africaine", font: '600 SIZEpx "Inter"', size: 66, x: X, y: 1500, spacing: 3 },
+        { text: "Coups de pilon", font: serif(500, "italic "), size: 104, x: X, y: 1372 },
+        { text: "Présence Africaine, 1956", font: '600 SIZEpx "Inter"', size: 72, x: X, y: 1504, spacing: 3 }, // hauteur d'x >= 28 px à l'écran
       ],
       draw: (g, w, h) => {
         g.lineWidth = 6; g.strokeRect(46, 46, w - 92, h - 92);

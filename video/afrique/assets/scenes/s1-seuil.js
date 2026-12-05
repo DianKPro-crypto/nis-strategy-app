@@ -1,6 +1,7 @@
 /* s1-seuil · 0 – 4 s · LE PORTAIL. Le titre gravé et doré à la feuille sur le vantail de bronze ; dans les deux caissons,
  * le nom du poète, ses dates, le recueil et l'éditeur (la page de garde dit à qui l'on rend hommage).
- * Caméra fixe 0 – 2,2 s : une bande de soleil traverse les lettres. Puis on entre par l'ouverture (raccord 4,0 s sur le montant). */
+ * Caméra presque fixe 0 – 2,3 s (tout le bloc gravé dans y 270 – 1580) : une bande de soleil traverse les lettres.
+ * Puis on avance vers le portail et l'image se fond dans le bronze AVANT qu'une lettre n'approche du bord (raccord 4,0 s). */
 import * as FIG from "../kits/figures.js";
 import { inscription, engrave, panelGeometry } from "../kits/engrave.js";
 
@@ -91,10 +92,14 @@ export default {
       scene.add(w.mesh, pl);
     });
 
+    // recul de 4 % et recadrage : le filet extérieur tient dans y 278 – 1568 (zone sûre), « Présence Africaine, 1956 » finit à y 1405.
+    // La clé 2,3 s (ease nulle) tient la pose : sans elle la tangente de Catmull-Rom faisait reculer la caméra de 0,9 m vers 1,5 s.
+    // La dernière clé est hors champ (fondu = 1 dès 3,8 s) : elle ne sert qu'à régler la vitesse de l'avancée.
     const keys = [
-      { t: 0, pos: [0, 3.25, 18], target: [0, 3.42, 0], fov: 24 },
-      { t: 2.2, pos: [0, 3.25, 17.6], target: [0.02, 3.42, 0], fov: 24, ease: "inOutSine" },
-      { t: 4.0, pos: [1.82, 2.5, 1.2], target: [2.6, 3.4, -24], fov: 30, ease: "inCubic" },
+      { t: 0, pos: [0, 3.25, 18.85], target: [0, 2.66, 0], fov: 24 },
+      { t: 2.1, pos: [0, 3.25, 18.6], target: [0.02, 2.66, 0], ease: "inOutSine" },
+      { t: 2.3, pos: [0, 3.25, 18.6], target: [0.02, 2.66, 0], ease: () => 0 },
+      { t: 4.0, pos: [0.62, 3.05, 11.9], target: [-0.14, 2.9, 0], ease: (u) => u * u },
     ];
 
     return {
@@ -107,8 +112,11 @@ export default {
       },
       look(t) {
         const f = camera.position.distanceTo(leaf.position);
+        const k = 1 - at(t, 2.3, 2.8, ease.inOutSine); // le flou du fond se résorbe quand on avance (pas de saut), puis plus de DOF sous le fondu
         return { exposure: 1.0, contrast: 1.06, saturation: 1.04, vignette: 0.26, bloom: { strength: 0.3, threshold: 1.0 },
-          dof: t < 2.4 ? { focus: f, range: 7, maxBlur: 6 } : null, fade: at(t, 3.3, 3.8, ease.inOutSine), fadeColor: SEAM_BRONZE }; // avant que le titre ne sorte tronqué du cadre
+          dof: k > 0.02 ? { focus: f, range: 7, maxBlur: 6 * k } : null,
+          // fondu >= 97 % à 3,75 s : les lettres dorées sont encore à plus de 40 px des bords ; 0,25 s de bronze avant la coupe
+          fade: at(t, 3.0, 3.8, ease.inOutSine), fadeColor: SEAM_BRONZE };
       },
     };
   },

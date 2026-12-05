@@ -33,7 +33,20 @@ export default {
     });
 
     /* ---- A : la berge, l'eau, la grand-mère ---- */
-    const fig = FIG.grandmother(ctx, { height: 4 });
+    // presque une silhouette contre le couchant : terre cuite sombre et unie, le soleil ne fait qu'ourler le dos et le moussor
+    const gmMat = FIG.terracotta(ctx, { color: "#8C4029", fire: "#6E3222", slip: "#9A4A31", dust: 0.3, env: 0.6 });
+    const figCompile = gmMat.onBeforeCompile;
+    gmMat.onBeforeCompile = (sh, r) => {
+      figCompile(sh, r);
+      // liseré : à l'angle rasant la terre accroche le couchant, surtout du côté du soleil (directionalLights[0] = la clé)
+      sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+        { float rimV = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+          float rimS = smoothstep( -0.35, 0.55, dot( normal, directionalLights[ 0 ].direction ) );
+          totalEmissiveRadiance += vec3( 1.0, 0.5, 0.22 ) * ( pow( rimV, 3.0 ) * ( 0.12 + 0.88 * rimS ) * 0.9 ); }`);
+    };
+    gmMat.customProgramCacheKey = () => "s3-grand-mere-lisere";
+    const fig = FIG.grandmother(ctx, { height: 4, material: gmMat });
+    fig.mesh.rotation.y = -30 * D; // de trois quarts : on lit le dos qui s'arrondit et la tête penchée vers l'eau
     scene.add(fig.mesh);
     const edge = fig.anchors.feetWaterline[2] + 0.25;
     const heightFn = (x, z) => {

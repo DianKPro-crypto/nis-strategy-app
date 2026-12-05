@@ -2,29 +2,30 @@
   <!-- Calque typographique t-s6-arbre — GÉNÉRÉ par tools/make-overlays.py (ne pas éditer à la main). -->
   <style>
     #root { position: absolute; inset: 0; }
-    #t-s6-arbre-a { position: absolute; left: 64px; top: 1275px; width: 956px; height: 339px; }
-    #t-s6-arbre-a-scrim { position: absolute; left: -64px; right: -60px; top: -260px; bottom: -260px;
-      background: radial-gradient(ellipse 50% 50% at 40% 50%, rgba(30, 20, 12, 0.5) 0%, rgba(30, 20, 12, 0.40) 34%, rgba(30, 20, 12, 0.15) 68%, rgba(30, 20, 12, 0) 100%); }
-    #t-s6-arbre-a-text { position: absolute; left: 0; top: 0; font-family: "Playfair Display", serif; color: #fbf5e8; white-space: nowrap;
+    #t-s6-arbre-a { position: absolute; left: 64px; top: 1392px; width: 956px; height: 193px; }
+    #t-s6-arbre-a-box { position: absolute; left: 0; top: 0; width: max-content; }
+    #t-s6-arbre-a-text { position: relative; font-family: "Playfair Display", serif; color: #fbf5e8; white-space: nowrap;
       text-shadow: 0 3px 26px rgba(11, 11, 12, 0.7), 0 1px 3px rgba(11, 11, 12, 0.55); }
+    #t-s6-arbre-a-scrim { position: absolute; inset: -32px; background: rgba(30, 20, 12, 0.3); filter: blur(32px); }
     .t-s6-arbre-a-w { display: inline-block; }
   </style>
   <div id="root" data-composition-id="t-s6-arbre" data-width="1080" data-height="1920">
     <div id="t-s6-arbre-a" class="clip" data-start="5.40" data-duration="3.90" data-layout-allow-overflow data-layout-allow-safe-zone>
-      <div id="t-s6-arbre-a-scrim"></div>
-      <div id="t-s6-arbre-a-text">
-        <div style="font-size: 80px; font-weight: 400; font-style: italic; line-height: 1.14"><span id="t-s6-arbre-a-w00" class="t-s6-arbre-a-w">cet</span> <span id="t-s6-arbre-a-w01" class="t-s6-arbre-a-w">arbre</span></div>
-        <div style="font-size: 100px; font-weight: 700; font-style: italic; line-height: 1.14"><span id="t-s6-arbre-a-w10" class="t-s6-arbre-a-w">robuste</span></div>
-        <div style="font-size: 100px; font-weight: 700; font-style: italic; line-height: 1.14"><span id="t-s6-arbre-a-w20" class="t-s6-arbre-a-w">et</span> <span id="t-s6-arbre-a-w21" class="t-s6-arbre-a-w">jeune</span></div>
+      <div id="t-s6-arbre-a-box">
+        <div id="t-s6-arbre-a-scrim" class="t-s6-arbre-a-s"></div>
+        <div id="t-s6-arbre-a-text">
+          <div style="font-size: 68px; font-weight: 500; font-style: italic; line-height: 1.06"><span id="t-s6-arbre-a-w00" class="t-s6-arbre-a-w">cet</span> <span id="t-s6-arbre-a-w01" class="t-s6-arbre-a-w">arbre</span></div>
+          <div style="font-size: 96px; font-weight: 700; font-style: italic; line-height: 1.06"><span id="t-s6-arbre-a-w10" class="t-s6-arbre-a-w">robuste</span> <span id="t-s6-arbre-a-w11" class="t-s6-arbre-a-w">et</span> <span id="t-s6-arbre-a-w12" class="t-s6-arbre-a-w">jeune</span></div>
+        </div>
       </div>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#t-s6-arbre-a-scrim", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "sine.out" }, 5.40);
+    tl.fromTo(".t-s6-arbre-a-s", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "sine.out" }, 5.40);
     tl.fromTo(".t-s6-arbre-a-w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power1.out", stagger: 0.11 }, 5.44);
     tl.fromTo(".t-s6-arbre-a-w", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(5px)", duration: 0.26, ease: "power1.in", immediateRender: false }, 8.98);
-    tl.fromTo("#t-s6-arbre-a-scrim", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "sine.in", immediateRender: false }, 8.96);
+    tl.fromTo(".t-s6-arbre-a-s", { opacity: 1 }, { opacity: 0, duration: 0.26, ease: "sine.in", immediateRender: false }, 8.98);
     window.__timelines["t-s6-arbre"] = tl;
   </script>
 </template>

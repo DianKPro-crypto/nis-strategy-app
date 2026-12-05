@@ -912,73 +912,84 @@ export function warrior(ctx, opts = {}) {
 /* -----------------------------------------------------------------------------
  *  5. The grandmother (master height 4 m, seated, faces +Z)
  * -------------------------------------------------------------------------- */
+const GM_HEAD = { c: [0, 3.38, -0.14], rot: [14, 0, 3] };
+const GM_R = rotMat(rad(GM_HEAD.rot));
+const gmHead = (x, y, z) => [GM_HEAD.c[0] + GM_R[0] * x + GM_R[1] * y + GM_R[2] * z, GM_HEAD.c[1] + GM_R[3] * x + GM_R[4] * y + GM_R[5] * z, GM_HEAD.c[2] + GM_R[6] * x + GM_R[7] * y + GM_R[8] * z];
 function grandmotherParts() {
   const parts = [];
-  // fired-clay base: a low slab, slightly askew
-  parts.push(Bx([0, 0.05, 0.16], [1.42, 0.085, 1.54], 0.06, [0, 4, 0], { blend: 0.1, marks: 0.6 }));
-  // 1. the cloak: ONE pyramid from the ground to the shoulders, leaning back five degrees
-  parts.push(Bx([0, 1.36, -0.36], [1.16, 1.4, 0.88], 0.3, [-5, 0, 0], { taper: [0.43, 0.4], blend: 0.1 }));
-  // 2. the lap: thighs and knees under one cloth, a block that advances toward the water
-  parts.push(Bx([0, 0.8, 0.5], [1.04, 0.8, 0.74], 0.26, null, { taper: [0.86, 0.9], blend: 0.2 }));
+  // socle de terre cuite : une dalle basse, à peine de travers
+  parts.push(Bx([0, 0.05, 0.2], [1.3, 0.085, 1.34], 0.06, [0, 4, 0], { blend: 0.1, marks: 0.6 }));
+  // 1. le pagne : le siège, les cuisses et les genoux sous UNE étoffe, évasée vers le sol
+  parts.push(Bx([0, 0.78, 0.12], [0.98, 0.78, 0.98], 0.28, null, { taper: [0.8, 0.84], blend: 0.16 }));
+  parts.push(Bx([0, 0.72, 1.14], [0.84, 0.76, 0.1], 0.08, [-8, 0, 0], { taper: [0.92, 1], blend: 0.14 })); // le pan qui tombe des genoux
   for (const s of [-1, 1]) {
-    parts.push(El([s * 0.56, 1.5, 0.92], [0.37, 0.3, 0.42], null, { blend: 0.2 })); // knee under the cloth
-    parts.push(Bx([s * 0.5, 0.15, 1.54], [0.21, 0.13, 0.22], 0.1, [0, s * 8, 0], { blend: 0.1, marks: 0.5 })); // heavy foot out of the hem
+    parts.push(El([s * 0.48, 1.5, 0.9], [0.34, 0.28, 0.38], null, { blend: 0.22 })); // genou sous l'étoffe
+    parts.push(El([s * 0.34, 0.15, 1.36], [0.17, 0.1, 0.2], [0, s * 8, 0], { blend: 0.1, marks: 0.5 })); // le bout du pied sous l'ourlet
   }
-  // the skirt falling from the knees: one big plane, hollow between the shins
-  parts.push(Bx([0, 0.74, 1.25], [0.9, 0.78, 0.1], 0.08, [-9, 0, 0], { taper: [0.94, 1], blend: 0.12 }));
-  parts.push(Lm([0, 1.26, 1.46], [0, 0.3, 1.56], [0.2, 0.1], [0.27, 0.11], { side: [1, 0, 0], op: "sub", blend: 0.18 }));
-  // (no hollow in the lap: from far away it read as a dark slot in the chest)
-  // long folds: channels cut in the cloak, from the shoulders to the ground
-  const chan = (a, b, r1, r2, k) => parts.push(Lm(a, b, [r1, r1], [r2, r2], { op: "sub", blend: k ?? 0.09 }));
-  chan([-0.5, 2.5, -0.98], [-0.86, 0.2, -1.28], 0.03, 0.09);
-  chan([0.12, 2.6, -1.02], [0.2, 0.2, -1.36], 0.03, 0.1);
-  chan([0.5, 2.3, -0.96], [0.92, 0.2, -1.2], 0.03, 0.08);
-  chan([-0.84, 2.2, -0.4], [-1.3, 0.2, -0.62], 0.03, 0.09);
-  chan([0.84, 2.2, -0.4], [1.3, 0.2, -0.56], 0.03, 0.09);
-  chan([-0.3, 1.3, 1.38], [-0.4, 0.2, 1.5], 0.025, 0.06);
-  chan([0.62, 1.2, 1.38], [0.8, 0.2, 1.5], 0.025, 0.06);
-  // collar of the shawl
-  parts.push(El([0, 2.84, -0.47], [0.36, 0.2, 0.31], [-8, 0, 0], { blend: 0.12 }));
+  // 2. le boubou : UNE cloche, des épaules tombantes aux coudes (les bras sont dessous) ; le haut du dos s'arrondit (l'âge)
+  parts.push(Lm([0, 2.68, -0.36], [0, 1.82, -0.28], [0.64, 0.36], [0.95, 0.56], { side: [1, 0, 0], blend: 0.2 }));
+  parts.push(El([0, 2.5, -0.56], [0.46, 0.42, 0.25], [8, 0, 0], { blend: 0.22 }));
+  parts.push(El([0, 1.72, 0.24], [0.6, 0.3, 0.5], null, { blend: 0.25 })); // le giron, plein : aucun creux sombre sous les mains
   for (const s of [-1, 1]) {
-    // narrow sloping shoulders
-    parts.push(Lm([0, 2.98, -0.47], [s * 0.6, 2.6, -0.43], [0.13, 0.2], [0.2, 0.3], { side: [0, 1, 0], blend: 0.14 }));
-    // arms under the cloak: only their planes read
-    const S = [s * 0.62, 2.54, -0.4], E = [s * 0.93, 1.78, -0.02], H = [s * 0.57, 1.77, 0.8];
-    parts.push(Lm(S, E, [0.26, 0.3], [0.23, 0.26], { side: [0, 0, 1], blend: 0.2 }));
-    parts.push(Lm(E, H, [0.2, 0.19], [0.16, 0.13], { blend: 0.14 }));
-    // open hand on the knee, palm up: a flat mitten with a shallow cup, no fingers
-    parts.push(El([s * 0.56, 1.79, 0.98], [0.2, 0.08, 0.3], [-6, s * 6, 0], { blend: 0.13, marks: 0.4 }));
+    // l'avant-bras sous la manche, posé sur la cuisse
+    parts.push(Lm([s * 0.8, 1.96, -0.04], [s * 0.2, 1.77, 0.6], [0.2, 0.17], [0.15, 0.12], { blend: 0.2 }));
   }
-  // neck, head thrown back 28 degrees: she sings to the sky
-  parts.push(Lm([0, 2.84, -0.46], [0, 3.3, -0.56], [0.16, 0.16], [0.13, 0.13], { blend: 0.1, marks: 0.2 }));
-  parts.push(El([0, 3.52, -0.63], [0.22, 0.3, 0.25], [-32, 0, 0], { blend: 0.05, marks: 0.06 }));
-  // knotted head-wrap: two laps of cloth overhanging the brow, one knot at the nape and its hanging end
-  parts.push(El([0, 3.69, -0.75], [0.38, 0.25, 0.4], [-32, 0, 0], { blend: 0.03, marks: 0.5 }));
-  // the wrap flares out as it rises (wider than the head), a flat crown, the knot on the side: a headwrap, not a bun
-  parts.push(El([0.02, 3.88, -0.86], [0.44, 0.2, 0.41], [-22, 0, 6], { blend: 0.05, marks: 0.5 }));
-  parts.push(El([-0.02, 4.03, -0.94], [0.37, 0.13, 0.34], [-14, 0, -6], { blend: 0.06, marks: 0.5 }));
-  parts.push(El([0.42, 3.82, -0.8], [0.15, 0.12, 0.13], [0, 0, 32], { blend: 0.05, marks: 0.5 }));
-  parts.push(El([-0.03, 3.4, -0.95], [0.15, 0.11, 0.12], [0, 0, 14], { blend: 0.06, marks: 0.5 }));
-  parts.push(El([-0.06, 3.25, -0.92], [0.11, 0.14, 0.07], [10, 0, 8], { blend: 0.06, marks: 0.5 }));
+  parts.push(El([0, 1.77, 0.68], [0.3, 0.11, 0.2], [-6, 0, 0], { blend: 0.14, marks: 0.4 })); // les mains jointes dans le giron, sans doigts
+  // 3. le cou, court ; la tête ovoïde, inclinée de 14 degrés vers l'eau, portée en avant des épaules
+  const HC = GM_HEAD.c, HR = GM_HEAD.rot, hp = gmHead;
+  parts.push(Lm([0, 2.92, -0.34], [0, 3.2, -0.2], [0.18, 0.18], [0.16, 0.16], { blend: 0.12, marks: 0.2 }));
+  parts.push(El([0, 2.97, -0.31], [0.35, 0.14, 0.3], [10, 0, 0], { blend: 0.16 })); // le châle, roulé autour du cou
+  parts.push(El(HC, [0.21, 0.29, 0.24], HR, { blend: 0.05, marks: 0.06 }));
+  // 4. le moussor : un bandeau au ras du front et des oreilles, puis l'étoffe monte, plus large que le crâne, couchée vers
+  //    l'arrière ; le nœud fait un second lobe, plus bas, au-dessus du front
+  parts.push(El(hp(0, 0.1, -0.02), [0.26, 0.16, 0.29], HR, { blend: 0.07, marks: 0.4 }));
+  parts.push(El(hp(0.0, 0.38, -0.13), [0.39, 0.3, 0.36], [HR[0] - 14, 0, HR[2] - 5], { blend: 0.07, marks: 0.5 }));
+  parts.push(El(hp(-0.04, 0.44, 0.12), [0.21, 0.14, 0.15], [HR[0] + 16, 0, HR[2] + 10], { blend: 0.05, marks: 0.5 }));
+  parts.push(Lm(hp(0.02, 0.04, -0.2), [0.05, 2.96, -0.47], [0.17, 0.12], [0.22, 0.11], { side: [1, 0, 0], blend: 0.12, marks: 0.5 })); // le bout du foulard, sur la nuque
   const anchors = {
-    base: [0, 0, 0], head: [0, 3.52, -0.63], headTop: [0, 4.17, -0.95], feetWaterline: [0, 0, 1.76],
-    knees: [[-0.56, 1.8, 0.92], [0.56, 1.8, 0.92]], hands: [[-0.56, 1.88, 0.98], [0.56, 1.88, 0.98]],
+    base: [0, 0, 0], head: HC, headTop: hp(0, 0.68, -0.2), feetWaterline: [0, 0, 1.76],
+    knees: [[-0.48, 1.78, 0.9], [0.48, 1.78, 0.9]], hands: [[-0.14, 1.88, 0.68], [0.14, 1.88, 0.68]],
   };
   return { parts, anchors };
 }
 
-const GRANDMOTHER_FACETS = { strength: 0.7, size: 0.25, stretch: [1, 1.7, 1], maxDev: 0.028, soft: 0.06, lumps: 0.005, lumpScale: 6 };
+/* L'étoffe (déplacement du champ, en mètres, < 0 = vers l'extérieur) : le long pli du châle, une bande de 7 cm d'épaisseur qui
+ * épouse la surface de l'épaule gauche au bas du pagne (devant) et jusqu'à mi-dos (derrière) ; des plis tombants sous les genoux. */
+function grandmotherDrape(x, y, z) {
+  const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  if (y > 3.2) {
+    // les tours du moussor : des bandes en hélice qui se recouvrent (chacune plus épaisse à son bord bas)
+    const dx = x - GM_HEAD.c[0], dy = y - GM_HEAD.c[1], dz = z - GM_HEAD.c[2], R = GM_R;
+    const lx = R[0] * dx + R[3] * dy + R[6] * dz, ly = R[1] * dx + R[4] * dy + R[7] * dz, lz = R[2] * dx + R[5] * dy + R[8] * dz;
+    const u = (ly + 0.25 * lx + 0.0414 * Math.atan2(lx, lz + 0.1)) / 0.13, f = u - Math.floor(u);
+    return -0.03 * sm(0.03, 0.1, ly) * (1 - f) * sm(0, 0.12, f);
+  }
+  const xc = 0.42 + 0.05 * Math.sin(y * 1.3), w = 0.2 + 0.04 * sm(1.6, 0.8, y);
+  const band = sm(0, 0.08, w - Math.abs(x - xc)) * (z > -0.4 ? sm(0.74, 0.8, y) : sm(1.75, 1.82, y)) * sm(3.1, 3.0, y);
+  const pleats = 0.022 * (1 - band) * sm(1.45, 0.8, y) * sm(0.14, 0.3, y) * Math.cos(((x * 0.9 + z * 0.45) * 2 * Math.PI) / 0.36 + 1.3);
+  return -0.07 * band + pleats;
+}
+
+/* Les creux ne noircissent presque plus (de loin, toute gorge sombre se lisait comme une fente) et les arêtes ne
+ * blanchissent presque plus (l'engobe pâle dessinait des rubans sur le châle et le moussor). */
+function grandmotherTone(raw) {
+  for (let i = 0; i < raw.color.length; i += 3) { raw.color[i] *= 0.3; raw.color[i + 2] *= 0.25; }
+}
+
+const GRANDMOTHER_FACETS = { strength: 0.5, size: 0.3, stretch: [1, 1.9, 1], maxDev: 0.02, soft: 0.06, lumps: 0.003, lumpScale: 6 };
 
 export function grandmother(ctx, opts = {}) {
   const { height = 4, seed = 3, lod = "hero" } = opts;
   const far = lod === "far";
-  const rec = ctx.memo(`figures|grandmother-3|${seed}|${lod}`, () => {
+  const rec = ctx.memo(`figures|grandmother-4|${seed}|${lod}`, () => {
     const { parts, anchors } = grandmotherParts();
     const raw = sculptRaw(ctx, {
       parts, seed: seed * 7 + 2, floor: 0, blend: 0.1,
       cell: far ? 0.08 : 0.03, maxTris: far ? 5600 : 58000,
       facets: far ? { strength: 0.5, size: 0.24, lumps: 0 } : GRANDMOTHER_FACETS,
+      displace: grandmotherDrape, displaceBand: 0.08,
     });
+    grandmotherTone(raw);
     return { geometry: toGeometry(ctx, raw), anchors };
   });
   const material = opts.material || terracotta(ctx, {});
