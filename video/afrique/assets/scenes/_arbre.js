@@ -14,7 +14,7 @@ export function world(ctx, { gusts = [], petalCount = 600, flowers = true, keepO
     return 0.45 * Math.exp(-(d * d) / (2.4 * 2.4)) + 0.1 * ctx.noise.fbm2(x * 0.035 + 7, z * 0.035, 2) * ease.smoothstep(9, 30, d);
   };
   const PALE = [[0, "#7E6147"], [0.35, "#A07F5E"], [0.65, "#B99672"], [1, "#D0B08A"]];
-  const nearGround = ctx.ground({ size: [44, 104], segments: [88, 208], heightFn: (x, z) => heightFn(x, z + 6), material: soil(ctx, { stops: ["#806448", "#98795B"], repeat: [40, 95], seed: 41, scale: 16, normal: 0.5 }) });
+  const nearGround = ctx.ground({ size: [44, 104], segments: [88, 208], heightFn: (x, z) => heightFn(x, z + 6), material: soil(ctx, { stops: ["#806448", "#98795B"], repeat: [64, 152], seed: 41, scale: 16, normal: 0.5 }) });
   nearGround.position.z = 6;
   // le sol lointain passe nettement SOUS le sol proche : son maillage grossier ne doit jamais le traverser
   const farGround = ctx.ground({ size: 1400, segments: 70, heightFn: (x, z) => heightFn(x, z) - 0.4, material: ctx.mat.laterite({ stops: PALE, repeat: 350 }) });
@@ -51,7 +51,7 @@ export function world(ctx, { gusts = [], petalCount = 600, flowers = true, keepO
   });
   scene.add(F.group);
   F.setSun(sunDir, "#FFC680", 1.7);
-  const P = petals(ctx, { field: F, count: petalCount, seed: 5 });
+  const P = petals(ctx, { field: F, count: petalCount, seed: 5, fallen: 460, fallenRing: [1.0, 3.3], exclude: keepOut }); // des pétales déjà tombés
   scene.add(P.mesh);
   P.setSun(sunDir, "#FFC680", 1.7);
 

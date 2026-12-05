@@ -150,8 +150,8 @@ const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a || 1e-9)); return
 const V3 = THREE.Vector3;
 const UP = new V3(0, 1, 0);
 
-const LEAF_OLD = "#2F5D3A", LEAF_YOUNG = "#6C8F3F", WOOD_FRESH = "#5E7F3A";
-const PETAL_A = "#EFE6D2", PETAL_B = "#D8CCB2", PETAL_EDGE = "#9A8566";
+const LEAF_OLD = "#30482D", LEAF_YOUNG = "#66743C", LEAF_TINT = "#467A6C", WOOD_FRESH = "#59683A"; // olive et vert profond : le vert reste dans le monde sépia
+const PETAL_A = "#E3DED1", PETAL_B = "#CBC5B5", PETAL_EDGE = "#8D8470"; // ivoire cendré : des fleurs blanches, fanées
 
 // thin double-sided things (leaves, petals) must not use the normal bias: it would push the lookup behind the card
 const SHADOW_VERT_THIN = THREE.ShaderChunk.shadowmap_vertex.replace(
@@ -508,7 +508,7 @@ function buildWoodGeometry(sk, radial) {
       n.addScaledVector(t, -n.dot(t)).normalize();
       frames[i] = [n.clone(), new V3().crossVectors(t, n).normalize()];
     }
-    const nU = Math.max(1, Math.round((TAU * b.rFinal[0]) / (0.8 * k)));
+    const nU = Math.max(1, Math.round((TAU * b.rFinal[0]) / (0.42 * k))); // écorce fine : nette quand la caméra s'approche
     const v0 = v;
     for (let r = 0; r < rings.length; r++) {
       const i = rings[r], c = b.pts[i], [fn, fb] = frames[i];
@@ -524,7 +524,7 @@ function buildWoodGeometry(sk, radial) {
         }
         pos[v * 3] = c.x; pos[v * 3 + 1] = c.y; pos[v * 3 + 2] = c.z;
         nrm[v * 3] = d.x; nrm[v * 3 + 1] = d.y; nrm[v * 3 + 2] = d.z;
-        uv[v * 2] = (j / m) * nU; uv[v * 2 + 1] = (i * b.step) / (1.05 * k);
+        uv[v * 2] = (j / m) * nU; uv[v * 2 + 1] = (i * b.step) / (0.6 * k);
         aG[v * 4] = b.tp[i]; aG[v * 4 + 1] = i * b.step; aG[v * 4 + 2] = rad; aG[v * 4 + 3] = b.id;
         aH[v * 4] = b.flex[i]; aH[v * 4 + 1] = b.tEnd; aH[v * 4 + 2] = b.kind; aH[v * 4 + 3] = b.order;
         v++;
@@ -607,17 +607,17 @@ function buildLeaves(ctx, sk, o) {
   const size = o.leafSize;
   // 1. a dense pool of candidate leaves on all the wood above the fork (thin wood carries more)
   const POOL = 3.2 * Math.max(1, o.leaves / 9000);
-  const pool = [];
+  const pool = [], tufts = [];
   for (const b of sk.branches) {
     if (b.kind === 1) continue;
     const start = b.isTrunk ? sk.lenFork + 0.5 * k : b.order === 1 ? 0.4 * k : 0.08 * k;
     let psi = rnd() * TAU;
-    const add = (l, terminal) => {
+    const add = (l, terminal, back = 0) => {
       sampleBranch(b, l, P, T);
       const u = l / b.step, tpL = sampleArr(b.tp, u), fx = sampleArr(b.flex, u), rw = sampleArr(b.rFinal, u);
       psi += 2.39996 + (rnd() - 0.5) * 0.6;
       lateralOf(T, psi, La, tA, tB);
-      const alpha = terminal ? 0.25 + rnd() * 0.6 : 0.85 + rnd() * 0.55;
+      const alpha = terminal && back < 0.05 * k ? 0.25 + rnd() * 0.6 : 0.85 + rnd() * 0.55;
       D.copy(T).multiplyScalar(Math.cos(alpha)).addScaledVector(La, Math.sin(alpha));
       D.y -= 0.18 + rnd() * 0.42; // the blades hang a little
       D.normalize();
@@ -630,19 +630,20 @@ function buildLeaves(ctx, sk, o) {
       X.crossVectors(N, D).normalize();
       M.makeBasis(X, N, D);
       Q.setFromRotationMatrix(M);
-      const birth = tpL + 0.006 + rnd() * 0.035 + (terminal ? 0.008 : 0);
+      const lag = terminal ? b.tEnd - tpL : 0; // G écoulé entre le passage de la pointe ici et la fin du rameau
+      const birth = terminal ? b.tp[0] + lag + 0.004 : tpL + 0.006 + rnd() * 0.035;
       // a leaf lives while it is in the outer shell of the crown: it is shed once the crown has grown past it
       let death = 9;
       const immortal = rw < 0.05 * k && rnd() < 0.35, shell = (1.3 + 0.6 * rnd()) * k, jit = rnd();
-      if (!immortal) {
+      if (!immortal && !terminal) {
         q.copy(P).sub(cc).normalize().multiplyScalar(shell).add(P);
         const da = sk.arrival(q.x, q.y, q.z);
         if (da < 1.55) death = Math.max(da + 0.02 + jit * 0.1, birth + 0.18);
       }
-      const hr = Math.min(rw, 0.05 * k);
-      pool.push({
+      const hr = terminal ? 0 : Math.min(rw, 0.05 * k);
+      (terminal ? tufts : pool).push({
         x: P.x + La.x * hr, y: P.y + La.y * hr, z: P.z + La.z * hr, birth, death, qx: Q.x, qy: Q.y, qz: Q.z, qw: Q.w,
-        size: lerp(size[0], size[1], rnd()) * k * (terminal ? 0.86 : 1), hue: rnd(), flex: fx, phase: rnd(),
+        size: lerp(size[0], size[1], rnd()) * k * (terminal ? 0.86 : 1), hue: rnd(), flex: fx, phase: rnd(), tuft: terminal ? b.id + 1 : 0, lag, tEnd: b.tEnd,
       });
     };
     let l = start + rnd() * 0.1 * k;
@@ -651,20 +652,23 @@ function buildLeaves(ctx, sk, o) {
       add(l, false);
       l += (((rw < 0.012 * k ? 0.065 : rw < 0.03 * k ? 0.1 : rw < 0.07 * k ? 0.16 : 0.26) * k) / POOL) * (0.55 + 0.9 * rnd());
     }
-    const nT = Math.round((b.isTwig ? 2.2 : 1.6) * POOL);
-    for (let j = 0; j < nT; j++) add(Math.max(0, b.L - 0.01 * k * (j + 0.5)), true);
+    /* feuilles de pousse : un bouquet à la pointe, puis une feuille tous les 9 cm derrière elle ; elles voyagent avec la pointe
+       du rameau (le shader lit la table des pointes avec un retard) -> une pousse n'est jamais un moignon nu qui sort de la cime */
+    const reach = (b.isTwig ? 0 : b.order === 1 ? 1.5 : b.order === 2 ? 0.7 : 0.4) * k;
+    for (let j = 0; j < 3; j++) add(b.L, true);
+    for (let d = 0.07 * k; d < Math.min(reach, b.L - 0.1 * k); d += (0.07 + 0.05 * rnd()) * k) add(b.L - d, true, d);
   }
   // 2. pick from the pool, in birth order, what keeps the crown at its target fullness at every G
   pool.sort((a, b) => a.birth - b.birth);
   const want = (G) => o.leaves * (G <= 0.55 ? 0.4 * Math.pow(clamp((G - sk.GF) / (0.55 - sk.GF)), 1.4) : 0.4 + (0.6 * (G - 0.55)) / 0.45);
-  const list = [];
+  const list = tufts.slice();
   let ci = 0;
   for (let G = sk.GF; G <= 1.0001; G += 0.005) {
     const batch = [];
     while (ci < pool.length && pool[ci].birth <= G) batch.push(pool[ci++]);
     if (!batch.length) continue;
     let alive = 0;
-    for (const l of list) if (l.death > G) alive++;
+    for (const l of list) if (l.birth <= G && l.death > G) alive++;
     const p = Math.min(1, (want(G) - alive) / batch.length);
     for (const c of batch) if (rnd() < p) list.push(c);
   }
@@ -677,14 +681,15 @@ function buildLeaves(ctx, sk, o) {
   const dist = (l) => (l.x - sf[0]) ** 2 + (l.y - sf[1]) ** 2 + (l.z - sf[2]) ** 2;
   const pack = (arr) => {
     arr.sort((a, b) => dist(a) - dist(b));
-    const n = arr.length, iA = new Float32Array(n * 4), iQ = new Float32Array(n * 4), iB = new Float32Array(n * 4), iC = new Float32Array(n * 2);
+    const n = arr.length, iA = new Float32Array(n * 4), iQ = new Float32Array(n * 4), iB = new Float32Array(n * 4), iC = new Float32Array(n * 2), iD = new Float32Array(n * 2);
     arr.forEach((l, i) => {
       iA.set([l.x, l.y, l.z, l.birth], i * 4);
       iQ.set([l.qx, l.qy, l.qz, l.qw], i * 4);
       iB.set([l.size, l.death, l.hue, l.flex], i * 4);
-      iC.set([l.phase, 0], i * 2);
+      iC.set([l.phase, l.tuft], i * 2);
+      iD.set([l.lag, l.tEnd], i * 2);
     });
-    return { n, iA, iQ, iB, iC };
+    return { n, iA, iQ, iB, iC, iD };
   };
   const hero = pack(list.filter((l) => heroSet.has(l)));
   const far = pack(list.filter((l) => !heroSet.has(l)));
@@ -696,12 +701,13 @@ function buildLeaves(ctx, sk, o) {
     g.setAttribute("iQ", new THREE.InstancedBufferAttribute(d.iQ, 4));
     g.setAttribute("iB", new THREE.InstancedBufferAttribute(d.iB, 4));
     g.setAttribute("iC", new THREE.InstancedBufferAttribute(d.iC, 2));
+    g.setAttribute("iD", new THREE.InstancedBufferAttribute(d.iD, 2));
     g.instanceCount = d.n;
     g.boundingSphere = new THREE.Sphere(new V3(0, sk.fullHeight / 2, 0), sk.fullHeight);
     return g;
   };
   const heroBase = makeLeafGeometry({ rows: [0, 0.1, 0.24, 0.4, 0.58, 0.76, 0.9, 1], cols: 1 });
-  const farBase = makeLeafGeometry({ rows: [0, 0.3, 0.66, 1], cols: 1, petiole: 0.06, stalk: false });
+  const farBase = makeLeafGeometry({ rows: [0, 0.16, 0.44, 0.78, 1], cols: 1, petiole: 0.06, stalk: false }); // contour lancéolé, plus de losange
   const births = list.map((l) => l.birth).sort((a, b) => a - b), deaths = list.map((l) => l.death).sort((a, b) => a - b);
   const countLE = (arr, x) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] <= x) lo = m + 1; else hi = m; } return lo; };
   return {
@@ -716,8 +722,9 @@ function buildLeaves(ctx, sk, o) {
  *  D. THE OLD STUMP — static, grey, weathered
  * ========================================================================== */
 function stumpRingsTexture(ctx) {
-  return ctx.tex.canvas((g, w, h) => {
-    const r = ctx.rng("afrique-stump-rings");
+  return ctx.tex.canvas((g, W, H) => {
+    const r = ctx.rng("afrique-stump-rings"), w = 512, h = 512;
+    g.scale(W / w, H / h);
     g.fillStyle = "#4A443C";
     g.fillRect(0, 0, w, h);
     const cx = w * 0.45, cy = h * 0.54, R = w * 0.5;
@@ -764,7 +771,7 @@ function stumpRingsTexture(ctx) {
     }
     g.fillStyle = "rgba(20,17,14,0.8)"; // the rotten pith
     g.beginPath(); g.ellipse(cx, cy, 9, 6, 0.6, 0, TAU); g.fill();
-  }, 512, 512, { key: "afrique-stump-rings", srgb: true, anisotropy: 4 });
+  }, 1024, 1024, { key: "afrique-stump-rings-4", srgb: true, anisotropy: 4 });
 }
 
 function buildStump(ctx, sk) {
@@ -788,7 +795,7 @@ function buildStump(ctx, sk) {
       R += bm * 0.02 * k;
       if (iy === NY) { rimR[it] = R - 0.03 * k; rimY[it] = yTop; }
       pos.push(c.x + cs * R, y, c.z + sn * R);
-      uv.push((it / NT) * 3, y / (1.0 * k));
+      uv.push((it / NT) * 10, y / (0.32 * k));
       const g = 0.82 + 0.3 * nz.simplex3(cs * 5, sn * 5, (y * 6) / k), damp = lerp(0.62, 1, smooth(0, 0.22 * k, y));
       for (let ch = 0; ch < 3; ch++) col.push(lerp(BARE[ch], BARK[ch], bm) * g * damp);
     }
@@ -812,7 +819,7 @@ function buildStump(ctx, sk) {
         d.copy(n).multiplyScalar(Math.cos(th)).addScaledVector(bn, Math.sin(th));
         const w = 1 + 0.12 * nz.simplex2(i * 0.7 + j, th * 2);
         pos.push(pts[i].x + d.x * rr * w, pts[i].y + d.y * rr * w * 0.8, pts[i].z + d.z * rr * w);
-        uv.push(j / m, i * 0.12);
+        uv.push((j / m) * 2, i * 0.3);
         const g = 0.8 + 0.3 * nz.simplex2(i * 0.9, j * 1.3 + 7);
         for (let ch = 0; ch < 3; ch++) col.push(lerp(BARE[ch], BARK[ch], 0.55) * g * 0.8);
       }
@@ -899,6 +906,8 @@ vec4 afTip = mix(texelFetch(uTips, ivec2(int(afI), afRow), 0),
 float afDist = afTip.w - aG.y;                     // metres behind the growing tip (<= 0: not grown yet)
 float afAge = clamp((uGrow.x - aG.x) / max(1.0 - aG.x, 0.3), 0.0, 1.0);
 float afR = aG.z * (0.12 + 0.88 * pow(afAge, 0.45)) * sqrt(clamp(afDist / 0.06, 0.0, 1.0));
+float afDp = max(afDist, 0.0);                     // la pousse s'effile vers sa pointe (jamais un moignon)
+if (aH.z < 0.5) afR = min(afR, 0.0025 + afDp * (0.02 + 0.03 * afDp));
 vec3 afC = afDist > 0.0 ? position : afTip.xyz;    // vertices ahead of the tip collapse onto it
 vec3 transformed = afBend(afC + normal * afR, aH.x, afGustE(afC));
 vWood = vec3((1.0 - smoothstep(0.03, 0.25, afDist)) * (1.0 - smoothstep(0.0, 0.12, uGrow.x - aH.y)),
@@ -908,46 +917,77 @@ const LEAF_PARS = TREE_PARS + /* glsl */ `
 attribute vec4 iA;    // attach point xyz, birth G
 attribute vec4 iQ;    // orientation (quaternion)
 attribute vec4 iB;    // size (m), death G, hue 0..1, flex
-attribute vec2 iC;    // phase 0..1, -
+attribute vec2 iC;    // phase 0..1, feuille de pousse : rang de la table des pointes + 1 (0 = feuille fixe)
+attribute vec2 iD;    // feuille de pousse : retard sur la pointe (en G), G de fin du rameau
 attribute float aSide;
 uniform vec4 uLeaf;   // opening span (G), fold angle (rad), flutter gain, -
 uniform vec3 uLeafYoung; uniform vec3 uLeafOld; uniform vec3 uLeafTint;
-varying vec3 vLeafCol; varying vec3 vLeafTr;
-vec3 afRot(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }`;
+uniform vec4 uCrown;  // enveloppe de la cime à G : centre y, demi-largeur, demi-hauteur, -
+uniform vec3 uSunL;   // direction du soleil dans le repère de l'arbre
+varying vec3 vLeafCol; varying vec3 vLeafTr; varying vec2 vLeafUv;
+vec3 afRot(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+vec3 afHue(vec3 c, float a) { const vec3 k = vec3(0.57735); return max(c * cos(a) + cross(k, c) * sin(a) + k * (dot(k, c) * (1.0 - cos(a))), 0.0); }`;
 const LEAF_BODY = /* glsl */ `
+vec3 lfAt = iA.xyz; float lfTuft = 1.0;
 float lfAge = uGrow.x - iA.w;
+if (iC.y > 0.5) {                                  // feuille de pousse : elle suit la pointe de son rameau, à son retard
+  float lfCol = clamp((min(uGrow.x, iD.y) - iD.x - (${G_MIN.toFixed(4)})) * ${((G_COLS - 1) / (G_MAX - G_MIN)).toFixed(5)}, 0.0, uGrow.z);
+  float lfI = floor(lfCol); int lfRow = int(iC.y - 0.5);
+  vec4 lfTip = mix(texelFetch(uTips, ivec2(int(lfI), lfRow), 0), texelFetch(uTips, ivec2(int(min(lfI + 1.0, uGrow.z)), lfRow), 0), lfCol - lfI);
+  lfAt = lfTip.xyz; lfTuft = smoothstep(0.03, 0.4, lfTip.w);
+  lfAge = lfAge < 0.0 ? -1.0 : iD.x + 0.035 + max(uGrow.x - iD.y, 0.0);   // son âge = le temps depuis le passage de la pointe
+}
 float lfX = max(lfAge, 0.0) / uLeaf.x;
 float lfOpen = 1.0 - exp(-4.0 * lfX) * (cos(3.0 * lfX) + 1.33333 * sin(3.0 * lfX));   // damped spring, ratio 0.8
-float lfLive = step(0.0, lfAge) * (1.0 - smoothstep(iB.y - 0.06, iB.y, uGrow.x));
+float lfLive = step(0.0, lfAge) * (1.0 - smoothstep(iB.y - 0.06, iB.y, uGrow.x)) * lfTuft;
+float lfK = 0.1 + 0.3 * fract(iC.x * 3.71), lfTw = (fract(iC.x * 5.93) - 0.5) * 0.5;   // chaque limbe a sa retombée et sa vrille
+vec3 lfB = vec3(position.x, position.y - lfK * position.z * position.z + lfTw * position.x * position.z, position.z);
+vec3 lfNb = normalize(normal + vec3(-lfTw * position.z, 0.0, 2.0 * lfK * position.z - lfTw * position.x));
 float lfFold = (1.0 - lfOpen) * uLeaf.y * aSide;
 float lfC = cos(lfFold), lfS = sin(lfFold);
-vec3 lfP = vec3(position.x * lfC - position.y * lfS, position.x * lfS + position.y * lfC, position.z);
-vec3 lfN = vec3(normal.x * lfC - normal.y * lfS, normal.x * lfS + normal.y * lfC, normal.z);
+vec3 lfP = vec3(lfB.x * lfC - lfB.y * lfS, lfB.x * lfS + lfB.y * lfC, lfB.z);
+vec3 lfN = vec3(lfNb.x * lfC - lfNb.y * lfS, lfNb.x * lfS + lfNb.y * lfC, lfNb.z);
 float lfPi = (1.0 - lfOpen) * 0.85;                // the folded leaf stands along its shoot, then lowers into place
 float lfPc = cos(lfPi), lfPs = sin(lfPi);
 lfP = vec3(lfP.x, lfP.y * lfPc + lfP.z * lfPs, -lfP.y * lfPs + lfP.z * lfPc);
 lfN = vec3(lfN.x, lfN.y * lfPc + lfN.z * lfPs, -lfN.y * lfPs + lfN.z * lfPc);
-float lfE = afGustE(iA.xyz);
+float lfE = afGustE(lfAt);
 float lfW = (uWindA.y * 2.2 + uWindA.w * lfE * 0.5) * uLeaf.z;
 float lfA1 = sin(uWindA.x * (5.1 + iC.x * 0.5) + iC.x * 6.2832) * lfW * 2.0;
 float lfA2 = sin(uWindA.x * (3.3 + iC.x * 0.4) + iC.x * 17.0) * lfW * 0.7;
 lfP.y += lfP.x * lfA1 + lfP.z * lfA2;
 lfN = normalize(lfN - vec3(lfA1, 0.0, lfA2) * lfN.y);
-vec3 afPos = afBend(iA.xyz, iB.w, lfE) + afRot(iQ, lfP * (iB.x * (0.18 + 0.82 * lfOpen) * lfLive));
+vec3 afPos = afBend(lfAt, iB.w, lfE) + afRot(iQ, lfP * (iB.x * (0.18 + 0.82 * lfOpen) * lfLive));
 vec3 afNrm = afRot(iQ, lfN);
 float lfM = smoothstep(0.02, 0.24, lfAge);
-vLeafCol = mix(uLeafYoung, uLeafOld, lfM) * (0.8 + 0.4 * iB.z);
-vLeafTr = uLeafTint * (0.8 + 0.4 * iB.z) * mix(1.3, 0.85, lfM);`;
+/* la couleur : une teinte par feuille (±12°), une valeur par feuille (±18 %), des touffes voisines de teintes voisines ;
+   olive doré du côté du soleil, vert profond à l'ombre et au cœur de la cime */
+vec3 lfRel = (lfAt - vec3(0.0, uCrown.x, 0.0)) / vec3(uCrown.y, uCrown.z, uCrown.y);
+float lfOut = length(lfRel);
+float lfLit = 0.5 + 0.5 * dot(lfRel / max(lfOut, 1e-3), uSunL);
+float lfNz = sin(iA.x * 1.9 + iA.y * 1.3) * sin(iA.z * 1.7 - iA.y * 0.9);
+float lfHue = (iB.z - 0.5) * 0.7 + lfNz * 0.24 + (0.5 - lfLit) * 0.4;
+float lfVal = (1.0 + (fract(iC.x * 7.31) - 0.5) * 0.3 + lfNz * 0.06) * mix(0.76, 1.2, lfLit) * mix(0.7, 1.0, smoothstep(0.3, 0.95, lfOut));
+vLeafCol = afHue(mix(uLeafYoung, uLeafOld, lfM), lfHue) * lfVal;
+vLeafTr = afHue(uLeafTint, lfHue) * lfVal * mix(1.25, 0.85, lfM);
+vLeafUv = uv;`;
 const LEAF_RE = /* glsl */ `
 uniform vec2 uLeafT;   // back-face transmission, view-aligned transmission
 void RE_Direct_Leaf( in IncidentLight directLight, in vec3 geometryPosition, in vec3 geometryNormal, in vec3 geometryViewDir, in vec3 geometryClearcoatNormal, in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+	vec3 afS0 = reflectedLight.directSpecular;
 	RE_Direct_Physical( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+	reflectedLight.directSpecular = afS0 + min( ( reflectedLight.directSpecular - afS0 ) * 0.4, vec3( 0.25 ) );   // pas d'éclat blanc sur la tranche d'une feuille
 	float afBack = max( dot( -geometryNormal, directLight.direction ), 0.0 );
 	float afVL = max( dot( -directLight.direction, geometryViewDir ), 0.0 );
 	reflectedLight.directDiffuse += directLight.color * vLeafTr * ( RECIPROCAL_PI * ( uLeafT.x * afBack + uLeafT.y * afVL * afVL * afVL ) );
 }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Leaf`;
+/* bois mat : la carte de normales s'éteint à l'incidence rasante et le spéculaire direct est coupé
+   (à contre-jour ils dessinaient des filets clairs hachés le long du contour du tronc) */
+const matteWood = (frag) => frag
+  .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = normalize( mix( nonPerturbedNormal, normal, smoothstep( 0.12, 0.6, abs( dot( nonPerturbedNormal, normalize( vViewPosition ) ) ) ) ) );")
+  .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.directSpecular = vec3( 0.0 );");
 const GLOW_FRAG = (tint) => /* glsl */ `
 { float afV = max( dot( -uSunV, normalize( vViewPosition ) ), 0.0 );
   totalEmissiveRadiance += ${tint} * uSunC * ( afV * afV * afV * 0.35 ); }`;
@@ -957,17 +997,17 @@ function makeWoodMaterials(ctx, U) {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + WOOD_PARS).replace("#include <begin_vertex>", WOOD_BEGIN);
-    sh.fragmentShader = sh.fragmentShader
+    sh.fragmentShader = matteWood(sh.fragmentShader)
       .replace("#include <common>", "#include <common>\nvarying vec3 vWood; uniform vec3 uFresh; uniform vec3 uYoungWood;")
       .replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, uYoungWood * ( 0.5 + diffuseColor.g * 6.0 ), vWood.y * 0.6 );\ndiffuseColor.rgb = mix( diffuseColor.rgb, uFresh * ( 0.75 + diffuseColor.g * 3.0 ), vWood.x );");
   };
-  m.customProgramCacheKey = () => "afrique-tree-wood-2";
+  m.customProgramCacheKey = () => "afrique-tree-wood-4";
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + WOOD_PARS).replace("#include <begin_vertex>", WOOD_BEGIN);
   };
-  depth.customProgramCacheKey = () => "afrique-tree-wood-depth-2";
+  depth.customProgramCacheKey = () => "afrique-tree-wood-depth-4";
   return { m, depth };
 }
 
@@ -981,27 +1021,33 @@ function makeLeafMaterials(U) {
       .replace("#include <begin_vertex>", "vec3 transformed = afPos;")
       .replace("#include <shadowmap_vertex>", SHADOW_VERT_THIN);
     sh.fragmentShader = "#undef USE_ENVMAP\n" + sh.fragmentShader // no image-based light on 9000 leaves: the hemisphere light does it
-      .replace("#include <common>", "#include <common>\nvarying vec3 vLeafCol; varying vec3 vLeafTr; uniform vec3 uSunV; uniform vec3 uSunC;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= vLeafCol;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vLeafCol; varying vec3 vLeafTr; varying vec2 vLeafUv; uniform vec3 uSunV; uniform vec3 uSunC;")
+      .replace("#include <color_fragment>", "#include <color_fragment>\n" + LEAF_FACE)
       .replace("#include <lights_physical_pars_fragment>", "#include <lights_physical_pars_fragment>\n" + LEAF_RE)
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + GLOW_FRAG("vLeafTr"));
   };
-  m.customProgramCacheKey = () => "afrique-tree-leaf-2";
+  m.customProgramCacheKey = () => "afrique-tree-leaf-4";
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + LEAF_PARS).replace("#include <begin_vertex>", LEAF_BODY + "\nvec3 transformed = afPos;");
   };
-  depth.customProgramCacheKey = () => "afrique-tree-leaf-depth-2";
+  depth.customProgramCacheKey = () => "afrique-tree-leaf-depth-4";
   return { m, depth };
 }
 
-const _sunW = new V3();
+/* le limbe : dessous plus sombre, nervure médiane en creux, bords un peu plus clairs (uv.x = 0,5 sur la nervure) */
+const LEAF_FACE = /* glsl */ `
+{ float lfRib = abs( vLeafUv.x - 0.5 );
+  diffuseColor.rgb *= vLeafCol * ( gl_FrontFacing ? 1.0 : 0.62 ) * ( 0.84 + 0.4 * smoothstep( 0.0, 0.3, lfRib ) ) * ( 0.66 + 0.34 * smoothstep( 0.01, 0.045, lfRib ) ); }`;
+
+const _sunW = new V3(), _invW = new THREE.Matrix4();
 function sunSetter(U) {
   const world = new V3(0, 1, 0);
   U.uSunV = { value: new V3(0, 1, 0) };
   U.uSunC = { value: new THREE.Color(0, 0, 0) };
   return {
+    world,
     set(dir, color, intensity = 1) {
       if (!dir || !color) { U.uSunC.value.setRGB(0, 0, 0); return; }
       if (dir.isVector3) world.copy(dir); else world.set(dir[0], dir[1], dir[2]);
@@ -1018,7 +1064,7 @@ function sunSetter(U) {
 export function tree(ctx, opts = {}) {
   const o = { seed: 7, fullHeight: 10.5, radial: 16, leaves: 9000, heroLeaves: 1600, stump: true, key: null, leafSize: [0.2, 0.3], sortFrom: [0, 3, 40], ...opts };
   o.leaves = Math.max(100, Math.round(o.leaves));
-  const key = o.key || `afrique-tree|${o.seed}|${o.fullHeight}|${o.radial}|${o.leaves}|${o.heroLeaves}|${o.stump ? 1 : 0}|${o.leafSize}|${o.sortFrom}`;
+  const key = o.key || `afrique-tree-4c|${o.seed}|${o.fullHeight}|${o.radial}|${o.leaves}|${o.heroLeaves}|${o.stump ? 1 : 0}|${o.leafSize}|${o.sortFrom}`;
   const data = ctx.memo(key, () => {
     const sk = buildSkeleton(ctx, o.seed, o.fullHeight);
     const d = { sk, wood: buildWoodGeometry(sk, o.radial), tips: buildTipTable(sk), leaves: buildLeaves(ctx, sk, o), stump: o.stump ? buildStump(ctx, sk) : null };
@@ -1050,8 +1096,10 @@ export function tree(ctx, opts = {}) {
     uLeaf: { value: new THREE.Vector4(0.045, 1.22, 1, 0) },
     uLeafYoung: { value: new THREE.Color(LEAF_YOUNG) },
     uLeafOld: { value: new THREE.Color(LEAF_OLD) },
-    uLeafTint: { value: new THREE.Color("#5E9A2E") },
-    uLeafT: { value: new THREE.Vector2(0.75, 0.5) },
+    uLeafTint: { value: new THREE.Color(LEAF_TINT) },
+    uLeafT: { value: new THREE.Vector2(0.6, 0.4) },
+    uCrown: { value: new THREE.Vector4(4, 2, 2, 0) },
+    uSunL: { value: new V3(0, 1, 0) },
   };
   const sun = sunSetter(U);
 
@@ -1072,7 +1120,7 @@ export function tree(ctx, opts = {}) {
     m.castShadow = m.receiveShadow = true;
     m.frustumCulled = false;
     m.name = i ? "tree-leaves" : "tree-leaves-hero";
-    m.onBeforeRender = sun.hook;
+    m.onBeforeRender = (r, sc, cam) => { sun.hook(r, sc, cam); U.uSunL.value.copy(sun.world).transformDirection(_invW.copy(group.matrixWorld).invert()); };
     group.add(m);
     return m;
   });
@@ -1083,6 +1131,8 @@ export function tree(ctx, opts = {}) {
     stump.name = "tree-stump";
     const sideMat = ctx.mat.bark({ repeat: [1, 1] });
     sideMat.vertexColors = true;
+    sideMat.onBeforeCompile = (sh) => { sh.fragmentShader = matteWood(sh.fragmentShader); };
+    sideMat.customProgramCacheKey = () => "afrique-stump-side-4";
     const topMat = new THREE.MeshStandardMaterial({ map: stumpRingsTexture(ctx), roughness: 0.94, metalness: 0 });
     const side = new THREE.Mesh(data.stump.side, sideMat), top = new THREE.Mesh(data.stump.top, topMat);
     for (const m of [side, top]) { m.castShadow = m.receiveShadow = true; stump.add(m); }
@@ -1124,6 +1174,8 @@ export function tree(ctx, opts = {}) {
       const g = clamp(G, G_MIN, G_MAX);
       U.uGrow.value.x = g;
       U.uGrow.value.y = ((g - G_MIN) / (G_MAX - G_MIN)) * (G_COLS - 1);
+      const hb = Math.max(0.4 * k, (sk.envTop(g) - sk.yB) / 2);
+      U.uCrown.value.set(sk.yB + hb, Math.max(0.4 * k, sk.envHalf(g)), hb, 0);
     },
     setTime(t) { time = t; U.uWindA.value.x = t; refreshGust(); },
     setWind({ dir = null, sway = null } = {}) {
@@ -1178,7 +1230,7 @@ function canvasToTexture(cv, fill, { anisotropy = 1 } = {}) {
 
 /** 256 x 256: left half = one papery petal (stalk end at the bottom), top right = the brown centre, bottom right = stem. */
 function nearAtlas(ctx) {
-  return ctx.memo("afrique-flower-near-atlas", () => {
+  return ctx.memo("afrique-flower-near-atlas-4", () => {
     const cv = document.createElement("canvas");
     cv.width = cv.height = 256;
     const g = cv.getContext("2d"), r = ctx.rng("afrique-petal-atlas");
@@ -1194,8 +1246,8 @@ function nearAtlas(ctx) {
     g.bezierCurveTo(px(0.97), py(0.34), px(0.7), py(0.18), px(0.6), py(0));
     g.closePath();
     const grd = g.createLinearGradient(0, py(0), 0, py(1));
-    grd.addColorStop(0, "#B4A688"); grd.addColorStop(0.2, PETAL_B); grd.addColorStop(0.5, PETAL_A); grd.addColorStop(0.8, "#E8DEC6");
-    grd.addColorStop(0.93, "#C7B68F"); grd.addColorStop(1, PETAL_EDGE);
+    grd.addColorStop(0, "#A39A84"); grd.addColorStop(0.2, PETAL_B); grd.addColorStop(0.5, PETAL_A); grd.addColorStop(0.78, "#D6D0C1");
+    grd.addColorStop(0.92, "#B0A790"); grd.addColorStop(1, PETAL_EDGE);
     g.fillStyle = grd;
     g.fill();
     g.clip();
@@ -1208,9 +1260,9 @@ function nearAtlas(ctx) {
       g.quadraticCurveTo(px(0.5 + (f - 0.5) * 1.15), py(0.5), px(0.5 + (f - 0.5) * 0.78), py(0.97));
       g.stroke();
     }
-    for (let i = 0; i < 80; i++) { // browned edges
-      const v = 0.22 + r() * 0.78, sgn = r() < 0.5 ? -1 : 1, edge = 0.5 + sgn * (0.47 - r() * r() * 0.13) * Math.min(1, 0.4 + v);
-      g.fillStyle = `rgba(154,133,102,${0.16 + r() * 0.3})`;
+    for (let i = 0; i < 110; i++) { // browned edges
+      const v = 0.22 + r() * 0.78, sgn = r() < 0.5 ? -1 : 1, edge = 0.5 + sgn * (0.47 - r() * r() * 0.16) * Math.min(1, 0.4 + v);
+      g.fillStyle = `rgba(141,126,100,${0.16 + r() * 0.3})`;
       g.beginPath(); g.arc(px(edge), py(v), 3 + r() * 9, 0, TAU); g.fill();
     }
     for (let i = 0; i < 28; i++) {
@@ -1228,43 +1280,57 @@ function nearAtlas(ctx) {
     g.fillStyle = "#7B6B45";
     g.fillRect(128, 128, 128, 128);
     for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(${r() < 0.5 ? "60,50,30" : "152,136,98"},0.25)`; g.fillRect(128 + r() * 128, 128, 1 + r() * 3, 128); }
-    return canvasToTexture(cv, [0xe6, 0xdc, 0xc6], { anisotropy: 2 });
+    return canvasToTexture(cv, [0xd6, 0xd0, 0xc1], { anisotropy: 2 });
   });
 }
 
-/** 512 x 256: four whole nodding flowers seen from the side (8, 7, 5 and 3 petals left), stem included. */
+/** 1024 x 512 : quatre fleurs FANÉES vues de profil, tige comprise (dessin en cellules de 128 x 256, à l'échelle 2).
+ *  0 : encore tenue, tête penchée · 1 : cou plié · 2 : tête pendante · 3 : pendante, presque nue. Les pétales las pendent. */
 function farAtlas(ctx) {
-  return ctx.memo("afrique-flower-far-atlas", () => {
+  return ctx.memo("afrique-flower-far-atlas-4", () => {
     const cv = document.createElement("canvas");
-    cv.width = 512; cv.height = 256;
+    cv.width = 1024; cv.height = 512;
     const g = cv.getContext("2d");
-    const keptOf = [8, 7, 5, 3], squash = [0.62, 0.5, 0.7, 0.55];
+    g.scale(2, 2);
+    const DROOP = [0.5, 1.3, 1.9, 2.25], KEPT = [7, 6, 5, 3], LIMP = [0.3, 0.6, 0.85, 1];
     for (let c = 0; c < 4; c++) {
-      const r = ctx.rng("afrique-flower-far|" + c), x0 = c * 128;
-      const hx = x0 + 64 + (r() - 0.5) * 14, hy = 60 + r() * 10, tilt = (r() - 0.5) * 0.5;
-      g.strokeStyle = "#7B6B45"; g.lineWidth = 4.5; g.lineCap = "round";
-      g.beginPath(); g.moveTo(x0 + 64, 256); g.quadraticCurveTo(x0 + 64 + (r() - 0.5) * 12, 150, hx, hy + 8); g.stroke();
-      g.fillStyle = "#857550"; // one dry leaf on the stem
-      g.save(); g.translate(x0 + 64, 196 - r() * 30); g.rotate(r() < 0.5 ? -0.9 : 0.9 + Math.PI);
-      g.beginPath(); g.ellipse(15, 0, 15, 3.6, 0, 0, TAU); g.fill(); g.restore();
-      const order = [0, 1, 2, 3, 4, 5, 6, 7].sort((a, b) => ((a * 5 + c) % 8) - ((b * 5 + c) % 8)).slice(0, keptOf[c]);
-      g.save(); g.translate(hx, hy); g.rotate(tilt); g.scale(1, squash[c]);
-      for (const i of order.sort((a, b) => Math.sin((a / 8) * TAU) - Math.sin((b / 8) * TAU))) { // back petals first
-        const a = (i / 8) * TAU + (r() - 0.5) * 0.25, len = 44 + r() * 10 + (Math.sin(a) > 0.3 ? 8 : 0);
-        g.save(); g.rotate(a);
-        const grd = g.createLinearGradient(8, 0, len + 8, 0);
-        grd.addColorStop(0, "#CBBFA4"); grd.addColorStop(0.4, PETAL_A); grd.addColorStop(0.8, "#E2D7BD"); grd.addColorStop(1, PETAL_EDGE);
-        g.fillStyle = grd;
-        g.beginPath(); g.ellipse(8 + len / 2, 0, len / 2, 8.5 + r() * 2.5, 0, 0, TAU); g.fill();
-        g.strokeStyle = "rgba(154,133,102,0.45)"; g.lineWidth = 1;
-        g.beginPath(); g.moveTo(10, 0); g.lineTo(len, 0); g.stroke();
-        g.restore();
+      const r = ctx.rng("afrique-flower-far-4|" + c), x0 = c * 128, sd = c % 2 ? -1 : 1;
+      const th = DROOP[c], R = 15 + r() * 3, y0 = 92 + c * 5, bx = x0 + 64 + sd * (9 - R * (1 - Math.cos(th)));
+      g.strokeStyle = "#75684A"; g.lineWidth = 4; g.lineCap = "round"; g.lineJoin = "round";
+      g.beginPath(); g.moveTo(x0 + 64, 256); g.quadraticCurveTo(x0 + 64 + sd * 7, 185, bx, y0);
+      let hx = bx, hy = y0;
+      for (let i = 1; i <= 12; i++) { const q = (th * i) / 12; hx = bx + sd * R * (1 - Math.cos(q)); hy = y0 - R * Math.sin(q); g.lineTo(hx, hy); } // la crosse
+      g.stroke();
+      g.fillStyle = "#7C6E4E"; // une feuille sèche sur la tige
+      g.save(); g.translate(x0 + 64 + sd * 3, 200 - r() * 28); g.rotate(sd > 0 ? 2.5 : 0.65);
+      g.beginPath(); g.ellipse(13, 0, 13, 3.2, 0, 0, TAU); g.fill(); g.restore();
+      const ax = sd * Math.sin(th), ay = -Math.cos(th), cx = hx + ax * 4, cy = hy + ay * 4; // l'axe de la tête suit le bout de la tige
+      const pet = [];
+      for (let i = 0; i < KEPT[c]; i++) {
+        const s2 = i % 2 ? -1 : 1, phi = -0.45 + 1.25 * r(), limp = Math.min(1, LIMP[c] * (0.55 + 0.7 * r()));
+        let dx = -ay * s2 * Math.cos(phi) + ax * Math.sin(phi), dy = ax * s2 * Math.cos(phi) + ay * Math.sin(phi);
+        dx = dx * (1 - limp); dy = dy * (1 - limp) + limp * 1.15; // le pétale las retombe à la verticale
+        const l = Math.hypot(dx, dy) || 1;
+        pet.push({ dx: dx / l, dy: dy / l, len: (34 + r() * 9) * (1 - 0.18 * limp), w: (8.2 + r() * 2.2) * (1 - 0.42 * limp), back: i < KEPT[c] / 2 });
       }
-      g.fillStyle = "#57432A"; g.beginPath(); g.arc(0, 0, 10, 0, TAU); g.fill();
-      g.fillStyle = "#7A6238"; g.beginPath(); g.arc(-2, -3, 5, 0, TAU); g.fill();
+      const draw = (q) => {
+        g.save(); g.translate(cx, cy); g.rotate(Math.atan2(q.dy, q.dx));
+        const grd = g.createLinearGradient(4, 0, q.len + 4, 0);
+        grd.addColorStop(0, "#AEA590"); grd.addColorStop(0.35, q.back ? "#D2CCBD" : PETAL_A); grd.addColorStop(0.8, q.back ? "#C2BBAA" : "#D4CEBF"); grd.addColorStop(1, PETAL_EDGE);
+        g.fillStyle = grd;
+        g.beginPath(); g.ellipse(4 + q.len / 2, 0, q.len / 2, q.w, 0, 0, TAU); g.fill();
+        g.strokeStyle = "rgba(141,126,100,0.45)"; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(7, 0); g.lineTo(q.len - 2, 0); g.stroke();
+        g.restore();
+      };
+      pet.filter((q) => q.back).forEach(draw);
+      g.save(); g.translate(cx, cy); g.rotate(Math.atan2(ay, ax));
+      g.fillStyle = "#54422B"; g.beginPath(); g.ellipse(0, 0, 6, 9.5, 0, 0, TAU); g.fill();
+      g.fillStyle = "#76603A"; g.beginPath(); g.ellipse(1.5, -2, 3, 4.5, 0, 0, TAU); g.fill();
       g.restore();
+      pet.filter((q) => !q.back).forEach(draw);
     }
-    return canvasToTexture(cv, [0xe6, 0xdc, 0xc6]);
+    return canvasToTexture(cv, [0xd6, 0xd0, 0xc1]);
   });
 }
 
@@ -1275,7 +1341,7 @@ const FLOWER_PARS = /* glsl */ `
 uniform vec4 uGust[4];   // t0 (s), speed (m/s), strength, front width (m)
 uniform vec4 uFlow;      // source x, source z, time (s), idle sway
 attribute vec4 iRoot;    // x, y, z, lean azimuth
-attribute vec4 iShape;   // near: stem height, head radius, head droop (rad), lean   far: card height, card width, -, lean
+attribute vec4 iShape;   // near: stem height, head radius, wilt = angle de la crosse (rad), lean   far: card height, card width, -, lean
 attribute vec4 iLook;    // near: petals kept, browning, seed, petal droop          far: variant, browning, seed, mirror
 varying vec2 vFl;
 float afGust(vec2 xz, float seed, out float lost) {
@@ -1297,6 +1363,12 @@ float afGust(vec2 xz, float seed, out float lost) {
   }
   return bow;
 }
+/* la tige : une flexion douce (inclinaison + rafale), puis sur ses 42 derniers % une crosse d'angle th (la fleur fanée pend) */
+vec3 afStem(float u, vec3 root, float H, float B, vec3 bd, float th) {
+  vec3 c = root + vec3(0.0, H * u * (1.0 - 0.16 * B * B * u * u), 0.0) + bd * (H * B * 0.42 * u * u);
+  float v = clamp((u - 0.58) / 0.42, 0.0, 1.0), L = H * 0.42, a = max(th, 1e-3);
+  return c + (vec3(0.0, sin(a * v), 0.0) + bd * (1.0 - cos(a * v))) * (L / a) - vec3(0.0, L * v, 0.0);
+}
 vec2 afBow(out float lost) {
   float g = afGust(iRoot.xz, iLook.z, lost);
   vec2 away = normalize(iRoot.xz - uFlow.xy + vec2(1e-4, 0.0));
@@ -1310,8 +1382,9 @@ float flB = min(length(flBv) + 1e-4, 1.6);
 vec2 flBn = normalize(flBv + vec2(1e-5, 0.0));
 vec3 flBd = vec3(flBn.x, 0.0, flBn.y);
 float flH = iShape.x;
-vec3 flTop = iRoot.xyz + vec3(0.0, flH * (1.0 - 0.16 * flB * flB), 0.0) + flBd * (flH * flB * 0.42);
-float flTh = min(flB * 0.9 + iShape.z, 2.3);
+vec3 flTop = afStem(1.0, iRoot.xyz, flH, flB, flBd, iShape.z);
+float flTh = min(flB * 0.9 + iShape.z * 1.12, 2.7);
+float flLimp = smoothstep(0.5, 1.5, iShape.z);        // 0 = fleur encore tenue, 1 = pétales pendants
 vec3 flAx = vec3(0.0, cos(flTh), 0.0) + flBd * sin(flTh);
 vec3 flE1 = vec3(-flBd.z, 0.0, flBd.x);
 vec3 flE2 = cross(flAx, flE1);
@@ -1319,28 +1392,29 @@ vec3 afPos; vec3 afNrm; float flBr = 0.0;
 if (aPart.y < 0.5) {
   float pi = aPart.x;
   float hsh = fract(sin(pi * 12.9898 + iLook.z * 78.233) * 43758.5453);
-  float keep = step(mod(pi * 3.0 + floor(iLook.z * 8.0), 8.0) + 0.5, iLook.x - flLost * (1.0 + floor(iLook.z * 2.99)));
+  float keep = step(mod(pi * 3.0 + floor(iLook.z * 8.0), 8.0) + 0.5, iLook.x - min(flLost, 2.0) * (0.6 + iLook.z));
   float az = (pi + 0.3 * sin(iLook.z * 40.0 + pi * 2.1)) * 0.7854 + iLook.z * 6.2832;
   float a = position.y;
   float beta = 0.18 - iLook.w * (0.5 + hsh) * a * 1.25;
   float bm = beta * 0.62;
   vec3 rad = flE1 * cos(az) + flE2 * sin(az);
   vec3 tang = flE2 * cos(az) - flE1 * sin(az);
-  afPos = flTop + (rad * (a * cos(bm)) + flAx * (a * sin(bm)) + tang * position.x) * (iShape.y * keep);
-  afNrm = normalize(flAx * cos(beta) - rad * sin(beta));
+  vec3 dir = normalize(rad * cos(bm) + flAx * sin(bm) - vec3(0.0, flLimp * (0.45 + 0.9 * hsh) * a, 0.0));   // le pétale las pend
+  afPos = flTop + (dir * (a * (1.0 - 0.22 * flLimp * hsh)) + tang * (position.x * (1.0 - 0.42 * flLimp))) * (iShape.y * keep);
+  afNrm = normalize(cross(dir, tang) + flAx * 0.35);
   flBr = iLook.y * smoothstep(0.25, 1.0, a) * (0.6 + 0.8 * hsh);
 } else if (aPart.y < 1.5) {
   afPos = flTop + (flE1 * position.x + flE2 * position.y + flAx * position.z) * iShape.y;
   afNrm = normalize(flAx + (flE1 * position.x + flE2 * position.y) * 3.0);
 } else {
   float u = position.y;
-  vec3 c = iRoot.xyz + vec3(0.0, flH * u * (1.0 - 0.16 * flB * flB * u * u), 0.0) + flBd * (flH * flB * 0.42 * u * u);
+  vec3 c = afStem(u, iRoot.xyz, flH, flB, flBd, iShape.z);
   vec3 toC = cameraPosition - modelMatrix[3].xyz - c;
   vec3 sd = normalize(vec3(toC.z, 0.0, -toC.x));
   afPos = c + sd * (position.x * 0.0036 * (1.6 - 0.6 * u));
   afNrm = normalize(vec3(toC.x, 0.4 * length(toC.xz), toC.z));
 }
-vFl = vec2(flBr, 1.0);
+vFl = vec2(flBr, 1.0 - 0.16 * flLimp);
 vec3 objectNormal = afNrm;`;
 const FAR_BODY = /* glsl */ `
 float fcLost;
@@ -1389,7 +1463,7 @@ function flowerMaterial(U, map, body, { shadows, pars = "", cacheKey }) {
 
 function rosetteGeometry() {
   const pos = [], part = [], uv = [], idx = [];
-  const rows = [[0.12, 0.07], [0.58, 0.21], [1.0, 0.17]];
+  const rows = [[0.12, 0.07], [0.54, 0.2], [1.0, 0.15]];
   for (let p = 0; p < 8; p++) {
     const base = pos.length / 3;
     for (const [a, hw] of rows) for (const s of [-1, 1]) {
@@ -1408,10 +1482,10 @@ function rosetteGeometry() {
     }
     for (let i = 0; i < 6; i++) idx.push(base, base + 1 + i, base + 1 + ((i + 1) % 6));
   }
-  { // stem: a 2-segment ribbon turned toward the lens in the shader
-    const base = pos.length / 3;
-    for (const u of [0, 0.5, 1]) for (const s of [-1, 1]) { pos.push(s, u, 0); part.push(9, 2); uv.push(0.75 + s * 0.15, 0.05 + u * 0.4); }
-    idx.push(base, base + 1, base + 3, base, base + 3, base + 2, base + 2, base + 3, base + 5, base + 2, base + 5, base + 4);
+  { // stem: a 5-segment ribbon turned toward the lens in the shader (the upper rows draw the crook)
+    const base = pos.length / 3, us = [0, 0.4, 0.62, 0.76, 0.89, 1];
+    for (const u of us) for (const s of [-1, 1]) { pos.push(s, u, 0); part.push(9, 2); uv.push(0.75 + s * 0.15, 0.05 + u * 0.4); }
+    for (let i = 0; i < us.length - 1; i++) { const q = base + i * 2; idx.push(q, q + 1, q + 3, q, q + 3, q + 2); }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3));
@@ -1508,8 +1582,9 @@ export function flowerField(ctx, opts = {}) {
     near.forEach((f, i) => {
       const r = f.r, y = hf(f.x, f.z), h = lerp(h0, h1, r[0]);
       iRoot.set([f.x, y, f.z, r[1] * TAU], i * 4);
-      iShape.set([h, lerp(0.032, 0.05, r[2]), r[3] * r[3] * 1.22, 0.12 + r[4] * 0.42], i * 4); // head droop 0..70 degrees
-      iLook.set([3 + Math.floor(r[5] * 5.99), r[6] * 0.75, r[7], 0.12 + r[8] * 0.8], i * 4); // 3..8 petals kept
+      const wilt = r[3] < 0.62, th = wilt ? 0.72 + (r[3] / 0.62) * 1.0 : 0.08 + ((r[3] - 0.62) / 0.38) * 0.5; // 62 % : la crosse tourne de 41 à 99 degrés
+      iShape.set([h, lerp(0.034, 0.052, r[2]), th, 0.12 + r[4] * 0.42], i * 4);
+      iLook.set([wilt ? 4 + Math.floor(r[5] * 3.99) : 5 + Math.floor(r[5] * 3.99), wilt ? 0.35 + r[6] * 0.5 : 0.1 + r[6] * 0.4, r[7], wilt ? 0.45 + r[8] * 0.6 : 0.12 + r[8] * 0.5], i * 4);
       heads.set([f.x, y + h * 0.95, f.z], i * 3);
     });
     const base = rosetteGeometry(), g = new THREE.InstancedBufferGeometry();
@@ -1519,7 +1594,7 @@ export function flowerField(ctx, opts = {}) {
     g.setAttribute("iShape", new THREE.InstancedBufferAttribute(iShape, 4));
     g.setAttribute("iLook", new THREE.InstancedBufferAttribute(iLook, 4));
     g.instanceCount = n;
-    const mat = flowerMaterial(U, nearAtlas(ctx), NEAR_BODY, { shadows: o.receiveShadow, pars: FLOWER_PARS + "\nattribute vec2 aPart;", cacheKey: "afrique-flower-near-2" + (o.receiveShadow ? "s" : "") });
+    const mat = flowerMaterial(U, nearAtlas(ctx), NEAR_BODY, { shadows: o.receiveShadow, pars: FLOWER_PARS + "\nattribute vec2 aPart;", cacheKey: "afrique-flower-near-4" + (o.receiveShadow ? "s" : "") });
     nearMesh = new THREE.Mesh(g, mat);
     nearMesh.receiveShadow = !!o.receiveShadow;
     nearMesh.castShadow = false;
@@ -1537,7 +1612,7 @@ export function flowerField(ctx, opts = {}) {
       const r = f.r, h = lerp(h0, h1, r[0]) * 1.12;
       iRoot.set([f.x, hf(f.x, f.z), f.z, r[1] * TAU], i * 4);
       iShape.set([h, h * 0.5, 0, 0.1 + r[4] * 0.4], i * 4);
-      iLook.set([Math.floor(r[5] * r[5] * 3.99), r[2] * 0.6, r[3], r[6] < 0.5 ? -1 : 1], i * 4);
+      iLook.set([Math.floor(Math.pow(r[5], 1.43) * 3.99), r[2] * 0.6, r[3], r[6] < 0.5 ? -1 : 1], i * 4); // 38 % tenues, 62 % pendantes
     });
     const g = new THREE.InstancedBufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0]), 3));
@@ -1547,7 +1622,7 @@ export function flowerField(ctx, opts = {}) {
     g.setAttribute("iShape", new THREE.InstancedBufferAttribute(iShape, 4));
     g.setAttribute("iLook", new THREE.InstancedBufferAttribute(iLook, 4));
     g.instanceCount = n;
-    const mat = flowerMaterial(U, farAtlas(ctx), FAR_BODY, { shadows: false, pars: FLOWER_PARS, cacheKey: "afrique-flower-far-2" });
+    const mat = flowerMaterial(U, farAtlas(ctx), FAR_BODY, { shadows: false, pars: FLOWER_PARS, cacheKey: "afrique-flower-far-4" });
     farMesh = new THREE.Mesh(g, mat);
     farMesh.receiveShadow = false;
     farMesh.castShadow = false;
@@ -1609,7 +1684,8 @@ export function petals(ctx, opts = {}) {
   const F = opts.field || null;
   const o = {
     count: 600, seed: 1, gusts: F ? F.gusts : [], source: F ? F.source : [0, 0], heightFn: F ? F.heightFn : null,
-    area: [20, 20], center: [0, 0], near: null, nearRadius: 8, size: [0.02, 0.036], travel: [0.8, 4.5], paths: [], ...opts,
+    area: [20, 20], center: [0, 0], near: null, nearRadius: 8, size: [0.02, 0.036], travel: [0.8, 4.5], paths: [],
+    fallen: 0, fallenRing: null, exclude: null, ...opts,
   };
   const rnd = ctx.rng("afrique-petals|" + o.seed);
   const hf = o.heightFn || (() => 0);
@@ -1625,7 +1701,8 @@ export function petals(ctx, opts = {}) {
     }
     if (!pool.length) pool = null;
   }
-  const n = (gusts.length ? count : 0) + o.paths.length;
+  const nFallen = Math.max(0, Math.min(600, Math.round(o.fallen)));
+  const n = (gusts.length ? count : 0) + o.paths.length + nFallen;
   const iP0 = new Float32Array(n * 4), iP1 = new Float32Array(n * 4), iR = new Float32Array(n * 4), iF = new Float32Array(n * 2);
   let c = 0;
   if (gusts.length) {
@@ -1657,6 +1734,25 @@ export function petals(ctx, opts = {}) {
     iF.set([p.lift ?? 0.15, p.flutter ?? 0.12], c * 2);
     c++;
   }
+  /* pétales déjà tombés : posés à plat dès la première image, au pied des fleurs (et, un sur trois, sur la terre nue de
+     l'anneau fallenRing = [r0, r1] autour de la source) */
+  for (let i = 0; i < nFallen; i++) {
+    const rr = [rnd(), rnd(), rnd(), rnd(), rnd(), rnd()];
+    let x, z;
+    if (pool && !(o.fallenRing && rr[0] < 0.34)) {
+      const j = pool[Math.floor(rr[1] * pool.length)], a = rr[2] * TAU, d = 0.04 + 0.42 * rr[3] * rr[3];
+      x = F.heads[j] + Math.cos(a) * d; z = F.heads[j + 2] + Math.sin(a) * d;
+    } else {
+      const ring = o.fallenRing || [0, 3], a = rr[2] * TAU, d = Math.sqrt(lerp(ring[0] * ring[0], ring[1] * ring[1], rr[3]));
+      x = o.source[0] + Math.cos(a) * d; z = o.source[1] + Math.sin(a) * d;
+    }
+    const y = hf(x, z) + 0.006 + rr[4] * 0.004, hide = o.exclude && o.exclude(x, z);
+    iP0.set([x, y, z, -1000], c * 4);
+    iP1.set([x, y, z, 1], c * 4);
+    iR.set([rr[4], 0, rr[5] * TAU, hide ? 0 : lerp(o.size[0], o.size[1], rr[0]) * 1.15], c * 4);
+    iF.set([0, 0], c * 2);
+    c++;
+  }
   // one petal: a bent strip lying in XZ (length 1 along +Z, upper face +Y)
   const g = new THREE.InstancedBufferGeometry();
   const rows = [[0, 0.07, 0.0], [0.52, 0.21, 0.07], [1, 0.17, 0.0]];
@@ -1677,7 +1773,7 @@ export function petals(ctx, opts = {}) {
   g.instanceCount = n;
   const U = { uPetT: { value: 0 }, uFlT: { value: new THREE.Vector2(0.7, 0.45) }, uBrown: { value: new THREE.Color(0.42, 0.33, 0.23) } };
   const sun = sunSetter(U);
-  const mat = flowerMaterial(U, nearAtlas(ctx), PETAL_BODY, { shadows: false, pars: PETAL_PARS, cacheKey: "afrique-petals-2" });
+  const mat = flowerMaterial(U, nearAtlas(ctx), PETAL_BODY, { shadows: false, pars: PETAL_PARS, cacheKey: "afrique-petals-4" });
   const mesh = new THREE.Mesh(g, mat);
   mesh.frustumCulled = false;
   mesh.castShadow = mesh.receiveShadow = false;
@@ -1705,7 +1801,7 @@ export function leaf(ctx, opts = {}) {
       .replace("#include <common>", "#include <common>\nuniform vec3 uLeafTint;\n#define vLeafTr uLeafTint")
       .replace("#include <lights_physical_pars_fragment>", "#include <lights_physical_pars_fragment>\n" + LEAF_RE);
   };
-  material.customProgramCacheKey = () => "afrique-hero-leaf-2";
+  material.customProgramCacheKey = () => "afrique-hero-leaf-4";
   material.userData.uniforms = U;
   return { geometry, material, length: o.length };
 }

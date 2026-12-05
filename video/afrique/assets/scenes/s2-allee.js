@@ -1,6 +1,9 @@
 /* s2-allee · 4 – 14 s · L'ALLÉE DES GUERRIERS. Huit colosses de bronze en contre-jour du soir.
- * On remonte l'allée, on s'élève jusqu'à l'épaule du premier (le soleil affleure à 9,6 s, le vert-de-gris fleurit),
- * puis on passe au-dessus vers le fleuve qui scintille (raccord 14,0 s dans l'éclat #FFE2A8). */
+ * L'allée large tient d'abord (lente avancée, 4 – 8 s), puis on vient au pied du premier colosse : de près il n'est plus
+ * qu'une silhouette ourlée de lumière chaude, le soleil (doux, sans disque dur) affleure son épaule à 10,2 s ; la grue monte
+ * droit, le colosse s'enfonce sous le cadre, le soleil reste seul avec un fer de lance ; on bascule alors vers le fleuve qui
+ * scintille (raccord 14,0 s dans l'éclat #FFE2A8). Bronze sans vert-de-gris ; pas de bloom tant que le soleil est dans le
+ * cadre (c'est lui qui bavait sur la tête). */
 import * as FIG from "../kits/figures.js";
 import { SEAM_BRONZE } from "./s1-seuil.js";
 import { track } from "../kits/cam.js";
@@ -23,13 +26,30 @@ export default {
     scene.environment = ctx.envFromSky(sky);
     scene.environmentIntensity = 0.55;
     scene.fog = new THREE.FogExp2("#D9A56B", 0.0085);
-    ctx.lightRig(scene, {
+    sky.material.uniforms.uSunIntensity.value = 0; // plus de disque dur et brûlé : le soleil est le halo ci-dessous
+
+    /* le soleil : un cœur chaud au bord fondu et son auréole, peints sur le fond du ciel (les figures le masquent net) */
+    const S = new THREE.Vector3(...sunDir), U = new THREE.Vector3(0, 1, 0).cross(S).normalize(), V = S.clone().cross(U);
+    const sunGeo = new THREE.BufferGeometry();
+    sunGeo.setAttribute("position", new THREE.Float32BufferAttribute([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([a, b]) => S.clone().addScaledVector(U, a * 0.4).addScaledVector(V, b * 0.4).toArray()), 3));
+    sunGeo.setIndex([0, 1, 2, 0, 2, 3]);
+    const sun = new THREE.Mesh(sunGeo, new THREE.ShaderMaterial({
+      uniforms: { uDir: { value: S }, uCol: { value: new THREE.Color("#FF8A30") }, uK: { value: 0 } },
+      vertexShader: "varying vec3 vDir; void main() { vDir = position; gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0)).xyww; }",
+      fragmentShader: "uniform vec3 uDir; uniform vec3 uCol; uniform float uK; varying vec3 vDir; void main() { float a = acos(clamp(dot(normalize(vDir), uDir), -1.0, 1.0)); gl_FragColor = vec4(uCol * uK * (2.2 * (1.0 - smoothstep(0.008, 0.027, a)) + 0.8 * exp(-a * a / 0.0034)), 1.0); }",
+      blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide,
+    }));
+    sun.frustumCulled = false; sun.renderOrder = 1001;
+    scene.add(sun);
+
+    const rig = ctx.lightRig(scene, {
       center: [0, 3, 6],
       key: { color: "#FFC98A", intensity: 3.3, dir: sunDir, shadow: true, shadowSize: 2048, shadowBox: 13, shadowFar: 110 },
-      rim: { color: "#9DB4D6", intensity: 0.5, dir: [0.75, 0.4, -0.5] },
+      rim: { color: "#9DB4D6", intensity: 0.5, dir: [-0.7, 0.35, -0.62] }, // du côté du soleil : c'est lui qui ourle les silhouettes
       fill: { color: "#E9C58E", intensity: 0.32, dir: [0.2, 0.25, 1] },
       hemi: { sky: "#6E7F93", ground: "#7B3A22", intensity: 0.5 },
     });
+    const rimCool = new THREE.Color("#9DB4D6"), rimWarm = new THREE.Color("#FFB877");
 
     const heightFn = (x, z) =>
       ctx.noise.fbm2(x * 0.05, z * 0.05, 3) * 0.35 * ease.smoothstep(5, 16, Math.abs(x))
@@ -40,9 +60,15 @@ export default {
     water.position.set(0, -0.45, -300);
     scene.add(water);
 
-    /* les huit colosses, deux rangs, tournés vers celui qui entre */
-    const heroMat = FIG.bronze(ctx, { patina: 0.15 });
-    const rowMat = FIG.bronze(ctx, { patina: 0.22 });
+    /* les huit colosses, deux rangs, tournés vers celui qui entre. Un seul bronze, sans vert-de-gris (il se lisait comme
+     * une doublure verte entre les plis). Socles sculptés ici : celui du kit porte un trait de ciseau plus fin que sa
+     * maille, qui ressort en tirets pâles. */
+    const bronze = FIG.bronze(ctx, { patina: 0 }), stone = FIG.stone(ctx, {});
+    const socle = (seed) => new THREE.Mesh(FIG.sculpt(ctx, {
+      key: `allee-socle-1|${seed}`, parts: [{ type: "box", c: [0, PH / 2 - 0.1, 0], half: [1.35, PH / 2 + 0.1, 1.15], round: 0.035, blend: 0 }],
+      seed, floor: -0.05, groundCavity: false, cell: 0.05625, maxTris: 9000,
+      facets: { strength: 0.9, size: 0.3, stretch: [1, 1, 1], maxDev: 0.016, lumps: 0.005, lumpScale: 9, bias: 0.4 },
+    }), stone);
     const spots = [
       [-3.6, 8, 4.7, 0, "hero", false], [3.7, 8, 5.0, 1, "hero", true],
       [-3.7, -2, 5.2, 2, "far", false], [3.6, -2, 4.4, 0, "far", true],
@@ -50,10 +76,10 @@ export default {
       [-3.7, -22, 4.8, 0, "far", false], [3.6, -22, 4.2, 1, "far", true],
     ];
     spots.forEach(([x, z, h, pose, lod, mirror], i) => {
-      const w = FIG.warrior(ctx, { pose, height: h, lod, mirror, seed: 1 + i, material: i === 0 ? heroMat : rowMat });
+      const w = FIG.warrior(ctx, { pose, height: h, lod, mirror, seed: 1 + i, material: bronze });
       w.mesh.position.set(x, PH, z);
-      const pl = FIG.plinth(ctx, { w: 2.7, h: PH, d: 2.3, seed: 2 + i });
-      pl.position.set(x, 0, z);
+      const pl = socle(2 + i);
+      pl.position.set(x, 0, z); pl.castShadow = pl.receiveShadow = true;
       scene.add(w.mesh, pl);
     });
 
@@ -68,28 +94,56 @@ export default {
 
     const C = [-3.6 - 0.47, PH + 3.9, 8 - 0.05]; // crête de l'épaule du premier colosse
     const P = [C[0] - sunDir[0] * 12, C[1] - sunDir[1] * 12, C[2] - sunDir[2] * 12]; // d'ici, le soleil affleure l'épaule
-    const H = [-3.72, PH + 3.75, 8]; // haut du buste du premier colosse
-    const keys = [
+    /* l'allée large tient : 20 % du chemin en 3,6 s (lente avancée), puis l'élan jusqu'au pied du colosse (arrivée à vitesse nulle) */
+    const TP = 6.2, tc = 3.6 / TP, UC = 0.2;
+    const hold = (u) => {
+      if (u <= tc) return (UC * u) / tc;
+      const v = (u - tc) / (1 - tc), m = (UC / tc) * (1 - tc);
+      return UC * (2 * v * v * v - 3 * v * v + 1) + m * (v * v * v - 2 * v * v + v) + (3 * v * v - 2 * v * v * v);
+    };
+    /* piste A : l'allée, le pied du colosse (visée à gauche du buste : le poing et la hampe restent hors cadre), puis la grue
+     * monte droit sans changer de visée : le colosse sort par le bas. Piste B : le survol vers le fleuve. On fond A dans B. */
+    const aim = [-4.12, PH + 3.75, 8], lift = [0, 5.2, -1];
+    const keysA = [
       { t: 0, pos: [0.5, 1.45, 47], target: [0, 3.7, 0], fov: 22 },
-      { t: 5.6, pos: P, target: H, fov: 19, ease: "inOutSine" },
-      { t: 7.7, pos: [P[0] + 0.5, 4.3, P[2] - 1.8], target: [-3.7, PH + 4.2, 8], fov: 17, ease: "inOutSine" },
-      { t: 10, pos: [-0.5, 8.4, 5], target: [-1.2, 4.6, -90], fov: 26, ease: "inCubic" },
+      { t: TP, pos: P, target: aim, fov: 20, ease: hold },
+      { t: 8.4, pos: P.map((v, i) => v + lift[i]), target: aim.map((v, i) => v + lift[i]), fov: 20, ease: "inOutSine" },
     ];
+    const keysB = [
+      { t: 7.2, pos: [-1.6, 7.6, 16.5], target: [-1.2, 4.6, -90], fov: 24 },
+      { t: 10, pos: [-0.5, 8.4, 5], target: [-1.2, 4.6, -90], fov: 26, ease: (u) => u * u },
+    ];
+    const camB = camera.clone();
     const hero = new THREE.Vector3(-3.6, 4.5, 8);
+    const near = (t) => at(t, 3.8, 5.2, ease.inOutSine);            // 0 = l'allée large, 1 = au pied du colosse : silhouettes
+    const glare = (t) => at(t, 3.6, 5) * (1 - at(t, 8.1, 9.1));     // le soleil entre dans le cadre : on ferme le diaphragme
 
     return {
       scene, camera,
       update(t) {
-        track(ctx, camera, keys, t, { drift: 0.02, seed: 4 });
+        track(ctx, camera, keysA, t, { drift: 0.02, seed: 4 });
+        const k = at(t, 7.2, 8.6, ease.inOutSine);
+        if (k > 0) {
+          track(ctx, camB, keysB, t, { drift: 0.02, seed: 4 });
+          camera.position.lerp(camB.position, k); camera.quaternion.slerp(camB.quaternion, k);
+          camera.fov = ease.lerp(camera.fov, camB.fov, k); camera.updateProjectionMatrix();
+        }
         grass.setTime(t); dust.setTime(t); waterMat.userData.setTime(t);
-        heroMat.userData.setPatina(ease.lerp(0.15, 0.55, at(t, 5.15, 6.2, ease.inOutSine)));
+        const s = near(t), g = glare(t);
+        rig.fill.intensity = 0.32 * (1 - s);
+        rig.rim.color.lerpColors(rimCool, rimWarm, s); rig.rim.intensity = ease.lerp(0.5, 3.5, s);
+        bronze.userData.setEnv(ease.lerp(1, 0.3, s));
+        dust.material.uniforms.uOpacity.value = 0.55 * (1 - s * (1 - at(t, 8.4, 9))); // pas de grain de poussière clair sur une silhouette
+        sun.material.uniforms.uK.value = at(t, 3.4, 4.8); sky.material.uniforms.uSunGlow.value = 0.75 - 0.4 * g;
       },
       look(t) {
         const focus = camera.position.distanceTo(hero);
-        const inF = 1 - at(t, 0, 0.3, ease.outCubic), outF = at(t, 9.55, 9.96, ease.inCubic);
+        const inF = 1 - at(t, 0, 0.3, ease.outCubic), outF = at(t, 9.55, 9.95, ease.inCubic);
+        const blur = 7 * at(t, 4.4, 5.2) * (1 - at(t, 7.4, 8.1));
         return {
-          exposure: 0.98, contrast: 1.06, vignette: 0.22, bloom: { strength: 0.4 + 0.6 * outF, threshold: 1.05 },
-          dof: t > 3.2 && t < 8.2 ? { focus, range: focus * 0.5, maxBlur: 7 } : null,
+          exposure: 0.98 - 0.32 * glare(t), contrast: 1.06, vignette: 0.22,
+          bloom: { strength: 0.4 * (1 - at(t, 3.6, 4.4)) + 0.4 * at(t, 9.1, 9.55) + 0.6 * outF, threshold: 1.05 },
+          dof: blur > 0 ? { focus, range: focus * 0.5, maxBlur: blur } : null,
           fade: Math.max(inF, outF), fadeColor: outF > 0 ? SEAM_GLITTER : SEAM_BRONZE,
         };
       },
