@@ -90,6 +90,25 @@ Aucun point bloquant. Les deux relecteurs concluent : diffusable en cercle priv�
 | 44 – 64 s | tilleul à facettes, feuilles en cartes | majeur | non traité (§ 3) |
 | divers | matières du portail, fleuve sans reflet, guerriers sans visage, fer ouvert montré avant le dos courbé | mineur | non traité ; l'ordre fer / dos est une décision de récit (§ 5) |
 
+## 2 ter. Ce que la revue du troisième rendu a trouvé, et ce qui a été fait dans le quatrième
+
+Trois relecteurs sans contexte sur les images du troisième rendu : réalisation 5,5/10, dignité et public 6,5/10,
+lisibilité 6/10, aucun point bloquant. Dans le quatrième rendu, chaque groupe de corrections a été relu par un
+vérificateur indépendant sur ses propres images, avant le rendu complet (mesures citées : celles du vérificateur).
+
+| Moment | Constat des relecteurs (troisième rendu) | Quatrième rendu | Vérificateur |
+| --- | --- | --- | --- |
+| 24 – 34 s | pierre « liège », mots posés comme des pancartes, taches en fils, empreintes lues en bosses | mur refait : grès clair appareillé, quatre mots de même corps (capitales 106 px) creusés puis emplis d'un rouge sombre (contraste 5,5 à 6,0:1 sur la pierre), traînées qui suivent les joints, empreintes en creux (relief éclairé depuis le haut de l'image) | accepté, six critères sur six ; reste : les lettres se lisent plutôt en relief qu'en creux |
+| 14 – 18 s | grand-mère : effigie frontale, « un roi », fente sombre | figure assise de trois quarts, tête inclinée vers l'eau, coiffe nouée plus large que le visage, châle des épaules aux coudes, dos rond | première version refusée (« un aîné en calot ») ; silhouette reprise ensuite, relue par l'auteur seulement |
+| 18 – 24 s | coulées en tubes, champ strié | le liquide est peint au fond des sillons (rive irrégulière, terre mouillée), grenat presque noir ; le sol étiré qui se lisait « fourrure » est remplacé par de **vraies mottes en volume** | liquide accepté ; sol refusé en première version, refait, relu par l'auteur seulement |
+| cartons | voiles pleine largeur visibles, durées de lecture courtes | plus aucun dégradé pleine largeur : voile local ≤ 30 % sous les lignes, ou encre sombre sur ciel clair ; durées allongées | contraste encre ≥ 7:1 (porteur) ; 6,6:1 sous « Je » avant correction du vignettage |
+| 0 – 4 s | bloc de titre hors de la zone sûre, ligne de l'éditeur petite | recul de 4 %, filet extérieur dans y 277 – 1568 ; « Présence Africaine, 1956 » agrandie (corps 74) | refusé sur la seule ligne de l'éditeur (19 px d'œil), corrigé |
+| 4 – 14 s | bandes vertes sur le bronze, disque solaire blanc brûlé, frange sombre autour des têtes, gros plans sans visage trop longs | bronze sans vert-de-gris ; soleil chaud à bord doux (254, 225, 178) ; silhouettes nettes (transition de 1 à 5 px au lieu de 36 à 52) ; plan large tenu 2 s de plus, gros plans ramenés de 6 s à 2,2 s et en silhouette | accepté, sept critères sur sept |
+| 34 – 44 s | bloc à entailles « objet taillé », ciel froid à l'ouverture, tiret clair sur le socle | bloc monolithe à arêtes cassées, ciel chaud dès la première image, socle sans tiret | accepté, cinq critères sur cinq |
+| 44 – 70 s | feuillage d'un vert uniforme, moignons, fleurs jamais fanées, fruit « boule », pédoncules droits | voir § 3 et § 6 (groupe « arbre ») | voir § 6 |
+| 70 – 78 s | cadre de la plaque à texture répétée | cadre de pierre sombre et unie ; « Coups de pilon » et « Présence Africaine, 1956 » agrandis | relu par l'auteur |
+| 78 – 84 s | ligne « Un hommage présenté par » petite et tardive | corps 50 px, entre à 78,9 s, 0,35 s avant le logo | relu par l'auteur |
+
 ## 3. Ce qui reste faible (par ordre d'importance)
 
 1. **Aucune figure n'a de vrai visage.** Guerriers et grand-mère ont une tête ovoïde ; le porteur a un profil esquissé.
