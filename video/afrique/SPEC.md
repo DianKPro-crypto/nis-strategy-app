@@ -19,12 +19,14 @@ BANNED  Voir § 9.
 QA      Voir § 10.
 ```
 
-> **État au troisième rendu (après deux revues indépendantes).** Le film livré s'écarte de ce cahier sur huit plans (s1, s3, s4, s5,
-> s7, s8, s9 et la fin) : la liste des écarts, leur raison, les faiblesses restantes et les images à valider sont dans
+> **État au quatrième rendu (après trois revues indépendantes).** Le film livré s'écarte de ce cahier sur neuf plans (s1, s2, s3, s4,
+> s5, s7, s8, s9 et la fin) : la liste des écarts, leur raison, les faiblesses restantes et les images à valider sont dans
 > [`REVIEW.md`](REVIEW.md) § 2 à § 5. **À jour ici** : l'en-tête, la liste blanche des textes (§ 2) et les repères de voix (§ 8).
 > **Périmés** (gardés pour mémoire) : les descriptions de plans du § 6 pour ces scènes, et dans le § 1 les règles 4 et 5 —
-> dans le film livré il n'y a **ni fouet, ni corde, ni sillons d'ocre** ; le porteur est un homme debout, ceint d'un pagne, tête visible,
-> filmé à contre-jour (l'après-midi puis le couchant, et non plus midi) ; les quatre mots du mur ont le même corps.
+> dans le film livré il n'y a **ni fouet, ni corde, ni sillons d'ocre, ni vert-de-gris sur le bronze** ; le porteur est un homme debout,
+> ceint d'un pagne, tête visible, filmé à contre-jour ; les quatre mots du mur ont le même corps ; les guerriers sont vus
+> en plan large puis en silhouette (4 – 8 s large, 9,2 – 11,4 s contre-plongée en silhouette, puis survol vers le fleuve) ;
+> le fruit est une mangue qui se dore à la feuille.
 
 ---
 
@@ -48,15 +50,15 @@ Orthotypographie française : apostrophe courbe (’), capitales accentuées, ti
 | Scène | Texte exact | Forme | Fenêtre (s) |
 | --- | --- | --- | --- |
 | s1 | `Afrique` / `mon Afrique` · `Hommage à` / `David Diop` / `poète · 1927 – 1960` · `Coups de pilon` / `Présence Africaine, 1956` | gravé 3D, feuille d'or sur bronze | 0 – 3,3 (lisible dès l'image 0) |
-| s3 | `que chante` / `ma grand-mère` / `au bord de son fleuve` / `lointain` | DOM, Italic 400 68 px et 700 116 px, ivoire, sur l'eau | 15,0 – 17,7 |
-| s3 | `Je ne t’ai` / `jamais connue` | DOM, romain 400 112 px puis Italic 700 132 px, sur le ciel du champ | 18,4 – 21,0 |
-| s4 | `SANG` · `SUEUR` · `TRAVAIL` · `ESCLAVAGE` | taillé 3D, Playfair Display 900 capitales, **même corps pour les quatre mots**, une seule matière grenat | un mot à la fois, 24 – 31,2 |
-| s5 | `Afrique dis-moi Afrique` / `Est-ce donc toi` / `ce dos qui se courbe` | DOM, Italic 400 80 px, 700 96 px, 700 90 px, dans le ciel | 34,7 – 38,2 |
-| s6 | `cet arbre` / `robuste` / `et jeune` | DOM, Italic 400 80 px puis 700 100 px, à gauche du tronc | 49,4 – 53,3 |
-| s7 | `C’est l’Afrique` / `ton Afrique` / `qui repousse` puis `patiemment` / `obstinément` | DOM, Italic 400 76 px, 700 96 px, 700 124 px, puis Italic 600 116 px / 800 128 px, sous l'arbre | 58,35 – 61,0 puis 61,2 – 63,6 |
-| s8 | `l’amère saveur` / `de la` / `liberté` | DOM, Italic 400 112 px / 92 px, romain 800 236 px | 64,6 – 69,6 (« liberté » passe à l'or à 67,2) |
-| s9 | `Hommage à` · `David` / `Diop` · `poète · 1927 – 1960` · `Coups de pilon, 1956` · `Présence Africaine` | gravé 3D, feuille d'or sur bronze | doré 72,8 – 77,5 |
-| fin | `Un hommage présenté par` | DOM, Inter 500 36 px capitales, au-dessus du logo ; la ligne précède le logo de 0,6 s | 79,3 – 83,75 (logo dès 79,95) |
+| s3 | `que chante` / `ma grand-mère` / `Au bord de son fleuve` / `lointain` | DOM, Playfair Display Italic, ivoire, sur l'eau, voile local ≤ 30 % | 14,25 – 17,95 |
+| s3 | `Je ne t’ai` / `jamais connue` | DOM, romain puis Italic 700, encre sombre #14100C sur le ciel clair du champ, sans voile | 18,4 – 21,15 |
+| s4 | `SANG` · `SUEUR` · `TRAVAIL` · `ESCLAVAGE` | taillé 3D dans un grès clair, Playfair Display 900 capitales, **même corps pour les quatre mots** (capitales 106 px), empli d'un rouge sombre #54080A | SANG 24,0 – 25,4 · SUEUR 26,1 – 27,3 · TRAVAIL 28,0 – 29,2 · ESCLAVAGE 29,9 – 31,5 ; pied du mur dès ≈ 32,4 |
+| s5 | `Afrique dis-moi Afrique` / `Est-ce donc toi` / `ce dos qui se courbe` | DOM, Italic, encre sombre #14100C dans le ciel clair, sans voile | 34,5 – 39,5 |
+| s6 | `cet arbre` / `robuste et jeune` | DOM, Italic 500 68 px puis 700 96 px, à gauche du tronc, voile local 30 % | 49,4 – 53,3 |
+| s7 | `C’est l’Afrique` / `ton Afrique` / `qui repousse` puis `patiemment` / `obstinément` | DOM, Italic 72 / 92 / 120 px, puis Italic 600 / 800, sous l'arbre | 58,3 – 61,4 puis 61,45 – 63,7 |
+| s8 | `L’amère saveur` / `de la` / `liberté` | DOM, Italic puis romain 800, bas gauche, voile local | 64,6 – 69,6 (« liberté » passe à l'or à 67,2) |
+| s9 | `Hommage à` · `David` / `Diop` · `poète · 1927 – 1960` · `Coups de pilon` · `Présence Africaine, 1956` | gravé 3D, feuille d'or sur bronze | doré 72,8 – 77,5 |
+| fin | `Un hommage présenté par` | DOM, Inter 500 50 px (capitales de 36 px), au-dessus du logo ; la ligne précède le logo de 0,35 s | 78,9 – 83,75 (logo dès 79,25) |
 
 Ces extraits sont tirés du poème tel que Dr Sidibé l'a fourni ; le libellé exact (ponctuation, coupe des vers) est à
 vérifier sur l'édition Présence Africaine avant diffusion.
