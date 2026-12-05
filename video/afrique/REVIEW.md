@@ -155,8 +155,8 @@ Dans `renders/` (dossier hors dépôt : les fichiers sont remis directement). Ta
 | --- | --- | --- | --- | --- |
 | `afrique-mon-afrique_hommage-david-diop_9x16_v3.mp4` | 1080 × 1920, 24 i/s, H.264 High, AAC 48 kHz stéréo, 2010 images | 83,75 s | 702,2 Mo | master (archive) |
 | `…_9x16_v3_whatsapp.mp4` | 720 × 1280, H.264 1,5 Mb/s, AAC 128 kb/s, 2010 images | 83,75 s | 15,6 Mo | WhatsApp (Statut : moins de 90 s) |
-| `…_9x16_v3_HD.mp4` | 1080 × 1920, H.264 plafonné à 8 Mb/s, AAC 192 kb/s | 83,75 s | @@HD3@@ | projection, envoi par courriel ou lien |
-| `…_9x16_v3_HD_musique-basse-pour-voix.mp4` | comme la HD, musique baissée de 11 dB | 83,75 s | @@HD3@@ | lit musical pour poser la voix |
+| `…_9x16_v3_HD.mp4` | 1080 × 1920, H.264 plafonné à 8 Mb/s, AAC 192 kb/s | 83,75 s | 73,1 Mo | projection, envoi par courriel ou lien |
+| `…_9x16_v3_HD_musique-basse-pour-voix.mp4` | comme la HD, musique baissée de 11 dB | 83,75 s | 73,1 Mo | lit musical pour poser la voix |
 
 - Écran noir : 77,92 – 79,3 s (le silence voulu après l'épitaphe) ; la ligne « Un hommage présenté par » est seule à l'écran jusqu'à 79,95 s, puis le logo.
 - Niveau sonore : moyenne −17,3 dB, crête −2,3 dB (identique au second rendu : la musique n'a pas changé).
