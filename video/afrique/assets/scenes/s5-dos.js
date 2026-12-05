@@ -20,8 +20,8 @@ export default {
     const V = (a) => new THREE.Vector3(...a);
 
     const sunAt = (el) => new THREE.Vector3(-0.9 * Math.cos(el), Math.sin(el), -0.43 * Math.cos(el)).normalize();
-    const NOON = (27 * Math.PI) / 180, LOW = (4 * Math.PI) / 180; // NOON : la hauteur du soleil à l'entrée du plan (après le blanc de midi)
-    const noonSky = { top: "#98A1A6", horizon: "#F4DFB6", bottom: "#B98A6A", sunDir: sunAt(NOON).toArray(), sunColor: "#FFE2B0", sunSize: 0.03, sunGlow: 0.4, sunIntensity: 10, exponent: 0.55 };
+    const NOON = (19 * Math.PI) / 180, LOW = (4 * Math.PI) / 180; // NOON : la hauteur du soleil à l'entrée du plan : déjà bas, la figure est à contre-jour dès la première image
+    const noonSky = { top: "#B9B2A4", horizon: "#F6DFB4", bottom: "#B98A6A", sunDir: sunAt(NOON).toArray(), sunColor: "#FFE2B0", sunSize: 0.03, sunGlow: 0.4, sunIntensity: 10, exponent: 0.55 };
     const sky = ctx.sky(noonSky);
     scene.add(sky);
     /* un seul environnement (ciel d'entre-deux) pendant tout le plan : pas de saut de reflets sur le bronze */
@@ -36,7 +36,7 @@ export default {
       hemi: { sky: "#CFCBBE", ground: "#B5583A", intensity: 0.5 },
     });
     const C = (h) => new THREE.Color(h);
-    const col = { keyA: C("#FFE2B0"), keyB: C("#FF8F42"), topA: C("#98A1A6"), topB: C("#3A465C"), horA: C("#F4DFB6"), horB: C("#E9A066"), fogA: C("#E0CDB0"), fogB: C("#C98A5A") };
+    const col = { keyA: C("#FFE2B0"), keyB: C("#FF8F42"), topA: C("#B9B2A4"), topB: C("#3A465C"), horA: C("#F4DFB6"), horB: C("#E9A066"), fogA: C("#E0CDB0"), fogB: C("#C98A5A") };
 
     const heightFn = (x, z) => ctx.noise.fbm2(x * 0.03, z * 0.03, 3) * 0.6 * ease.smoothstep(8, 26, Math.abs(z));
     scene.add(ctx.ground({ size: 700, segments: 96, heightFn, material: soil(ctx, { stops: ["#B98566", "#DDB393"], repeat: 260, seed: 12 }) }));

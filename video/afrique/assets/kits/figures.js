@@ -1153,13 +1153,11 @@ export function porter(ctx, opts = {}) {
  * -------------------------------------------------------------------------- */
 export function plinth(ctx, opts = {}) {
   const { w = 2.1, h = 1.1, d = 2.1, seed = 2 } = opts;
-  const geometry = ctx.memo(`figures|plinth|${w}|${h}|${d}|${seed}`, () =>
+  const geometry = ctx.memo(`figures|plinth-2|${w}|${h}|${d}|${seed}`, () =>
     toGeometry(ctx, sculptRaw(ctx, {
-      parts: [
-        { type: "box", c: [0, h / 2 - 0.1, 0], half: [w / 2, h / 2 + 0.1, d / 2], round: 0.035, blend: 0 },
-        // a drafted margin under the top edge (the mason's chisel line)
-        { type: "box", c: [0, h - 0.2, 0], half: [w / 2 + 0.02, 0.012, d / 2 + 0.02], round: 0.01, op: "sub", blend: 0.02 },
-      ],
+      // a plain dressed block. (The former 24 mm "chisel line" under the top edge was thinner than the sculpting cell:
+      // it came out as a row of stray dashes on every plinth.)
+      parts: [{ type: "box", c: [0, h / 2 - 0.1, 0], half: [w / 2, h / 2 + 0.1, d / 2], round: 0.035, blend: 0 }],
       seed, floor: -0.05, groundCavity: false, cell: Math.max(0.045, Math.max(w, h, d) / 48), maxTris: 9000,
       facets: { strength: 0.9, size: 0.3, stretch: [1, 1, 1], maxDev: 0.016, lumps: 0.005, lumpScale: 9, bias: 0.4 },
     })));
@@ -1172,17 +1170,19 @@ export function plinth(ctx, opts = {}) {
 export function basaltBlock(ctx, opts = {}) {
   const { size = [4, 2.2, 1.6], seed = 9 } = opts;
   const [L, H, W] = size;
-  const geometry = ctx.memo(`figures|basalt|${L}|${H}|${W}|${seed}`, () => {
+  const geometry = ctx.memo(`figures|basalt-2|${L}|${H}|${W}|${seed}`, () => {
     const r = ctx.rng(`basalt${seed}`);
-    const parts = [{ type: "box", c: [0, 0, 0], half: [L / 2, H / 2, W / 2], round: 0.05, blend: 0 }];
-    // quarry breaks: a few big chips knocked off the corners and edges
-    for (let i = 0; i < 7; i++) {
-      const sx = r.sign(), sy = r.sign(), sz = r.sign();
+    // a quarried monolith: one heavy rounded block, five CORNERS knocked off (never a notch in the middle of an edge:
+    // in silhouette a notch reads as a carved object, not as a stone)
+    const parts = [{ type: "box", c: [0, 0, 0], half: [L / 2, H / 2, W / 2], round: 0.14, blend: 0 }];
+    const corners = [[1, 1, 1], [-1, 1, -1], [1, -1, -1], [-1, -1, 1], [-1, 1, 1]];
+    for (const [sx, sy, sz] of corners) {
+      const hs = 0.42 + r() * 0.16, out = hs * (0.62 + 0.14 * r()); // the chip reaches about a third of its size into the corner
       parts.push({
-        type: "box", op: "sub", blend: 0.05,
-        c: [sx * (L / 2 + 0.05 + r() * 0.1), sy * (H / 2 + 0.1 * r()), sz * (W / 2 + 0.1 * r())],
-        half: [0.3 + r() * 0.5, 0.25 + r() * 0.5, 0.25 + r() * 0.4], round: 0.02,
-        rot: [r.range(-0.6, 0.6), r.range(-0.6, 0.6), r.range(-0.6, 0.6)],
+        type: "box", op: "sub", blend: 0.07,
+        c: [sx * (L / 2 + out), sy * (H / 2 + out), sz * (W / 2 + out)],
+        half: [hs, hs, hs], round: 0.02,
+        rot: [r.range(0.45, 0.95) * r.sign(), r.range(0.45, 0.95) * r.sign(), r.range(-0.5, 0.5)],
       });
     }
     return toGeometry(ctx, sculptRaw(ctx, {
