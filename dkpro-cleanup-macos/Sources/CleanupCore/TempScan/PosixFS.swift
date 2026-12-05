@@ -178,9 +178,20 @@ public enum PosixFS {
     /// Opens an absolute, already-resolved directory path: O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC,
     /// plus O_NOFOLLOW_ANY when `rejectAnySymlink` (no component at all may be a symlink).
     public static func openDirectoryNoFollow(path: String, rejectAnySymlink: Bool = false) -> Result<Int32, PosixError> {
-        var flags: Int32 = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC
-        if rejectAnySymlink { flags |= O_NOFOLLOW_ANY_FLAG }
-        let fd = open(path, flags)
+        let base: Int32 = O_RDONLY | O_DIRECTORY | O_CLOEXEC
+        // O_NOFOLLOW_ANY already covers the final component; some kernels reject it combined with
+        // O_NOFOLLOW (EINVAL). On EINVAL we fall back to O_NOFOLLOW plus an explicit check that the
+        // path is already fully resolved (realpath == path ⇒ no symlink component).
+        if rejectAnySymlink {
+            let fd = open(path, base | O_NOFOLLOW_ANY_FLAG)
+            if fd >= 0 { return .success(fd) }
+            let err = PosixError.current()
+            guard err.code == EINVAL else { return .failure(err) }
+            guard let real = realPath(path), bytesEqual(stripTrailingSlashes(real), stripTrailingSlashes(path)) else {
+                return .failure(PosixError(code: ELOOP))
+            }
+        }
+        let fd = open(path, base | O_NOFOLLOW)
         if fd < 0 { return .failure(.current()) }
         return .success(fd)
     }

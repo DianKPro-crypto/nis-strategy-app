@@ -165,7 +165,7 @@ final class TempScanTests: XCTestCase {
 
     func testRootIsReportedResolvedWithoutTrailingSlash() {
         let result = scan(fx.scanner(clock: SystemClock()))
-        XCTAssertEqual(result.roots, [fx.root])
+        XCTAssertEqual(result.roots, [fx.root], "skipped: \(result.skipped.map { $0.path + " " + $0.reason.code.rawValue + " " + ($0.reason.detail ?? "") })")
     }
 
     func testFileNewerThanSevenDaysIsNotEligible() throws {
