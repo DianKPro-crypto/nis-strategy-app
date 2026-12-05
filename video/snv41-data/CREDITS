@@ -1,0 +1,13 @@
+« Moitié moins » — SNV Djibouti 2027-2030 v4.1 · réalisation Dian K Pro
+
+Données   : SNV Djibouti 2027-2030, version finale 4.1, et son résumé stratégique à l'attention de
+            Madame la Ministre (03/12/2026). Document du Ministère de la Santé / PEV. Voir FACTS.md.
+Logo      : Dian K Pro (assets/dk_pro_logo.png), propriété de Dr Dian Sidibé.
+Style     : Lemo-Opuscar « Data Storytelling » (github.com/lemomo-ai/lemo-opuscar).
+            engine.js copié de la démo du style : code sous licence MIT. Les prompts de style sont
+            sous CC BY-NC 4.0 ; le film produit appartient à son auteur (README Lemo-Opuscar).
+Outils    : core/render (rendu image par image, Chromium sans interface), Lemo-Opuscar, MIT.
+Musique et bruitages : synthèse numpy originale (mix.py), aucun échantillon. Provisoire.
+Polices (SIL Open Font License 1.1, google/fonts) : Newsreader, Caveat, IBM Plex Mono,
+            Playfair Display, Inter.
+Voix      : aucune (pas de voix off).
