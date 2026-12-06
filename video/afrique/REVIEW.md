@@ -13,17 +13,22 @@ Le film est un **objet 3D stylisé et procédural** (sculpture mémorielle, mati
 | --- | --- | --- | --- | --- | --- |
 | 1er (82,5 s) | 4/10 | 4/10 | 6/10 | 2 (le porteur, 34 – 44 s) | non |
 | 2e (83,75 s) | 5/10 | 6/10 | non noté (relecteur interrompu par une limite d'usage) | 0 | cercle privé (WhatsApp) : oui · institutionnel : non |
-| 3e (83,75 s), livré | non renoté | non renoté | non renoté | — | à juger par Dr Sidibé (§ 5) |
+| 3e (83,75 s) | 5,5/10 | 6,5/10 | 6/10 | 0 | cercle privé : oui · institutionnel : non |
+| **4e (83,75 s), livré** | **6/10** | **7/10** | **7,5/10** | **0** | cercle privé : oui (3 relecteurs sur 3) · institutionnel : non (2 sur 3) |
 
-Le troisième rendu traite les points majeurs de la seconde revue qui relevaient de la dignité et du sens (§ 2 bis) :
-le porteur n'est plus nu, les quatre mots du mur ont le même corps, la réponse du poème est à l'écran, la signature
-s'annonce avant le logo. **Il n'a pas été renoté** : les notes ci-dessus décrivent les deux premiers rendus.
+Notes données par trois relecteurs indépendants, sans contexte, sur des images extraites du fichier rendu (une par
+seconde) ; ce ne sont pas les notes de l'auteur. Le mouvement n'a été jugé par aucun d'eux.
 
-Ce qui tient : la page de garde, l'allée des guerriers à contre-jour, le mur des quatre mots, le porteur en silhouette,
-l'arbre qui repousse, la plaque finale. Ce qui reste en dessous d'un niveau « studio » : le modelé des figures, le
-feuillage, les matières de près (§ 3). Jugement de l'auteur de ce fichier, pas une mesure : le film est présentable à un
-cercle privé ; pour un usage institutionnel (ministère, agence des Nations Unies, bailleur), il lui manque encore des
-figures sculptées à la main, une musique dédiée et l'accord de l'éditeur.
+Ce qui tient, selon eux : la page de garde lisible dès la première image, l'allée des guerriers à contre-jour, le fer
+ouvert et les empreintes qui s'éloignent (« l'image la plus intelligente du film »), le porteur en silhouette sous la
+question du poème, l'arbre qui repousse près de la souche, la mangue, la plaque. Les textes sont propres, grands, sans
+voile pleine largeur, dans la zone sûre.
+
+Ce qui tient le film sous le niveau institutionnel (§ 3) : le mur des quatre mots, qui se lit comme un aplat graphique ;
+trois langages visuels qui cohabitent (bronzes en silhouette, mur plat, arbre et fleurs stylisés) ; les proportions
+trapues du porteur tant qu'il est éclairé ; la devise commerciale en anglais juste après l'épitaphe ; l'absence
+d'accord de l'éditeur. Les deux derniers points ne relèvent pas de la réalisation : ils demandent une décision de
+Dr Sidibé (§ 5).
 
 ## 1. Méthode
 
@@ -113,20 +118,24 @@ vérificateur indépendant sur ses propres images, avant le rendu complet (mesur
 | 70 – 78 s | cadre de la plaque à texture répétée | cadre de pierre sombre et unie ; « Coups de pilon » et « Présence Africaine, 1956 » agrandis | relu par l'auteur |
 | 78 – 84 s | ligne « Un hommage présenté par » petite et tardive | corps 50 px, entre à 78,9 s, 0,35 s avant le logo | relu par l'auteur |
 
-## 3. Ce qui reste faible (par ordre d'importance)
+## 3. Ce qui reste faible (quatrième revue, par ordre d'importance)
 
-1. **Aucune figure n'a de vrai visage.** Guerriers et grand-mère ont une tête ovoïde ; le porteur a un profil esquissé.
-   C'est un parti pris de statuaire mémorielle, mais deux relecteurs l'ont relevé. Le gros plan du guerrier (9 – 12 s) est
-   le moment où cela se voit le plus. Un modelé de niveau « musée » demande des modèles sculptés à la main, hors de ce pipeline.
-2. **Le porteur** est lisible et digne en silhouette ; il n'est montré qu'à contre-jour parce que son modelé de près reste
-   sommaire. Le bloc de basalte a des entailles qui peuvent se lire comme un objet taillé plutôt qu'une pierre brute.
-3. **L'arbre** : feuilles en cartes plates d'un vert uniforme, rameaux nus qui dépassent de la cime.
-4. **Les matières de près** (portail, pierre du mur, sol au pied du mur, socle de la plaque) gardent un grain calculé.
-5. **La grand-mère** reste une figure frontale et hiératique ; de loin, elle peut encore se lire comme une figure de pouvoir.
-6. **Raccords** : six procédés différents en 84 s, dont deux passages par un blanc crème (14,0 et 34,0 s).
-7. **Fleurs** : fraîches du début à la fin ; les « fleurs blanches et fanées » du poème ne sont pas fanées.
-8. **Le fleuve** n'a pas de reflet de la figure ; le ciel du champ (18 – 21 s) s'assombrit derrière le texte de façon visible.
-9. **Signature** : le logo reste immobile 2,5 s ; la devise du logo est en anglais.
+| # | Moment | Constat des relecteurs (4e rendu) | Gravité | Correction possible |
+| --- | --- | --- | --- | --- |
+| 1 | 80,5 – 83,75 s | le logo porte deux lignes en anglais, dont la devise « Designed for Those Who Cannot Fail », juste après l'épitaphe ; ces lignes font 21 à 23 px de haut, sous le seuil de 28 px | majeur (dignité, lisibilité) | signature sobre pour ce film : monogramme, nom, une ligne en français ; noir tenu 1,5 s. **Décision de Dr Sidibé** |
+| 2 | 24,5 – 31,5 s | mur filmé de face, sans lumière rasante : « papier kraft », lettres lues en relief brillant et non en creux ; traînées régulières sur toute la hauteur, qui se décalent à chaque joint | majeur (2 relecteurs) | caméra de biais 15 à 25°, lumière rasante, lettres en creux mates, traînées limitées à l'assise sous chaque mot |
+| 3 | 34,5 – 38,5 s | porteur éclairé : jambes courtes, bras épais, grosse tête, « figurine moulée » ; juste dès qu'il est en silhouette (à partir de 39 s) | majeur | ouvrir le plan déjà à contre-jour complet, ou allonger les jambes et réduire la tête de 15 % |
+| 4 | 44,5 – 63,5 s ; 57,5 s | arbre : tronc en tube, feuilles planes, soleil blanc brûlé dans la cime ; gros plan du tronc et de la souche à texture étirée | majeur | feuilles translucides à contre-jour, soleil derrière le tronc ; supprimer le gros plan de 57,5 s |
+| 5 | 10,5 – 13,5 s | à 11,5 s, cadre presque vide ; encoche claire à la douille des fers de lance | majeur (réalisation) | fermer la douille, garder une tête et une épaule dans le cadre |
+| 6 | 18,5 – 23,5 s | liquide mat, « ruban de velours », sans reflet | majeur (réalisation) · mineur (dignité) | surface lisse qui prend le ciel, marge de terre mouillée, bandes plus étroites d'un tiers |
+| 7 | 0 – 3,5 s | le « portail de bronze » se lit comme une reliure de cuir dans un mur orangé | majeur (réalisation) · mineur (dignité) | une seule matière de bronze sombre pour le cadre et le vantail |
+| 8 | 14 – 18 s ; 35 – 39 s | les deux cartons les plus longs sont complets moins de 4 s (4,1 et 4,45 s demandées) | majeur (lisibilité) | finir l'apparition 0,5 s plus tôt ; tenir le carton du porteur jusqu'à 40,5 s |
+| 9 | 14,5 – 17,5 s | grand-mère reconnue comme une aïeule assise en foulard (corrigé), mais surface « fondue » et figure trop proche pour « lointain » | mineur | la réduire à 60 %, l'assombrir vers la silhouette |
+| 10 | 65,5 – 69,5 s | la mangue devient un « œuf d'or poli » | mineur | garder une peau de fruit ambrée, l'or pour le mot « liberté » |
+| 11 | divers | orteils des empreintes en points ronds, rides du sable trop régulières ; plaque peu lisible avant la dorure (70,5 – 72 s) ; « lointain » seul sur une quatrième ligne ; amorces en italique maigre sur les fleurs claires | mineur | — |
+
+Jugement de l'auteur : les points 2, 3, 4 et 8 sont à la portée de ce pipeline (une passe, un rendu d'une heure). Des
+visages et un modelé de niveau « musée » ne le sont pas : ils demandent des modèles sculptés à la main.
 
 ## 4. Écarts entre le film construit et `SPEC.md`
 
@@ -156,7 +165,8 @@ vérificateur indépendant sur ses propres images, avant le rendu complet (mesur
 | 58 – 61 s | « C’est l’Afrique ton Afrique qui repousse » | le vers est-il bien cité (coupe, apostrophes) ? |
 | 64 – 70 s | le fruit d'or, « l'amère saveur de la liberté » | l'or dit-il la liberté, ou la richesse ? |
 | 70 – 78 s | la plaque | libellé, et mention de l'éditeur |
-| 79 – 84 s | « Un hommage présenté par » + logo, devise en anglais | la signature est-elle à sa place après une épitaphe ? |
+| 79 – 84 s | « Un hommage présenté par » + logo, devise en anglais | **premier point de la quatrième revue** : garder l'outro complète, ou une signature sobre en français pour ce film ? |
+| fin | aucune mention de droits à l'écran | ajouter « Extraits de … © Présence Africaine » (libellé à convenir avec l'éditeur) ? |
 
 **Droits.** Le poème est protégé (David Diop est mort en 1960 ; l'œuvre est publiée par Présence Africaine). Le film
 affiche maintenant **davantage d'extraits** qu'au premier rendu (sept cartons, dont le vers-réponse). La mention de l'éditeur à l'écran ne vaut
@@ -164,7 +174,7 @@ pas autorisation. Une diffusion publique ou institutionnelle, et à plus forte r
 demandent l'accord de l'éditeur. Ceci est une précaution d'usage, pas un avis juridique.
 
 **Musique.** « Orange, un engagement » est provisoire : composée pour une autre campagne. À remplacer par un morceau
-dédié avant diffusion publique. La signature (79,25 – 83,75 s) joue presque en silence : la musique s'éteint vers 79,5 s.
+dédié avant diffusion publique. La signature (78,9 – 83,75 s) joue presque en silence : la musique s'éteint vers 79,5 s.
 
 **Voix.** Aucune voix off dans ce fichier. À sa réception, la musique devra être baissée d'environ 11 dB sous la voix.
 
