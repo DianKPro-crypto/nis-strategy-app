@@ -20,3 +20,11 @@ Préférences exprimées par Dr Sidibé ; à appliquer par défaut à toute vid�
 ### Éthique et provenance
 - Photos de terrain de Dr Sidibé uniquement ; pas d'images générées par IA présentées comme réelles.
 - Vérifier consentements (parents pour les enfants), autorisation des logos institutionnels, et marquer « Données illustratives — à valider par l'équipe pays » tant que les chiffres ne sont pas validés.
+
+### Choix de l'outil vidéo : HyperFrames ou Lemo-Opuscar (décision du 06/12/2026)
+Détail et justification : `video/outils/lemo-opuscar/INSTALLATION.md`.
+- **HyperFrames par défaut.** Lemo-Opuscar (styles de film tout faits) seulement pour une **pièce phare** où le style apporte ce que la charte ne donne pas (graphique qui raconte, tableau blanc, aquarelle…). Même alors : page de garde dès l'image 0, carte finale Dian K Pro, textes ≥ ~28 px. Exemple de référence : `video/snv41-data/`.
+- **Coût** : un film Lemo-Opuscar prend 30 à 60 min et beaucoup de tokens. Le proposer, ne pas le lancer par défaut ; les déclinaisons courantes se font en HyperFrames ou en modifiant le projet existant.
+- **Confidentialité** : voix de Dr Sidibé ou Kokoro (local) uniquement. Jamais Microsoft Edge TTS (`tts_zh.py`) ni Doubao, et aucun style ✦ (générateur d'images externe) pour un contenu non public. Uniquement des chiffres validés ou publiés, chacun sourcé dans un `FACTS.md`.
+- **Licence** : les films produits appartiennent à Dr Sidibé, commerciaux et clients compris, sans crédit obligatoire. Signaler qu'une **licence commerciale** (lemomo.studio@gmail.com) est nécessaire avant toute intégration des styles ou guides dans un produit ou service, par exemple SNV Builder ou une offre payante.
+- **Installation** : sur le Mac, avec `video/outils/lemo-opuscar/installer-mac.sh`, en version figée (commit `439b98a`) et sans auto-update. En session cloud, une installation temporaire est acceptable pour un essai, toujours à la version figée. Toute montée de version passe par une relecture de `setup.sh`.
