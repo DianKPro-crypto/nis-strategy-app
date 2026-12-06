@@ -1,8 +1,8 @@
 # REVIEW — « Afrique mon Afrique », hommage à David Diop (9:16, 83,75 s)
 
 Revue du film construit. Ce fichier dit ce qui a été **mesuré**, ce qui a seulement été **regardé**, ce que les
-relecteurs indépendants ont trouvé sur le premier puis sur le second rendu, ce qui a été corrigé à chaque passe, ce qui
-reste faible, et ce que Dr Sidibé doit valider lui-même. Le fichier livré est le **troisième rendu**.
+relecteurs indépendants ont trouvé sur chacun des quatre rendus, ce qui a été corrigé à chaque passe, ce qui
+reste faible, et ce que Dr Sidibé doit valider lui-même. Le fichier livré est le **quatrième rendu**.
 
 ## 0. Verdict
 
@@ -37,13 +37,17 @@ figures sculptées à la main, une musique dédiée et l'accord de l'éditeur.
 | Second rendu | `ffprobe`, `blackdetect`, niveau audio, 84 images (une par seconde) relues | conforme ; voir § 6 |
 | Revue indépendante du second rendu | trois relecteurs sans contexte sur les images du second rendu ; **deux rapports rendus** (réalisation, dignité et public), le troisième (lisibilité) interrompu par une limite d'usage | 5/10 · 6/10, aucun point bloquant, 12 constats majeurs (7 sur la dignité, 5 sur la réalisation) |
 | Troisième rendu | images de banc avant rendu pour chaque plan modifié, `hyperframes snapshot` (textes et signature), contraste mesuré sur les cartons modifiés, `ffprobe`, `blackdetect`, niveau audio, images extraites relues | voir § 6 |
+| Revue indépendante du troisième rendu | trois relecteurs sans contexte, trois rapports rendus | 5,5/10 · 6,5/10 · 6/10, aucun point bloquant (§ 2 ter) |
+| Corrections du quatrième rendu | sept groupes de corrections ; pour chacun, un vérificateur indépendant qui n'a pas écrit la correction juge des images de banc selon des critères fixés d'avance | cinq groupes acceptés ; page de garde corrigée selon le refus ; champ et grand-mère refusés une fois, refaits, relus par l'auteur seulement avant le rendu |
+| Quatrième rendu | `ffprobe`, `blackdetect`, niveau audio, 85 images (une par seconde) extraites du fichier et relues, `hyperframes check --json` | voir § 6 |
+| Revue indépendante du quatrième rendu | trois relecteurs sans contexte sur les images du fichier rendu ; tout point bloquant est repris par un second relecteur sceptique | voir § 0 |
 
 Mesuré : durée, format, cadence, contraste et taille des textes, durée d'affichage des cartons, niveau sonore, images noires.
 Regardé seulement (jugement, pas une mesure) : la dignité des figures, la justesse des raccords, le rythme.
 
 Non fait : l'aperçu dans l'application HyperFrames avant le rendu ; un visionnage **en mouvement** par un tiers (les
-relecteurs ont travaillé sur des images fixes) ; l'écoute de la musique contre l'image ; la revue de lisibilité du
-second rendu ; une revue indépendante du troisième rendu.
+relecteurs ont travaillé sur des images fixes : le rythme, les raccords et la croissance de l'arbre n'ont été jugés par
+personne d'autre que l'auteur) ; l'écoute de la musique contre l'image ; la revue de lisibilité du second rendu.
 
 ## 2. Ce que la revue du premier rendu a trouvé, et ce qui a été fait
 
@@ -129,13 +133,14 @@ vérificateur indépendant sur ses propres images, avant le rendu complet (mesur
 | Scène | Prévu | Construit | Raison |
 | --- | --- | --- | --- |
 | s1 | portail qui s'ouvre | vantail fixe, on passe par l'ouverture ; caissons gravés du nom du poète | la page de garde doit dire à qui l'on rend hommage |
-| s3 | vasque, reflet, débordement en macro | grand-mère lointaine au bord de l'eau, puis sept coulées grenat dans les sillons | la vasque et le reflet ne tenaient pas visuellement |
-| s4 | quatre mots, quatre matières, ESCLAVAGE le plus lourd | quatre mots de **même corps**, une seule matière grenat qui coule de l'un à l'autre ; ESCLAVAGE le plus large et le plus long à l'écran | fidèle à la chaîne du poème ; une litanie gravée n'a qu'un corps |
+| s2 | bronze patiné de vert-de-gris, longs gros plans | bronze sans vert, plan large tenu 4 s, gros plan en pure silhouette (2,2 s) | les bandes vertes et les têtes sans visage en pleine lumière se lisaient comme des défauts |
+| s3 | vasque, reflet, débordement en macro | grand-mère lointaine de trois quarts au bord de l'eau, puis champ labouré à mottes où un liquide grenat sombre emplit le fond des sillons | la vasque et le reflet ne tenaient pas visuellement ; les coulées en relief se lisaient comme des tubes |
+| s4 | quatre mots, quatre matières, ESCLAVAGE le plus lourd | quatre mots de **même corps**, sur grès clair, creusés et emplis d'un seul rouge sombre, traînées le long des joints ; ESCLAVAGE le plus large et le plus long à l'écran | fidèle à la chaîne du poème ; une litanie gravée n'a qu'un corps |
 | s5 | porteur agenouillé de trois quarts, à midi, sillons d'ocre en macro, corde au repos | **homme debout en marche, ceint d'un pagne**, de profil, bloc sur le dos, **à contre-jour** (après-midi puis couchant) ; **ni fouet, ni corde, ni sillons** | la figure agenouillée se lisait comme un animal (point bloquant de la première revue) ; nue et en pleine lumière, elle manquait de tenue (seconde revue) |
 | s7 | hélice montante autour de l'arbre | cadre large fixe | la croissance doit se lire d'un seul regard |
-| s8 | fruit au sommet de l'arbre, plage amère, goutte de sève | rameau dédié devant l'arbre flou, or mat intégral | la plage et la goutte se lisaient comme des défauts |
+| s8 | fruit au sommet de l'arbre, plage amère, goutte de sève | rameau dédié devant l'arbre flou, **mangue** à lenticelles qui se dore entièrement | la plage et la goutte se lisaient comme des défauts |
 | s9 | la feuille tombe sur une stèle | plaque de bronze posée au sol, parmi les fleurs | cadre plus simple, nom plus grand |
-| fin | signature à 78 s | noir 78 – 79,25 s, signature 79,25 – 83,75 s avec « Un hommage présenté par » | l'épitaphe a son silence ; le logo dit son rôle |
+| fin | signature à 78 s | noir 78 – 78,9 s, ligne « Un hommage présenté par » à 78,9 s, logo à 79,25 s, fin à 83,75 s | l'épitaphe a son silence ; le logo dit son rôle |
 | Tous | aperçu dans l'application avant rendu | rendu direct | production sans arrêt demandée (« Continuer ») |
 
 ## 5. À valider par Dr Sidibé avant toute diffusion
@@ -167,7 +172,22 @@ dédié avant diffusion publique. La signature (79,25 – 83,75 s) joue presque 
 
 Dans `renders/` (dossier hors dépôt : les fichiers sont remis directement). Tailles en mégaoctets décimaux.
 
-**Troisième rendu (5 décembre 2026) — la version à diffuser.** Mesuré avec `ffprobe`, `blackdetect` et `volumedetect` ;
+**Quatrième rendu (6 décembre 2026) — la version à diffuser.** Mesuré avec `ffprobe`, `blackdetect` et `volumedetect` ;
+85 images (une par seconde) extraites du fichier et relues.
+
+| Fichier | Format | Durée | Taille | Usage |
+| --- | --- | --- | --- | --- |
+| `afrique-mon-afrique_hommage-david-diop_9x16_v4.mp4` | 1080 × 1920, 24 i/s, H.264, AAC 48 kHz stéréo, 2010 images | 83,75 s | 707,8 Mo | master (archive) |
+| `…_9x16_v4_whatsapp.mp4` | 720 × 1280, H.264 1,5 Mb/s, AAC, 2010 images | 83,75 s | 15,6 Mo | WhatsApp (Statut : moins de 90 s) |
+| `…_9x16_v4_HD.mp4` | 1080 × 1920, H.264 plafonné à 8 Mb/s, AAC | 83,75 s | 74,5 Mo | projection, envoi par courriel ou lien |
+| `…_9x16_v4_HD_musique-basse-pour-voix.mp4` | comme la HD, musique baissée de 11 dB | 83,75 s | 74,5 Mo | lit musical pour poser la voix |
+
+- Écran noir détecté : 77,92 – 80,0 s. Il comprend le silence après l'épitaphe (jusqu'à 78,9 s) puis la ligne « Un hommage présenté par », blanche sur noir, que le détecteur compte comme du noir ; le logo entre à 79,25 s.
+- Niveau sonore : moyenne −17,3 dB, crête −2,3 dB (la musique n'a pas changé).
+- `npx hyperframes check --json` : `ok: true`, 0 erreur, **1 avertissement** : la ligne « Un hommage présenté par » (x 95 – 992) dépasse la zone sûre latérale de TikTok et de YouTube Shorts ; sans effet sur WhatsApp. À resserrer si le film part sur ces plateformes.
+- Coût de calcul : les plans de l'arbre (44 – 64 s) demandent environ 1 s par image ; sans effet sur le fichier.
+
+**Troisième rendu (5 décembre 2026), remplacé par le quatrième.** Mesuré avec `ffprobe`, `blackdetect` et `volumedetect` ;
 84 images (une par seconde) extraites du fichier et relues.
 
 | Fichier | Format | Durée | Taille | Usage |
