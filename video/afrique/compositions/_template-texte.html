@@ -1,0 +1,195 @@
+<template>
+  <!-- =============================================================================
+       TYPOGRAPHIC OVERLAY TEMPLATE — copy to compositions/t-<sceneId>.html
+       1. Replace every "t-demo" (ids, classes, data-composition-id, timeline key) by "t-<sceneId>".
+       2. Mount it in index.html (overlay block) with the SAME id on the host.
+       Rules (ENGINE.md § Overlays): everything stays inside <template>; the root is styled as #root;
+       every timed element has class="clip" + data-start + data-duration (seconds, local to this file);
+       GSAP fromTo only, tweens on CHILDREN of a .clip (never on the .clip itself, never display/visibility);
+       text inside y 260–1600 px (key words above 1330), nothing under 44 px; a localized radial scrim
+       behind the text, never a full-screen veil.
+       Type system: Playfair Display italic (ivory #FBF5E8, one word in gold #E3B34C) for titles,
+       Inter 900 for the key word, Inter 700 letter-spaced caps for the credit line.
+       ============================================================================= -->
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    /* ---- block 1: hero title ---- */
+    #t-demo-titre {
+      position: absolute;
+      left: 60px;
+      top: 280px;
+      width: 960px;
+      height: 310px;
+    }
+    #t-demo-titre-scrim {
+      position: absolute;
+      left: -60px;
+      right: -60px;
+      top: -90px;
+      bottom: -90px;
+      /* Strong because this demo sits on a bright dawn sky (gold on it must reach 3:1). On a dark area of the
+         3D picture — where the film puts its text — 0.35 or less is enough. */
+      background: radial-gradient(
+        ellipse 54% 52% at 50% 50%,
+        rgba(11, 11, 12, 0.66) 0%,
+        rgba(11, 11, 12, 0.5) 48%,
+        rgba(11, 11, 12, 0) 100%
+      );
+    }
+    #t-demo-titre-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      color: #fbf5e8;
+      text-shadow: 0 4px 30px rgba(11, 11, 12, 0.65);
+      white-space: nowrap;
+    }
+    #t-demo-l1 {
+      font-size: 118px;
+      font-weight: 400;
+      line-height: 1.08;
+    }
+    #t-demo-l2 {
+      font-size: 150px;
+      font-weight: 400;
+      line-height: 1.04;
+    }
+    #t-demo-or {
+      color: #e3b34c;
+      font-weight: 700;
+    }
+    /* ---- block 2: key word + credit ---- */
+    #t-demo-mot {
+      position: absolute;
+      left: 60px;
+      top: 1250px;
+      width: 960px;
+      height: 290px;
+    }
+    #t-demo-mot-scrim {
+      position: absolute;
+      left: -60px;
+      right: -60px;
+      top: -80px;
+      bottom: -80px;
+      background: radial-gradient(
+        ellipse 54% 52% at 50% 50%,
+        rgba(11, 11, 12, 0.55) 0%,
+        rgba(11, 11, 12, 0.33) 50%,
+        rgba(11, 11, 12, 0) 100%
+      );
+    }
+    #t-demo-mot-text {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 960px;
+      text-align: center;
+      font-family: "Inter", sans-serif;
+      font-weight: 900;
+      font-size: 172px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #fbf5e8;
+      text-shadow: 0 4px 30px rgba(11, 11, 12, 0.6);
+      white-space: nowrap;
+    }
+    #t-demo-rule {
+      position: absolute;
+      left: 330px;
+      top: 196px;
+      width: 300px;
+      height: 5px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, rgba(227, 179, 76, 0), #e3b34c 18%, #e3b34c 82%, rgba(227, 179, 76, 0));
+    }
+    #t-demo-credit {
+      position: absolute;
+      left: 0;
+      top: 222px;
+      width: 960px;
+      text-align: center;
+      font-family: "Inter", sans-serif;
+      font-weight: 700;
+      font-size: 46px;
+      line-height: 1.2;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f3d389;
+      text-shadow: 0 3px 20px rgba(11, 11, 12, 0.7);
+      white-space: nowrap;
+    }
+    .t-demo-w {
+      display: inline-block; /* transforms on a <span> need a box */
+    }
+  </style>
+
+  <div id="root" data-composition-id="t-demo" data-width="1080" data-height="1920">
+    <div id="t-demo-titre" class="clip" data-start="0" data-duration="8.6" data-layout-allow-overflow data-layout-allow-safe-zone>
+      <div id="t-demo-titre-scrim"></div>
+      <div id="t-demo-titre-text">
+        <div id="t-demo-l1"><span class="t-demo-w t-demo-tw">Afrique,</span></div>
+        <div id="t-demo-l2"><span class="t-demo-w t-demo-tw">mon</span> <span id="t-demo-or" class="t-demo-w t-demo-tw">Afrique</span></div>
+      </div>
+    </div>
+
+    <div id="t-demo-mot" class="clip" data-start="1.2" data-duration="7.4" data-layout-allow-overflow data-layout-allow-safe-zone>
+      <div id="t-demo-mot-scrim"></div>
+      <div id="t-demo-mot-text"><span class="t-demo-w t-demo-mw">HOMMAGE</span></div>
+      <div id="t-demo-rule"></div>
+      <div id="t-demo-credit">
+        <span class="t-demo-w t-demo-cw">David</span> <span class="t-demo-w t-demo-cw">Diop</span>
+        <span class="t-demo-w t-demo-cw">·</span> <span class="t-demo-w t-demo-cw">1927 – 1960</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // true  = page de garde (first scene only): the title is complete on frame 0 — it is the thumbnail.
+    // false = every other scene: the title enters word by word like the key word below.
+    const COVER = true;
+
+    const tl = gsap.timeline({ paused: true });
+    const IN = { opacity: 0, y: 26, filter: "blur(14px)" };
+    const ON = { opacity: 1, y: 0, filter: "blur(0px)" };
+    const OUT = { opacity: 0, y: -14, filter: "blur(10px)" };
+    // Per-word blur-in. immediateRender:false on every later tween of the same property keeps seeks exact.
+    const wordsIn = (sel, at, stagger) => tl.fromTo(sel, IN, { ...ON, duration: 0.62, ease: "power3.out", stagger }, at);
+    const blurOut = (sel, at) => tl.fromTo(sel, ON, { ...OUT, duration: 0.42, ease: "power2.in", immediateRender: false }, at);
+
+    // ---- block 1: title --------------------------------------------------------
+    if (COVER) {
+      // No entrance: the title is complete on frame 0. Put the words in the exit's start state NOW — otherwise they
+      // carry no inline style until the exit tween has rendered once, and a seek that comes back from later
+      // (snapshot --at 30,5) finds them with GSAP's inline transform: same picture, different bytes on the glyph edges.
+      gsap.set(".t-demo-tw", ON);
+      // No slow "breath" (continuous scale tween) on the text either: measured, the pixels of a text block that is
+      // being scaled depend on what Chrome drew before (up to 2/255 in the shadows between two seek histories).
+      // The 3D camera moves behind the title; that is the life of the shot.
+    } else {
+      tl.fromTo("#t-demo-titre-scrim", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "sine.out" }, 0.1);
+      wordsIn(".t-demo-tw", 0.2, 0.11);
+    }
+    // ---- block 2: key word, rule, credit (local time of this file: seconds since the host's data-start) ----
+    tl.fromTo("#t-demo-mot-scrim", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "sine.out" }, 1.2);
+    wordsIn(".t-demo-mw", 1.3, 0.08);
+    tl.fromTo("#t-demo-rule", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.7, ease: "power3.out" }, 1.55);
+    wordsIn(".t-demo-cw", 1.75, 0.07);
+    // ---- exit: short blur-out, landing before the clips end (8.6) -------------------
+    blurOut(".t-demo-tw", 7.85);
+    blurOut(".t-demo-mw", 7.9);
+    blurOut(".t-demo-cw", 7.9);
+    tl.fromTo("#t-demo-rule", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power2.in", immediateRender: false }, 7.9);
+    tl.fromTo(["#t-demo-titre-scrim", "#t-demo-mot-scrim"], { opacity: 1 }, { opacity: 0, duration: 0.5, ease: "sine.in", immediateRender: false }, 7.95);
+
+    window.__timelines["t-demo"] = tl;
+  </script>
+</template>

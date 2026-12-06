@@ -1,0 +1,21 @@
+<template>
+  <!-- Ligne de passage entre l'hommage et la signature : dit le rôle du logo (qui présente), sans toucher à l'outro.
+       Hôte à 78,9 s (0,9 s de noir après le film) : la ligne est pleine crème en 0,36 s, AVANT le logo (79,95 s), et reste jusqu'à la fin.
+       50 px : capitales de 36 px de haut ; la ligne (y 490 – 527) reste 100 px au-dessus du logo. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #t-signature-line { position: absolute; left: 0; top: 479px; width: 1080px; height: 60px; line-height: 60px; text-align: center; white-space: nowrap;
+      font-family: "Inter", sans-serif; font-weight: 500; font-size: 50px; letter-spacing: 0.14em; text-transform: uppercase; color: #fbf5e8; }
+    #t-signature-text { display: inline-block; padding-left: 0.14em; /* compense l'interlettrage de fin : ligne centrée à l'œil */ }
+  </style>
+  <div id="root" data-composition-id="t-signature" data-width="1080" data-height="1920">
+    <div id="t-signature-line" class="clip" data-start="0" data-duration="4.85">
+      <span id="t-signature-text" data-var-text="bridge">Un hommage présenté par</span>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#t-signature-text", { opacity: 0 }, { opacity: 1, duration: 0.36, ease: "sine.out" }, 0);
+    window.__timelines["t-signature"] = tl;
+  </script>
+</template>
