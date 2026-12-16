@@ -3,20 +3,20 @@
   <style>
     #root { position: absolute; inset: 0; }
     #b-top { position: absolute; left: 80px; top: 270px; width: 920px; text-align: center; }
-    #b-km { font: 700 130px/1 "Playfair Display", Georgia, serif; color: #e3b34c; }
-    #b-sub { font: 700 40px/1.3 Inter, sans-serif; color: #f4f1ea; margin-top: 14px; }
-    #b-bot { position: absolute; left: 80px; top: 1460px; width: 920px; text-align: center; }
-    #b-route { font: 700 38px/1.3 Inter, sans-serif; color: #f4f1ea; }
+    #b-km { font: 700 124px/1 "Playfair Display", Georgia, serif; color: #e3b34c; }
+    #b-sub { font: 700 38px/1.35 Inter, sans-serif; color: #f4f1ea; margin-top: 14px; }
+    #b-bot { position: absolute; left: 80px; top: 1380px; width: 920px; text-align: center; }
+    #b-route { font: 700 34px/1.35 Inter, sans-serif; color: #f4f1ea; }
     #b-note { font: 400 28px/1.35 Inter, sans-serif; color: #d8d3c7; margin-top: 16px; }
   </style>
   <div id="root" data-composition-id="bilan" data-width="1080" data-height="1920">
-    <div id="b-top" class="clip" data-start="0" data-duration="3.7">
-      <p id="b-km">9 190 km</p>
-      <p id="b-sub">3 vols · 4 pays</p>
+    <div id="b-top" class="clip" data-start="0" data-duration="4.5">
+      <p id="b-km">29 850 km</p>
+      <p id="b-sub">6 vols · ≈ 42 h dans les airs<br />6 pays · 4 continents</p>
     </div>
-    <div id="b-bot" class="clip" data-start="0" data-duration="3.7">
-      <p id="b-route">Djibouti → Istanbul → Casablanca → Bamako</p>
-      <p id="b-note">Distances à vol d'oiseau entre centres-villes</p>
+    <div id="b-bot" class="clip" data-start="0" data-duration="4.5">
+      <p id="b-route">Djibouti → Istanbul → Casablanca → Bamako<br />→ New York → Doha → Djibouti</p>
+      <p id="b-note">Temps de vol indicatifs, à confirmer · distances à vol d'oiseau</p>
     </div>
   </div>
   <script>
@@ -24,7 +24,7 @@
     tl.fromTo("#b-km", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 0.3);
     tl.fromTo("#b-sub", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.5);
     tl.fromTo("#b-route, #b-note", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.1 }, 0.7);
-    tl.to("#b-top, #b-bot", { opacity: 0, duration: 0.4, ease: "power2.in" }, 3.25);
+    tl.to("#b-top, #b-bot", { opacity: 0, duration: 0.28, ease: "power2.in" }, 4.2);
     window.__timelines["bilan"] = tl;
   </script>
 </template>

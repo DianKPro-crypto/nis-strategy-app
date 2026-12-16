@@ -1,0 +1,125 @@
+<template>
+  <!-- Avion 3D de chaque vol (modèle stylisé, couleurs de queue sans logo). Temps local = temps film − 3 s -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #plane-box { position: absolute; left: 92px; top: 1336px; width: 400px; height: 258px; }
+    #plane-cv { position: absolute; left: 0; top: 0; width: 400px; height: 258px; }
+  </style>
+  <div id="root" data-composition-id="avion" data-width="1080" data-height="1920">
+    <div id="plane-box" class="clip" data-start="0" data-duration="41.5"><canvas id="plane-cv" width="400" height="258"></canvas></div>
+  </div>
+  <script>
+    {
+      const S = [0, 5.5, 11.6, 17.2, 25.7, 35.5], E = 41.5;
+      // L longueur, r rayon fuselage, sp demi-envergure, sw flèche, er rayon moteur, tip: type de saumon
+      const TK = "#C8102E", AT = "#C1272D", QR = "#5C0632";
+      const specs = [
+        { L: 3.0, r: 0.15, sp: 1.45, sw: 0.62, er: 0.11, tip: "blend", tail: TK, belly: "#ffffff" },
+        { L: 3.7, r: 0.22, sp: 1.95, sw: 0.78, er: 0.2, tip: "none", tail: TK, belly: "#ffffff" },
+        { L: 2.8, r: 0.15, sp: 1.45, sw: 0.6, er: 0.13, tip: "split", tail: AT, belly: "#ffffff" },
+        { L: 3.2, r: 0.2, sp: 1.9, sw: 0.72, er: 0.18, tip: "raked", tail: AT, belly: "#ffffff" },
+        { L: 3.7, r: 0.22, sp: 1.95, sw: 0.78, er: 0.2, tip: "none", tail: QR, belly: "#e9e6e2" },
+        { L: 2.7, r: 0.15, sp: 1.4, sw: 0.58, er: 0.12, tip: "shark", tail: QR, belly: "#e9e6e2" }
+      ];
+      const cv = document.getElementById("plane-cv");
+      const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1);
+      renderer.setSize(400, 258, false);
+      renderer.setClearColor(0x000000, 0);
+      const scene = new THREE.Scene();
+      const cam = new THREE.PerspectiveCamera(30, 400 / 258, 0.1, 100);
+      cam.position.set(-4.3, 1.9, 5.3);
+      cam.lookAt(0.15, -0.05, 0);
+      scene.add(new THREE.HemisphereLight(0xfff3d6, 0x1a1a19, 0.9));
+      const sun = new THREE.DirectionalLight(0xffffff, 1.1);
+      sun.position.set(-3, 5, 4);
+      scene.add(sun);
+      const rim = new THREE.DirectionalLight(0xe3b34c, 0.6);
+      rim.position.set(4, 1, -4);
+      scene.add(rim);
+
+      const mat = (c, m) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: m || 0.15, side: THREE.DoubleSide });
+      function flat(points, depth) {
+        const sh = new THREE.Shape();
+        points.forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y)));
+        const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false });
+        g.translate(0, 0, -depth / 2);
+        return g;
+      }
+      function build(s) {
+        const grp = new THREE.Group();
+        const white = mat("#f6f4ef"), tail = mat(s.tail), grey = mat("#9a968d", 0.5), dark = mat("#1b1b1d");
+        // fuselage le long de X, nez vers −X
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(s.r, s.r, s.L * 0.72, 32), white);
+        body.rotation.z = Math.PI / 2; grp.add(body);
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(s.r, 32, 16), white);
+        nose.scale.set(2.1, 1, 1); nose.position.x = -s.L * 0.36; grp.add(nose);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(s.r, s.L * 0.28, 32), white);
+        cone.rotation.z = -Math.PI / 2; cone.position.set(s.L * 0.5, s.r * 0.35, 0); cone.scale.set(1, 1, 0.85); grp.add(cone);
+        // bande ventrale + vitres cockpit
+        const belly = new THREE.Mesh(new THREE.CylinderGeometry(s.r * 1.005, s.r * 1.005, s.L * 0.72, 32, 1, true, Math.PI * 0.75, Math.PI * 0.5), mat(s.belly));
+        belly.rotation.z = Math.PI / 2; grp.add(belly);
+        const wind = new THREE.Mesh(new THREE.BoxGeometry(s.r * 0.6, s.r * 0.22, s.r * 1.3), dark);
+        wind.position.set(-s.L * 0.43, s.r * 0.42, 0); grp.add(wind);
+        // ailes (X vers l'arrière, Y = envergure avant rotation)
+        const root = s.L * 0.24, tipC = root * 0.28, x0 = -s.L * 0.12;
+        const wingPts = [[x0, 0], [x0 + root, 0], [x0 + s.sw + tipC, s.sp], [x0 + s.sw, s.sp]];
+        [1, -1].forEach((side) => {
+          const wg = new THREE.Mesh(flat(wingPts, 0.035), white);
+          wg.rotation.x = -Math.PI / 2 * side; wg.rotation.z = 0; wg.position.y = -s.r * 0.45;
+          wg.rotation.y = 0; wg.rotateOnAxis(new THREE.Vector3(1, 0, 0), side * 0.06);
+          grp.add(wg);
+          // saumons
+          const tx = x0 + s.sw + tipC * 0.5, tz = side * s.sp;
+          if (s.tip !== "none" && s.tip !== "raked") {
+            const h = s.tip === "blend" ? 0.26 : 0.2;
+            const wl = new THREE.Mesh(flat([[0, 0], [tipC, 0], [tipC * 1.1, h], [tipC * 0.7, h]], 0.025), tail);
+            wl.position.set(x0 + s.sw, -s.r * 0.45 + s.sp * 0.06, tz); grp.add(wl);
+            if (s.tip === "split") {
+              const lo = new THREE.Mesh(flat([[0, 0], [tipC, 0], [tipC * 0.9, -0.12], [tipC * 0.6, -0.12]], 0.025), tail);
+              lo.position.copy(wl.position); grp.add(lo);
+            }
+          }
+          // moteur sous l'aile
+          const ez = side * s.sp * 0.36, ex = x0 + s.sw * 0.36 - s.er * 1.4;
+          const eng = new THREE.Mesh(new THREE.CylinderGeometry(s.er, s.er * 0.82, s.er * 4.2, 28), grey);
+          eng.rotation.z = Math.PI / 2; eng.position.set(ex, -s.r * 0.45 - s.er * 1.1, ez); grp.add(eng);
+          const intake = new THREE.Mesh(new THREE.CircleGeometry(s.er * 0.9, 28), dark);
+          intake.rotation.y = -Math.PI / 2; intake.position.set(ex - s.er * 2.11, eng.position.y, ez); grp.add(intake);
+          // empennage horizontal
+          const hs = s.sp * 0.36, hx = s.L * 0.42;
+          const st = new THREE.Mesh(flat([[hx, 0], [hx + root * 0.45, 0], [hx + root * 0.45 + hs * 0.5, hs], [hx + hs * 0.5, hs]], 0.025), white);
+          st.rotation.x = -Math.PI / 2 * side; st.position.y = s.r * 0.35; grp.add(st);
+        });
+        // dérive aux couleurs de la compagnie (sans logo)
+        const fx = s.L * 0.38, fh = s.r * 4.6;
+        const fin = new THREE.Mesh(flat([[fx, 0], [fx + s.L * 0.2, 0], [fx + s.L * 0.27, fh], [fx + s.L * 0.17, fh]], 0.04), tail);
+        fin.position.y = s.r * 0.6; grp.add(fin);
+        grp.scale.setScalar(3.3 / s.L);
+        return grp;
+      }
+      const planes = specs.map(build);
+      planes.forEach((p) => { p.visible = false; scene.add(p); });
+
+      function draw(t) {
+        let i = 0;
+        S.forEach((s, j) => { if (t >= s) i = j; });
+        const s0 = S[i], s1 = i < 5 ? S[i + 1] : E, u = t - s0;
+        planes.forEach((p, j) => (p.visible = j === i));
+        const p = planes[i];
+        const enter = Math.min(1, Math.max(0, (u - 0.15) / 0.7));
+        const ee = 1 - Math.pow(1 - enter, 3);
+        const exit = Math.min(1, Math.max(0, (t - (s1 - 0.34)) / 0.3));
+        p.position.set(-2.2 * (1 - ee) + 3.0 * exit * exit, 0.06 * Math.sin(t * 1.6), 0);
+        p.rotation.set(0.05 * Math.sin(t * 1.1) - 0.12, 0.35 + 0.1 * Math.sin(t * 0.7), 0.04 * Math.sin(t * 1.3));
+        renderer.domElement.style.opacity = String(ee * (1 - exit));
+        renderer.render(scene, cam);
+      }
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to(clock, { t: E, duration: E, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      window.__timelines["avion"] = tl;
+      draw(0);
+    }
+  </script>
+</template>
