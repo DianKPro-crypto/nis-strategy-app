@@ -1,0 +1,27 @@
+<template>
+  <!-- Page de garde : visible dès la première image (vignette) -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #g-top { position: absolute; left: 110px; top: 280px; width: 860px; }
+    #g-title { font: 700 92px/1.04 "Playfair Display", Georgia, serif; color: #f4f1ea; }
+    #g-bot { position: absolute; left: 80px; top: 1450px; width: 920px; text-align: center; }
+    #g-route { font: 700 40px/1.3 Inter, sans-serif; color: #e3b34c; }
+    #g-sub { font: 400 34px/1.35 Inter, sans-serif; color: #f4f1ea; margin-top: 10px; }
+  </style>
+  <div id="root" data-composition-id="garde" data-width="1080" data-height="1920">
+    <div id="g-top" class="clip" data-start="0" data-duration="3">
+      <h1 id="g-title" data-var-text="titre">De la Corne de l'Afrique au Sahel</h1>
+    </div>
+    <div id="g-bot" class="clip" data-start="0" data-duration="3">
+      <p id="g-route">Djibouti → Istanbul → Casablanca → Bamako</p>
+      <p id="g-sub">3 vols · 4 pays · 9 190 km</p>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#g-title", { y: 0 }, { y: -10, duration: 2.3, ease: "none" }, 0);
+    tl.to("#g-title", { opacity: 0, y: -40, duration: 0.45, ease: "power2.in" }, 2.45);
+    tl.to("#g-route, #g-sub", { opacity: 0, y: 30, duration: 0.45, ease: "power2.in", stagger: 0.05 }, 2.4);
+    window.__timelines["garde"] = tl;
+  </script>
+</template>
