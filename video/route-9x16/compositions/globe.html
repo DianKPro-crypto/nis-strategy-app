@@ -1,0 +1,235 @@
+<template>
+  <!-- Globe 3D : six vols Djibouti → Istanbul → Casablanca → Bamako → New York → Doha → Djibouti -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #globe-cv { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  </style>
+  <div id="root" data-composition-id="globe" data-width="1080" data-height="1920">
+    <canvas id="globe-cv" class="clip" data-start="0" data-duration="52.0" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script>
+    {
+      const W = 1080, H = 1920, CX = 540, CY = 860, R0 = 420;
+      // Villes uniques ; side = côté de l'étiquette, dy = décalage vertical
+      const C = {
+        JIB: { n: "Djibouti", s: "Départ et arrivée", p: [43.145, 11.588], id: "262", side: 1, dy: 80 },
+        IST: { n: "Istanbul", s: "Escale 1 · Turquie", p: [28.978, 41.008], id: "792", side: 1, dy: -85 },
+        CMN: { n: "Casablanca", s: "Escale 2 · Maroc", p: [-7.589, 33.573], id: "504", side: -1, dy: -20 },
+        BKO: { n: "Bamako", s: "Escale 3 · Mali", p: [-8.003, 12.639], id: "466", side: -1, dy: 70 },
+        NYC: { n: "New York", s: "Escale 4 · États-Unis", p: [-74.006, 40.713], id: "840", side: -1, dy: -110 },
+        DOH: { n: "Doha", s: "Escale 5 · Qatar", p: [51.531, 25.286], id: "634", side: 1, dy: 0 }
+      };
+      const order = ["JIB", "IST", "CMN", "BKO", "NYC", "DOH", "JIB"];
+      // Calendrier (s, temps film) — identique à etapes.html et avion.html
+      const LEGS = [
+        { s: 3.0, e: 7.8, via: [] },
+        { s: 9.7, e: 14.4, via: [] },
+        { s: 16.3, e: 20.5, via: [] },
+        { s: 22.4, e: 29.5, via: ["CMN"] },
+        { s: 31.4, e: 39.8, via: [] },
+        { s: 41.7, e: 45.6, via: [] }
+      ];
+      const OVER = [-5, 30], OUT = 47.5;
+      const legs = LEGS.map((L, i) => {
+        const stops = [order[i], ...L.via, order[i + 1]].map((k) => C[k].p);
+        const segs = [];
+        for (let j = 0; j < stops.length - 1; j++) {
+          const d = d3.geoDistance(stops[j], stops[j + 1]);
+          segs.push({ ip: d3.geoInterpolate(stops[j], stops[j + 1]), d, h: Math.min(0.26, 0.06 + d * 0.32) });
+        }
+        const tot = segs.reduce((a, x) => a + x.d, 0);
+        const at = (f) => {
+          let x = f * tot;
+          for (const sg of segs) {
+            if (x <= sg.d || sg === segs[segs.length - 1]) { const u = Math.min(1, x / sg.d); return { p: sg.ip(u), h: sg.h * Math.sin(Math.PI * u) }; }
+            x -= sg.d;
+          }
+        };
+        return { ...L, at, tot, viaP: L.via.map((k) => C[k].p) };
+      });
+      const cv = document.getElementById("globe-cv"), ctx = cv.getContext("2d");
+      const proj = d3.geoOrthographic().clipAngle(90).precision(0.3);
+      const path = d3.geoPath(proj, ctx);
+      const grat = d3.geoGraticule10();
+      const w = window.WORLD, o = w.objects.countries;
+      const land = topojson.merge(w, o.geometries);
+      const borders = topojson.mesh(w, o, (a, b) => a !== b);
+      const feats = topojson.feature(w, o).features;
+      const hiF = {};
+      Object.keys(C).forEach((k) => (hiF[k] = feats.find((f) => f.id === C[k].id)));
+      const ease = d3.easeCubicInOut;
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const clamp = (x) => Math.max(0, Math.min(1, x));
+
+      function state(t) {
+        let leg = -1, k = 0, arrived = 0;
+        legs.forEach((l, i) => { if (t >= l.e) arrived = i + 1; else if (t >= l.s && leg < 0) { leg = i; k = (t - l.s) / (l.e - l.s); } });
+        const ZMAX = 1.05;
+        let cam, zoom;
+        if (t < 2.4) { cam = OVER; zoom = 0.9 + 0.03 * (t / 2.4); }
+        else if (t < LEGS[0].s) { const q = ease((t - 2.4) / 0.6); cam = d3.geoInterpolate(OVER, C.JIB.p)(q); zoom = lerp(0.93, ZMAX, q); }
+        else if (leg >= 0) {
+          const l = legs[leg];
+          cam = l.at(Math.max(0, ease(k) - 0.03)).p;
+          zoom = ZMAX - (0.1 + 0.12 * (l.tot / Math.PI)) * Math.sin(Math.PI * k);
+        } else if (t < OUT) { cam = C[order[arrived]].p; zoom = ZMAX; }
+        else { const q = ease(clamp((t - OUT) / 1.6)); cam = d3.geoInterpolate(C.JIB.p, OVER)(q); zoom = lerp(ZMAX, 0.88, q); }
+        return { leg, k: ease(k), raw: k, arrived, cam, zoom };
+      }
+
+      function lift(pt, h) { const q = proj(pt); return [CX + (q[0] - CX) * (1 + h), CY + (q[1] - CY) * (1 + h)]; }
+      function visible(pt, h, view, r) {
+        if (Math.cos(d3.geoDistance(pt, view)) >= 0) return true;
+        const q = lift(pt, h); return Math.hypot(q[0] - CX, q[1] - CY) > r;
+      }
+      function arcPts(l, upto) {
+        const n = Math.max(2, Math.ceil(200 * upto)), out = [];
+        for (let j = 0; j <= n; j++) out.push(l.at((upto * j) / n));
+        return out;
+      }
+      function stroke(pts, view, r, lw, a) {
+        ctx.beginPath(); let pen = false;
+        for (const x of pts) {
+          if (!visible(x.p, x.h, view, r)) { pen = false; continue; }
+          const q = lift(x.p, x.h); pen ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); pen = true;
+        }
+        ctx.lineWidth = lw; ctx.globalAlpha = a; ctx.stroke(); ctx.globalAlpha = 1;
+      }
+
+      // Étiquettes : une seule taille pour toutes les villes
+      const F1 = '700 42px "Playfair Display", Georgia, serif', F2 = '700 28px Inter, sans-serif';
+      let BW = 0;
+      const BH = 42 + 28 + 40;
+      function measure() {
+        BW = 0;
+        Object.values(C).forEach((c) => {
+          ctx.font = F1; const a = ctx.measureText(c.n).width;
+          ctx.font = F2; const b = ctx.measureText(c.s).width;
+          BW = Math.max(BW, a, b);
+        });
+        BW = Math.ceil(BW + 44);
+      }
+      // index d'escale de chaque ville (première visite)
+      const firstIdx = {};
+      order.forEach((k, i) => { if (!(k in firstIdx)) firstIdx[k] = i; });
+
+      function draw(t) {
+        if (!BW) measure();
+        const s = state(t);
+        const view = [s.cam[0], s.cam[1] - 6];
+        const r = R0 * s.zoom;
+        proj.translate([CX, CY]).scale(r).rotate([-view[0], -view[1]]);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+
+        let g = ctx.createRadialGradient(CX, CY, r * 0.9, CX, CY, r * 1.28);
+        g.addColorStop(0, "rgba(227,179,76,.24)"); g.addColorStop(1, "rgba(227,179,76,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(CX, CY, r * 1.28, 0, 7); ctx.fill();
+        g = ctx.createRadialGradient(CX - r * 0.35, CY - r * 0.4, r * 0.1, CX, CY, r);
+        g.addColorStop(0, "#22303d"); g.addColorStop(1, "#0e1319");
+        ctx.fillStyle = g; ctx.beginPath(); path({ type: "Sphere" }); ctx.fill();
+        ctx.beginPath(); path(grat); ctx.strokeStyle = "rgba(244,241,234,.08)"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath(); path(land); ctx.fillStyle = "#4a463d"; ctx.fill();
+        Object.keys(C).forEach((k) => {
+          const i = firstIdx[k];
+          const lit = i <= s.arrived;
+          ctx.beginPath(); path(hiF[k]); if (!lit) return; ctx.fillStyle = "rgba(227,179,76,.62)"; ctx.fill();
+        });
+        ctx.beginPath(); path(borders); ctx.strokeStyle = "rgba(11,11,12,.6)"; ctx.lineWidth = 1; ctx.stroke();
+        g = ctx.createRadialGradient(CX, CY, r * 0.7, CX, CY, r);
+        g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.45)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(CX, CY, r, 0, 7); ctx.fill();
+
+        ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#E3B34C";
+        legs.forEach((l, i) => {
+          const upto = i < s.arrived ? 1 : i === s.leg ? s.k : 0;
+          if (!upto) return;
+          const pts = arcPts(l, upto);
+          ctx.strokeStyle = "#E3B34C"; ctx.shadowColor = "rgba(227,179,76,.95)"; ctx.shadowBlur = 22;
+          stroke(pts, view, r, 6, 1); ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#FFF3D6"; stroke(pts, view, r, 2, 0.8);
+          if (i === s.leg) {
+            const tip = pts[pts.length - 1], pv = pts[Math.max(0, pts.length - 4)];
+            if (visible(tip.p, tip.h, view, r)) {
+              const q = lift(tip.p, tip.h), q0 = lift(pv.p, pv.h);
+              const sc = 0.45 + 0.75 * Math.min(1, s.raw / 0.12, (1 - s.raw) / 0.12);
+              ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(Math.atan2(q[1] - q0[1], q[0] - q0[0])); ctx.scale(sc, sc);
+              ctx.fillStyle = "#FFF3D6"; ctx.shadowColor = "#E3B34C"; ctx.shadowBlur = 26;
+              ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-12, -12); ctx.lineTo(-6, 0); ctx.lineTo(-12, 12); ctx.closePath(); ctx.fill();
+              ctx.restore();
+            }
+          }
+        });
+
+        const arrivedKey = s.leg < 0 ? order[s.arrived] : null;
+        const boxes = [];
+        const pop = (t0) => clamp((t - t0) / 0.35);
+        Object.keys(C).forEach((key, j) => {
+          const c = C[key], i = firstIdx[key];
+          if (d3.geoDistance(c.p, view) > Math.PI / 2 - 0.05) return;
+          const q = proj(c.p), reached = i <= s.arrived;
+          // apparition : Djibouti à 2,6 s ; chaque escale à son atterrissage ; toutes au bilan
+          let a = 0;
+          if (t >= OUT) a = key === "JIB" ? 1 : pop(OUT + 0.4 + 0.22 * j);
+          else if (s.leg >= 0 && order[s.leg] === key) a = 1;
+          else if (arrivedKey === key) a = s.arrived === 0 ? pop(2.6) : pop(legs[s.arrived - 1].e);
+          const dotOn = t >= OUT ? 1 : reached && (key === arrivedKey || (s.leg >= 0 && order[s.leg] === key) || key === "JIB") ? 1 : reached ? 0.8 : 0;
+          if (key === arrivedKey && t >= 2.6 && t < OUT) {
+            const ph = (t % 1.4) / 1.4;
+            ctx.beginPath(); ctx.arc(q[0], q[1], 12 + ph * 40, 0, 7);
+            ctx.strokeStyle = `rgba(227,179,76,${1 - ph})`; ctx.lineWidth = 4; ctx.stroke();
+            // onde d'atterrissage
+            if (s.arrived > 0) {
+              const b = clamp((t - legs[s.arrived - 1].e) / 0.9);
+              if (b > 0 && b < 1) {
+                ctx.beginPath(); ctx.arc(q[0], q[1], 14 + b * 120, 0, 7);
+                ctx.strokeStyle = `rgba(255,243,214,${0.9 * (1 - b)})`; ctx.lineWidth = 6 * (1 - b) + 1; ctx.stroke();
+              }
+            }
+          }
+          if (dotOn) {
+            ctx.globalAlpha = dotOn;
+            ctx.beginPath(); ctx.arc(q[0], q[1], 13, 0, 7);
+            ctx.fillStyle = "#E3B34C"; ctx.fill();
+            ctx.lineWidth = 4; ctx.strokeStyle = "#0B0B0C"; ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+          if (a <= 0) return;
+          let bx = c.side > 0 ? q[0] + 26 : q[0] - BW - 26, by = q[1] - BH / 2 + c.dy;
+          bx = Math.max(40, Math.min(W - BW - 40, bx));
+          boxes.push({ c, bx, by, reached: true, a });
+        });
+        // évite que deux étiquettes se chevauchent : on décale vers le bas
+        boxes.sort((p, q) => p.by - q.by);
+        boxes.forEach((b, j) => {
+          for (let m = 0; m < j; m++) {
+            const p = boxes[m];
+            if (Math.abs(p.bx - b.bx) < BW + 8 && b.by < p.by + BH + 8 && b.by + BH > p.by - 8) b.by = p.by + BH + 8;
+          }
+        });
+        boxes.forEach(({ c, bx, by, reached, a }) => {
+          const e = 1 - Math.pow(1 - a, 3), sc = 0.7 + 0.3 * e;
+          ctx.save(); ctx.globalAlpha = e;
+          ctx.translate(bx + BW / 2, by + BH / 2); ctx.scale(sc, sc); ctx.translate(-bx - BW / 2, -by - BH / 2);
+          ctx.fillStyle = "rgba(11,11,12,.9)";
+          ctx.strokeStyle = reached ? "#E3B34C" : "rgba(244,241,234,.35)"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(bx, by, BW, BH, 14); ctx.fill(); ctx.stroke();
+          ctx.textBaseline = "top";
+          ctx.fillStyle = "#F4F1EA"; ctx.font = F1; ctx.fillText(c.n, bx + 22, by + 16);
+          ctx.fillStyle = reached ? "#E3B34C" : "#D8D3C7"; ctx.font = F2; ctx.fillText(c.s, bx + 22, by + 16 + 42 + 8);
+          ctx.restore();
+        });
+      }
+
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to(clock, { t: 52.0, duration: 52.0, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      window.__timelines["globe"] = tl;
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["globe-fonts"] = Promise.all([document.fonts.load(F1), document.fonts.load(F2)])
+        .then(() => { BW = 0; draw(clock.t); });
+      draw(0);
+    }
+  </script>
+</template>
