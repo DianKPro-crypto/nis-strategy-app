@@ -5,7 +5,7 @@
     #globe-cv { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
   </style>
   <div id="root" data-composition-id="globe" data-width="1080" data-height="1920">
-    <canvas id="globe-cv" class="clip" data-start="0" data-duration="49" width="1080" height="1920" data-layout-allow-overflow></canvas>
+    <canvas id="globe-cv" class="clip" data-start="0" data-duration="52.0" width="1080" height="1920" data-layout-allow-overflow></canvas>
   </div>
   <script>
     {
@@ -22,10 +22,14 @@
       const order = ["JIB", "IST", "CMN", "BKO", "NYC", "DOH", "JIB"];
       // Calendrier (s, temps film) — identique à etapes.html et avion.html
       const LEGS = [
-        { s: 3.0, e: 7.8, via: [] }, { s: 9.2, e: 13.9, via: [] }, { s: 15.3, e: 19.5, via: [] },
-        { s: 20.9, e: 28.0, via: ["CMN"] }, { s: 29.4, e: 37.8, via: [] }, { s: 39.2, e: 43.1, via: [] }
+        { s: 3.0, e: 7.8, via: [] },
+        { s: 9.7, e: 14.4, via: [] },
+        { s: 16.3, e: 20.5, via: [] },
+        { s: 22.4, e: 29.5, via: ["CMN"] },
+        { s: 31.4, e: 39.8, via: [] },
+        { s: 41.7, e: 45.6, via: [] }
       ];
-      const OVER = [-5, 30], OUT = 44.5;
+      const OVER = [-5, 30], OUT = 47.5;
       const legs = LEGS.map((L, i) => {
         const stops = [order[i], ...L.via, order[i + 1]].map((k) => C[k].p);
         const segs = [];
@@ -128,8 +132,8 @@
         ctx.beginPath(); path(land); ctx.fillStyle = "#4a463d"; ctx.fill();
         Object.keys(C).forEach((k) => {
           const i = firstIdx[k];
-          const lit = i <= s.arrived || (s.leg >= 0 && i === s.leg + 1 && s.raw > 0.85);
-          ctx.beginPath(); path(hiF[k]); ctx.fillStyle = lit ? "rgba(227,179,76,.62)" : "rgba(227,179,76,.2)"; ctx.fill();
+          const lit = i <= s.arrived;
+          ctx.beginPath(); path(hiF[k]); if (!lit) return; ctx.fillStyle = "rgba(227,179,76,.62)"; ctx.fill();
         });
         ctx.beginPath(); path(borders); ctx.strokeStyle = "rgba(11,11,12,.6)"; ctx.lineWidth = 1; ctx.stroke();
         g = ctx.createRadialGradient(CX, CY, r * 0.7, CX, CY, r);
@@ -137,10 +141,8 @@
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(CX, CY, r, 0, 7); ctx.fill();
 
         ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#E3B34C";
-        const preview = t < LEGS[0].s;
         legs.forEach((l, i) => {
           const upto = i < s.arrived ? 1 : i === s.leg ? s.k : 0;
-          if (preview || i === s.leg) { ctx.strokeStyle = "#E3B34C"; ctx.setLineDash([3, 10]); stroke(arcPts(l, 1), view, r, 2.5, 0.5); ctx.setLineDash([]); }
           if (!upto) return;
           const pts = arcPts(l, upto);
           ctx.strokeStyle = "#E3B34C"; ctx.shadowColor = "rgba(227,179,76,.95)"; ctx.shadowBlur = 22;
@@ -150,7 +152,8 @@
             const tip = pts[pts.length - 1], pv = pts[Math.max(0, pts.length - 4)];
             if (visible(tip.p, tip.h, view, r)) {
               const q = lift(tip.p, tip.h), q0 = lift(pv.p, pv.h);
-              ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(Math.atan2(q[1] - q0[1], q[0] - q0[0]));
+              const sc = 0.45 + 0.75 * Math.min(1, s.raw / 0.12, (1 - s.raw) / 0.12);
+              ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(Math.atan2(q[1] - q0[1], q[0] - q0[0])); ctx.scale(sc, sc);
               ctx.fillStyle = "#FFF3D6"; ctx.shadowColor = "#E3B34C"; ctx.shadowBlur = 26;
               ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-12, -12); ctx.lineTo(-6, 0); ctx.lineTo(-12, 12); ctx.closePath(); ctx.fill();
               ctx.restore();
@@ -160,24 +163,41 @@
 
         const arrivedKey = s.leg < 0 ? order[s.arrived] : null;
         const boxes = [];
-        Object.keys(C).forEach((key) => {
+        const pop = (t0) => clamp((t - t0) / 0.35);
+        Object.keys(C).forEach((key, j) => {
           const c = C[key], i = firstIdx[key];
           if (d3.geoDistance(c.p, view) > Math.PI / 2 - 0.05) return;
           const q = proj(c.p), reached = i <= s.arrived;
-          const next = s.leg >= 0 ? order[s.leg + 1] === key : order[s.arrived + 1] === key;
-          const showLabel = t < LEGS[0].s || t >= OUT || reached || next;
-          if (key === arrivedKey && t >= LEGS[0].s - 0.4 && t < OUT) {
+          // apparition : Djibouti à 2,6 s ; chaque escale à son atterrissage ; toutes au bilan
+          let a = 0;
+          if (t >= OUT) a = key === "JIB" ? 1 : pop(OUT + 0.4 + 0.22 * j);
+          else if (s.leg >= 0 && order[s.leg] === key) a = 1;
+          else if (arrivedKey === key) a = s.arrived === 0 ? pop(2.6) : pop(legs[s.arrived - 1].e);
+          const dotOn = t >= OUT ? 1 : reached && (key === arrivedKey || (s.leg >= 0 && order[s.leg] === key) || key === "JIB") ? 1 : reached ? 0.8 : 0;
+          if (key === arrivedKey && t >= 2.6 && t < OUT) {
             const ph = (t % 1.4) / 1.4;
             ctx.beginPath(); ctx.arc(q[0], q[1], 12 + ph * 40, 0, 7);
             ctx.strokeStyle = `rgba(227,179,76,${1 - ph})`; ctx.lineWidth = 4; ctx.stroke();
+            // onde d'atterrissage
+            if (s.arrived > 0) {
+              const b = clamp((t - legs[s.arrived - 1].e) / 0.9);
+              if (b > 0 && b < 1) {
+                ctx.beginPath(); ctx.arc(q[0], q[1], 14 + b * 120, 0, 7);
+                ctx.strokeStyle = `rgba(255,243,214,${0.9 * (1 - b)})`; ctx.lineWidth = 6 * (1 - b) + 1; ctx.stroke();
+              }
+            }
           }
-          ctx.beginPath(); ctx.arc(q[0], q[1], reached ? 13 : 10, 0, 7);
-          ctx.fillStyle = reached ? "#E3B34C" : "#D8D3C7"; ctx.fill();
-          ctx.lineWidth = 4; ctx.strokeStyle = "#0B0B0C"; ctx.stroke();
-          if (!showLabel) return;
+          if (dotOn) {
+            ctx.globalAlpha = dotOn;
+            ctx.beginPath(); ctx.arc(q[0], q[1], 13, 0, 7);
+            ctx.fillStyle = "#E3B34C"; ctx.fill();
+            ctx.lineWidth = 4; ctx.strokeStyle = "#0B0B0C"; ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+          if (a <= 0) return;
           let bx = c.side > 0 ? q[0] + 26 : q[0] - BW - 26, by = q[1] - BH / 2 + c.dy;
           bx = Math.max(40, Math.min(W - BW - 40, bx));
-          boxes.push({ c, bx, by, reached });
+          boxes.push({ c, bx, by, reached: true, a });
         });
         // évite que deux étiquettes se chevauchent : on décale vers le bas
         boxes.sort((p, q) => p.by - q.by);
@@ -187,19 +207,23 @@
             if (Math.abs(p.bx - b.bx) < BW + 8 && b.by < p.by + BH + 8 && b.by + BH > p.by - 8) b.by = p.by + BH + 8;
           }
         });
-        boxes.forEach(({ c, bx, by, reached }) => {
+        boxes.forEach(({ c, bx, by, reached, a }) => {
+          const e = 1 - Math.pow(1 - a, 3), sc = 0.7 + 0.3 * e;
+          ctx.save(); ctx.globalAlpha = e;
+          ctx.translate(bx + BW / 2, by + BH / 2); ctx.scale(sc, sc); ctx.translate(-bx - BW / 2, -by - BH / 2);
           ctx.fillStyle = "rgba(11,11,12,.9)";
           ctx.strokeStyle = reached ? "#E3B34C" : "rgba(244,241,234,.35)"; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.roundRect(bx, by, BW, BH, 14); ctx.fill(); ctx.stroke();
           ctx.textBaseline = "top";
           ctx.fillStyle = "#F4F1EA"; ctx.font = F1; ctx.fillText(c.n, bx + 22, by + 16);
           ctx.fillStyle = reached ? "#E3B34C" : "#D8D3C7"; ctx.font = F2; ctx.fillText(c.s, bx + 22, by + 16 + 42 + 8);
+          ctx.restore();
         });
       }
 
       const clock = { t: 0 };
       const tl = gsap.timeline({ paused: true });
-      tl.to(clock, { t: 49, duration: 49, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      tl.to(clock, { t: 52.0, duration: 52.0, ease: "none", onUpdate: () => draw(clock.t) }, 0);
       window.__timelines["globe"] = tl;
       window.__hf = window.__hf || {};
       window.__hf.buildReady = window.__hf.buildReady || {};

@@ -7,6 +7,9 @@
     .head { position: absolute; left: 110px; top: 280px; width: 860px; }
     .kick { font: 700 34px/1.2 Inter, sans-serif; color: #e3b34c; }
     .leg { font: 700 72px/1.08 "Playfair Display", Georgia, serif; color: #f4f1ea; margin-top: 8px; }
+    .dest { position: relative; display: inline-block; }
+    .q { display: inline-block; color: #e3b34c; }
+    .nm { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; }
     .ar { font-family: Inter, sans-serif; font-weight: 700; color: #e3b34c; }
     .card { position: absolute; left: 80px; top: 1330px; width: 920px; height: 270px; border-radius: 22px;
       background: rgba(20, 20, 19, 0.92); border: 2px solid rgba(227, 179, 76, 0.55); padding: 26px 24px 0 412px; }
@@ -16,41 +19,48 @@
     .sub { font: 400 28px/1.3 Inter, sans-serif; color: #d8d3c7; margin-top: 8px; }
   </style>
   <div id="root" data-composition-id="etapes" data-width="1080" data-height="1920">
-    <div id="v1" class="grp clip" data-start="0" data-duration="5.5">
-      <div class="head"><p class="kick">Vol 1 sur 6</p><p class="leg">Djibouti <span class="ar">→</span> Istanbul</p></div>
+    <div id="v1" class="grp clip" data-start="0" data-duration="6.25">
+      <div class="head"><p class="kick">Vol 1 sur 6</p><p class="leg">Djibouti <span class="ar">→</span> <span class="dest"><span class="q">?</span><span class="nm">Istanbul</span></span></p></div>
       <div class="card"><p class="al">Turkish Airlines</p><p class="ac">Boeing 737-900</p><p class="tm">≈ 5 h 40 de vol</p><p class="sub">3 550 km · vol TK660</p></div>
     </div>
-    <div id="v2" class="grp clip" data-start="5.5" data-duration="6.1">
-      <div class="head"><p class="kick">Vol 2 sur 6</p><p class="leg">Istanbul <span class="ar">→</span> Casablanca</p></div>
+    <div id="v2" class="grp clip" data-start="6.25" data-duration="6.6">
+      <div class="head"><p class="kick">Vol 2 sur 6</p><p class="leg">Istanbul <span class="ar">→</span> <span class="dest"><span class="q">?</span><span class="nm">Casablanca</span></span></p></div>
       <div class="card"><p class="al">Turkish Airlines</p><p class="ac">Boeing 777-300ER</p><p class="tm">≈ 4 h 50 de vol</p><p class="sub">3 310 km · vol TK617</p></div>
     </div>
-    <div id="v3" class="grp clip" data-start="11.6" data-duration="5.6">
-      <div class="head"><p class="kick">Vol 3 sur 6</p><p class="leg">Casablanca <span class="ar">→</span> Bamako</p></div>
+    <div id="v3" class="grp clip" data-start="12.85" data-duration="6.1">
+      <div class="head"><p class="kick">Vol 3 sur 6</p><p class="leg">Casablanca <span class="ar">→</span> <span class="dest"><span class="q">?</span><span class="nm">Bamako</span></span></p></div>
       <div class="card"><p class="al">Royal Air Maroc</p><p class="ac">Boeing 737 MAX 8</p><p class="tm">≈ 3 h 20 de vol</p><p class="sub">2 330 km · vol AT525</p></div>
     </div>
-    <div id="v4" class="grp clip" data-start="17.2" data-duration="8.5">
-      <div class="head"><p class="kick">Vol 4 sur 6 · correspondance à Casablanca</p><p class="leg">Bamako <span class="ar">→</span> New York</p></div>
+    <div id="v4" class="grp clip" data-start="18.95" data-duration="9.0">
+      <div class="head"><p class="kick">Vol 4 sur 6 · correspondance à Casablanca</p><p class="leg">Bamako <span class="ar">→</span> <span class="dest"><span class="q">?</span><span class="nm">New York</span></span></p></div>
       <div class="card"><p class="al">Royal Air Maroc</p><p class="ac">Boeing 787 Dreamliner</p><p class="tm">≈ 11 h 40 de vol</p><p class="sub">8 130 km · via Casablanca</p></div>
     </div>
-    <div id="v5" class="grp clip" data-start="25.7" data-duration="9.8">
-      <div class="head"><p class="kick">Vol 5 sur 6</p><p class="leg">New York <span class="ar">→</span> Doha</p></div>
+    <div id="v5" class="grp clip" data-start="27.95" data-duration="10.3">
+      <div class="head"><p class="kick">Vol 5 sur 6</p><p class="leg">New York <span class="ar">→</span> <span class="dest"><span class="q">?</span><span class="nm">Doha</span></span></p></div>
       <div class="card"><p class="al">Qatar Airways</p><p class="ac">Boeing 777-300ER</p><p class="tm">≈ 12 h 25 de vol</p><p class="sub">10 770 km · vol QR702</p></div>
     </div>
-    <div id="v6" class="grp clip" data-start="35.5" data-duration="6.0">
-      <div class="head"><p class="kick">Vol 6 sur 6</p><p class="leg">Doha <span class="ar">→</span> Djibouti</p></div>
-      <div class="card"><p class="al">Qatar Airways</p><p class="ac">Airbus A320</p><p class="tm">≈ 4 h de vol</p><p class="sub">1 760 km · retour au départ</p></div>
+    <div id="v6" class="grp clip" data-start="38.25" data-duration="6.25">
+      <div class="head"><p class="kick">Vol 6 sur 6</p><p class="leg">Doha <span class="ar">→</span> <span class="dest"><span class="q">?</span><span class="nm">Djibouti</span></span></p></div>
+      <div class="card"><p class="al">Qatar Airways</p><p class="ac">Airbus A320</p><p class="tm">≈ 4 h de vol</p><p class="sub">1 760 km · dernier vol</p></div>
     </div>
   </div>
   <script>
     {
       const tl = gsap.timeline({ paused: true });
-      const S = [0, 5.5, 11.6, 17.2, 25.7, 35.5], E = 41.5;
+      const S = [0, 6.25, 12.85, 18.95, 27.95, 38.25], E = 44.5;
+      const LAND = [4.8, 11.4, 17.5, 26.5, 36.8, 42.6];
       S.forEach((s, i) => {
         const id = "#v" + (i + 1), d = (i < 5 ? S[i + 1] : E) - s;
         tl.fromTo(id + " .kick", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, s);
         tl.fromTo(id + " .leg", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, s + 0.08);
         tl.fromTo(id + " .card", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, s + 0.15);
         tl.fromTo(id + " .card p", { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out", stagger: 0.08 }, s + 0.35);
+        // suspense : le « ? » pulse pendant le vol, la destination se révèle au toucher des roues
+        const le = LAND[i];
+        tl.fromTo(id + " .q", { scale: 1 }, { scale: 1.18, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: Math.max(1, Math.floor((le - s - 1) / 0.5)) }, s + 0.6);
+        tl.to(id + " .q", { opacity: 0, y: -30, duration: 0.25, ease: "power2.in" }, le - 0.05);
+        tl.fromTo(id + " .nm", { opacity: 0, y: 34, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(2)" }, le + 0.12);
+        tl.fromTo(id + " .nm", { color: "#ffffff" }, { color: "#f4f1ea", duration: 0.6, ease: "power1.out" }, le + 0.12);
         tl.to(id + " .head, " + id + " .card", { opacity: 0, duration: 0.3, ease: "power2.in" }, s + d - 0.34);
       });
       window.__timelines["etapes"] = tl;
