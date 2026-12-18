@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     try:
         args.f(args)
-    except (ErreurStudio, RuntimeError, ValueError, FileNotFoundError) as exc:
+    except (ErreurStudio, RuntimeError, ValueError, OSError) as exc:
         print(f"Erreur : {exc}", file=sys.stderr)
         return 1
     return 0

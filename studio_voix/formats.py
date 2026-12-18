@@ -54,23 +54,34 @@ def _regrouper(lignes: list[str], max_lignes: int) -> list[str]:
     return tete + [queue]
 
 
+def joindre(mots: list[Mot]) -> str:
+    """Recolle les mots. Whisper marque les débuts de mot par une espace (« d'ici » arrive en
+    « d » + « 'ici ») : on respecte cette information quand elle est présente."""
+    if any(m.texte.startswith(" ") for m in mots):
+        return "".join(m.texte for m in mots).strip()
+    return " ".join(m.texte.strip() for m in mots)
+
+
 def reconstituer_blocs(segments: list[Segment], max_car: int = 42, max_duree: float = 6.0) -> list[Segment]:
     """Re-découpe les segments en blocs lisibles (≤ 2 lignes de max_car, ≤ max_duree s)
     à partir des horodatages mot à mot quand ils existent."""
     blocs: list[Segment] = []
-    limite = max_car * 2
     for seg in segments:
         if not seg.mots:
             blocs.append(seg)
             continue
         courant: list[Mot] = []
         for mot in seg.mots:
-            texte_essai = " ".join(m.texte.strip() for m in courant + [mot])
-            trop_long = len(texte_essai) > limite
+            texte_essai = joindre(courant + [mot])
+            trop_long = len(couper_lignes(texte_essai, max_car, max_lignes=99)) > 2
             trop_dure = courant and (mot.fin - courant[0].debut) > max_duree
             if courant and (trop_long or trop_dure):
-                blocs.append(_bloc(courant))
-                courant = []
+                # Couper de préférence après la dernière fin de phrase du bloc (pas de mot orphelin).
+                fins = [i for i, m in enumerate(courant[:-1])
+                        if m.texte.strip().endswith((".", "!", "?", ";", ":")) and len(joindre(courant[: i + 1])) >= 20]
+                coupe = fins[-1] + 1 if fins else len(courant)
+                blocs.append(_bloc(courant[:coupe]))
+                courant = courant[coupe:]
             courant.append(mot)
             if mot.texte.strip().endswith((".", "!", "?")) and len(texte_essai) > max_car:
                 blocs.append(_bloc(courant))
@@ -81,7 +92,7 @@ def reconstituer_blocs(segments: list[Segment], max_car: int = 42, max_duree: fl
 
 
 def _bloc(mots: list[Mot]) -> Segment:
-    return Segment(mots[0].debut, mots[-1].fin, " ".join(m.texte.strip() for m in mots), list(mots))
+    return Segment(mots[0].debut, mots[-1].fin, joindre(mots), list(mots))
 
 
 def vers_srt(segments: list[Segment], max_car: int = 42) -> str:
@@ -106,9 +117,11 @@ def vers_txt(segments: list[Segment]) -> str:
 
 def vers_json(segments: list[Segment], langue: str | None = None) -> str:
     """JSON mot à mot, directement exploitable par une composition HyperFrames."""
-    mots = [asdict(m) for s in segments for m in s.mots]
+    mots = [{**asdict(m), "texte": m.texte.strip()} for s in segments for m in s.mots]
     return json.dumps(
-        {"langue": langue, "segments": [asdict(s) for s in segments], "mots": mots},
+        {"langue": langue,
+         "segments": [{"debut": s.debut, "fin": s.fin, "texte": s.texte} for s in segments],
+         "mots": mots},
         ensure_ascii=False,
         indent=2,
     )

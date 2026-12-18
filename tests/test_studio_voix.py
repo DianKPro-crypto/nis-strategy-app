@@ -7,7 +7,7 @@ import pytest
 
 from studio_voix import audio
 from studio_voix.__main__ import main
-from studio_voix.formats import (Mot, Segment, couper_lignes, horodatage, reconstituer_blocs,
+from studio_voix.formats import (Mot, Segment, couper_lignes, horodatage, joindre, reconstituer_blocs,
                                  vers_json, vers_srt, vers_vtt)
 from studio_voix.transcription import exporter
 
@@ -40,6 +40,29 @@ def test_reconstituer_blocs_duree_et_longueur():
     for b in blocs:
         assert len(b.texte) <= 84
         assert b.fin - b.debut <= 4.0 + 0.6
+
+
+def test_blocs_jamais_plus_de_deux_lignes_de_42():
+    texte = ("Bonjour. La stratégie nationale de vaccination de Djibouti vise à atteindre chaque "
+             "enfant zéro dose. La couverture en Penta 3 doit dépasser 90 % d'ici 2030.")
+    mots = [Mot(i * 0.4, i * 0.4 + 0.3, " " + m) for i, m in enumerate(texte.split())]
+    for b in reconstituer_blocs([Segment(0, 12, texte, mots)]):
+        lignes = couper_lignes(b.texte, 42, max_lignes=99)
+        assert len(lignes) <= 2 and all(len(l) <= 42 for l in lignes)
+
+
+def test_pas_de_mot_orphelin_en_fin_de_phrase():
+    texte = ("Bonjour. La stratégie nationale de vaccination de Djibouti vise à atteindre chaque "
+             "enfant zéro dose. La couverture en Penta 3 doit dépasser 90 % d'ici 2030.")
+    mots = [Mot(i * 0.4, i * 0.4 + 0.3, " " + m) for i, m in enumerate(texte.split())]
+    blocs = reconstituer_blocs([Segment(0, 12, texte, mots)])
+    assert all(len(b.texte.split()) > 1 for b in blocs)
+    assert blocs[-1].texte.endswith("d'ici 2030.")
+
+
+def test_joindre_respecte_les_mots_whisper():
+    mots = [Mot(0, 1, " d"), Mot(1, 2, "'ici"), Mot(2, 3, " 2030.")]
+    assert joindre(mots) == "d'ici 2030."
 
 
 def test_srt_vtt_json():

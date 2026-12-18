@@ -26,8 +26,11 @@ def chemin_voix(nom: str, dossier: Path = DOSSIER_VOIX) -> Path:
     chemin = dossier / f"{modele}.onnx"
     if not chemin.exists():
         dossier.mkdir(parents=True, exist_ok=True)
-        subprocess.run([sys.executable, "-m", "piper.download_voices", modele,
-                        "--download-dir", str(dossier)], check=True)
+        res = subprocess.run([sys.executable, "-m", "piper.download_voices", modele,
+                              "--download-dir", str(dossier)], capture_output=True, text=True)
+        if res.returncode != 0 or not chemin.exists():
+            raise RuntimeError(f"Téléchargement de la voix « {modele} » impossible (connexion internet ?). "
+                               f"Détail : {res.stderr.strip()[-300:]}")
     return chemin
 
 

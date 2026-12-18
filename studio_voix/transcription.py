@@ -5,6 +5,7 @@ Le modèle est téléchargé une seule fois (~0,5 à 3 Go selon la taille), puis
 """
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
 from .formats import Mot, Segment, reconstituer_blocs, vers_json, vers_srt, vers_txt, vers_vtt
@@ -15,6 +16,17 @@ LEXIQUE_PEV = (
     "Penta, DTC, RR, VPO, VPI, BCG, HPV, PCV, rotavirus, zéro dose, sous-vaccinés, chaîne du froid, "
     "DHIS2, couverture vaccinale, Djibouti, Dian K. Pro, Dr Dian Sidibé."
 )
+
+def charger_audio_16k(fichier: str | Path):
+    """Décode n'importe quel audio/vidéo en mono 16 kHz float32 via ffmpeg.
+    Évite PyAV, dont les versions récentes cassent faster-whisper 1.2 (argument metadata_errors)."""
+    import numpy as np
+    res = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(fichier), "-ac", "1", "-ar", "16000",
+                          "-f", "f32le", "-"], capture_output=True)
+    if res.returncode != 0:
+        raise RuntimeError(f"Lecture audio impossible : {res.stderr.decode(errors='ignore')[-400:]}")
+    return np.frombuffer(res.stdout, dtype=np.float32).copy()
+
 
 TAILLES = ("tiny", "base", "small", "medium", "large-v3", "large-v3-turbo")
 
@@ -29,12 +41,12 @@ def transcrire(fichier: str | Path, langue: str | None = "fr", taille: str = "la
         raise ValueError(f"Taille inconnue : {taille} ({', '.join(TAILLES)})")
     modele = WhisperModel(taille, device=appareil, compute_type="int8")
     morceaux, info = modele.transcribe(
-        str(fichier), language=langue, word_timestamps=True, vad_filter=True,
+        charger_audio_16k(fichier), language=langue, word_timestamps=True, vad_filter=True,
         initial_prompt=lexique, beam_size=5,
     )
     segments = [
         Segment(s.start, s.end, s.text.strip(),
-                [Mot(w.start, w.end, w.word.strip()) for w in (s.words or [])])
+                [Mot(w.start, w.end, w.word) for w in (s.words or [])])
         for s in morceaux
     ]
     return segments, info.language
