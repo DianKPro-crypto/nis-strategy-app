@@ -1,0 +1,35 @@
+<template>
+  <style>
+    @font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 600;font-display:block;src:url("assets/fonts/PlayfairDisplay-normal.woff2") format("woff2");}
+    @font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 600;font-display:block;src:url("assets/fonts/PlayfairDisplay-italic.woff2") format("woff2");}
+    @font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:block;src:url("assets/fonts/Inter-normal.woff2") format("woff2");}
+    #root{position:absolute;inset:0;overflow:hidden;}
+    .wrap,.cam,.full,.shade{position:absolute;inset:0;}
+    .plate{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;}
+    .t{position:absolute;white-space:nowrap;}
+    .pf{font-family:"Playfair Display",serif;} .in{font-family:"Inter",sans-serif;}
+    .cream{color:#FBF3E4;} .gold{color:#EEC363;}
+    .caps{text-transform:uppercase;}
+    .shine{background:linear-gradient(100deg,#C99A3E 0%,#EEC363 30%,#FFF4D6 48%,#EEC363 64%,#C99A3E 100%);background-size:320% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;}
+    .spk{position:absolute;opacity:0;}
+    #rituel-shade{background:linear-gradient(to bottom,rgb(11,20,68) 0%,rgb(11,20,68) 6.2%,rgba(11,20,68,.72) 13%,rgba(11,20,68,.42) 22%,rgba(11,20,68,0) 32%);} #rituel-cam{top:112px;bottom:-112px;}
+  </style>
+  <div id="root" data-composition-id="rituel" data-width="1080" data-height="1920">
+    <div id="rituel-wrap" class="wrap">
+      <div id="rituel-cam" class="cam"><video id="rituel-clip" class="clip plate" src="assets/video/rituel.mp4" data-start="0" data-duration="4.403" data-media-start="0.6" data-track-index="1" muted playsinline></video></div>
+      <div id="rituel-shade" class="shade"></div>
+      <div id="rituel-l1" class="t pf cream" style="left:0;width:1080px;text-align:center;top:262px;font-size:80px;line-height:1.15">Votre rituel</div>
+      <div id="rituel-l2" class="t pf" style="left:0;width:1080px;text-align:center;top:346px;font-size:112px;line-height:1.15;font-style:italic;font-weight:500"><span id="rituel-shine" class="shine">du soir</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const IN = (sel, t, d = 1.1, y = 22) => tl.fromTo(sel, { opacity: 0, y, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: d, ease: "power3.out" }, t);
+    const OUT = (sel, t, d = 0.6) => tl.to(sel, { opacity: 0, filter: "blur(7px)", duration: d, ease: "power2.in" }, t);
+    tl.fromTo("#rituel-wrap",{opacity:0},{opacity:1,duration:0.8,ease:"sine.inOut"},0);
+    IN("#rituel-l1",0.67); IN("#rituel-l2",1.12);
+    tl.fromTo("#rituel-shine",{backgroundPosition:"100% 0"},{backgroundPosition:"0% 0",duration:2,ease:"sine.inOut"},1.42);
+    OUT(["#rituel-l1","#rituel-l2"],3.17,0.5);
+    window.__timelines["rituel"] = tl;
+  </script>
+</template>

@@ -1,0 +1,33 @@
+<template>
+  <style>
+    @font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 600;font-display:block;src:url("assets/fonts/PlayfairDisplay-normal.woff2") format("woff2");}
+    @font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 600;font-display:block;src:url("assets/fonts/PlayfairDisplay-italic.woff2") format("woff2");}
+    @font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:block;src:url("assets/fonts/Inter-normal.woff2") format("woff2");}
+    #root{position:absolute;inset:0;overflow:hidden;}
+    .wrap,.cam,.full,.shade{position:absolute;inset:0;}
+    .plate{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;}
+    .t{position:absolute;white-space:nowrap;}
+    .pf{font-family:"Playfair Display",serif;} .in{font-family:"Inter",sans-serif;}
+    .cream{color:#FBF3E4;} .gold{color:#EEC363;}
+    .caps{text-transform:uppercase;}
+    .shine{background:linear-gradient(100deg,#C99A3E 0%,#EEC363 30%,#FFF4D6 48%,#EEC363 64%,#C99A3E 100%);background-size:320% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;}
+    .spk{position:absolute;opacity:0;}
+    .fl{position:absolute;inset:-200px;opacity:0;mix-blend-mode:screen;}
+  </style>
+  <div id="root" data-composition-id="eclats" data-width="1080" data-height="1920">
+    <div id="eclats-wrap" class="wrap">
+      <div id="eclats-0" class="fl" style="background:radial-gradient(circle at 24% 30%,rgba(255,240,205,.95) 0%,rgba(255,200,120,.6) 16%,rgba(227,160,60,.26) 34%,rgba(227,179,76,0) 58%)"></div><div id="eclats-1" class="fl" style="background:radial-gradient(circle at 78% 24%,rgba(255,240,205,.95) 0%,rgba(255,200,120,.6) 16%,rgba(227,160,60,.26) 34%,rgba(227,179,76,0) 58%)"></div><div id="eclats-2" class="fl" style="background:radial-gradient(circle at 74% 40%,rgba(255,240,205,.95) 0%,rgba(255,200,120,.6) 16%,rgba(227,160,60,.26) 34%,rgba(227,179,76,0) 58%)"></div><div id="eclats-3" class="fl" style="background:radial-gradient(circle at 70% 30%,rgba(255,240,205,.95) 0%,rgba(255,200,120,.6) 16%,rgba(227,160,60,.26) 34%,rgba(227,179,76,0) 58%)"></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const IN = (sel, t, d = 1.1, y = 22) => tl.fromTo(sel, { opacity: 0, y, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: d, ease: "power3.out" }, t);
+    const OUT = (sel, t, d = 0.6) => tl.to(sel, { opacity: 0, filter: "blur(7px)", duration: d, ease: "power2.in" }, t);
+    
+    tl.fromTo("#eclats-0",{opacity:0},{opacity:0.7,duration:0.45,ease:"sine.in"},4.881);tl.to("#eclats-0",{opacity:0,duration:0.45,ease:"sine.out"},5.331);
+    tl.fromTo("#eclats-1",{opacity:0},{opacity:0.4,duration:0.4,ease:"sine.in"},10.263);tl.to("#eclats-1",{opacity:0,duration:0.4,ease:"sine.out"},10.663);
+    tl.fromTo("#eclats-2",{opacity:0},{opacity:0.5,duration:0.45,ease:"sine.in"},15.530);tl.to("#eclats-2",{opacity:0,duration:0.45,ease:"sine.out"},15.980);
+    tl.fromTo("#eclats-3",{opacity:0},{opacity:0.6,duration:0.35,ease:"sine.in"},29.841);tl.to("#eclats-3",{opacity:0,duration:0.35,ease:"sine.out"},30.191);
+    window.__timelines["eclats"] = tl;
+  </script>
+</template>

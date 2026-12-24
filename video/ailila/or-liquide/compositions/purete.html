@@ -1,0 +1,44 @@
+<template>
+  <style>
+    @font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 600;font-display:block;src:url("assets/fonts/PlayfairDisplay-normal.woff2") format("woff2");}
+    @font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 600;font-display:block;src:url("assets/fonts/PlayfairDisplay-italic.woff2") format("woff2");}
+    @font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:block;src:url("assets/fonts/Inter-normal.woff2") format("woff2");}
+    #root{position:absolute;inset:0;overflow:hidden;}
+    .wrap,.cam,.full,.shade{position:absolute;inset:0;}
+    .plate{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;}
+    .t{position:absolute;white-space:nowrap;}
+    .pf{font-family:"Playfair Display",serif;} .in{font-family:"Inter",sans-serif;}
+    .cream{color:#FBF3E4;} .gold{color:#EEC363;}
+    .caps{text-transform:uppercase;}
+    .shine{background:linear-gradient(100deg,#C99A3E 0%,#EEC363 30%,#FFF4D6 48%,#EEC363 64%,#C99A3E 100%);background-size:320% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;}
+    .spk{position:absolute;opacity:0;}
+    
+    #purete-shade{background:radial-gradient(ellipse 60% 32% at 78% 32%,rgba(9,12,34,.82) 0%,rgba(9,12,34,.6) 48%,rgba(9,12,34,0) 100%);}
+    .r{right:58px;text-align:right;}
+    #purete-hair{position:absolute;right:62px;top:724px;width:300px;height:2px;background:linear-gradient(90deg,transparent,#EEC363);}
+  </style>
+  <div id="root" data-composition-id="purete" data-width="1080" data-height="1920">
+    <div id="purete-wrap" class="wrap">
+      <div id="purete-cam" class="cam"><img class="plate" src="assets/img/purete.jpg" alt=""></div>
+      <div id="purete-shade" class="shade"></div>
+      <div id="purete-l1" class="t pf r" style="top:376px;font-size:156px;line-height:1.1;font-weight:600"><span id="purete-shine" class="shine">100&#8239;%</span></div>
+      <div id="purete-l2" class="t pf cream r" style="top:546px;font-size:128px;line-height:1.1;font-style:italic">pure.</div>
+      <div id="purete-hair"></div>
+      <div id="purete-l3" class="t in cream caps r" style="top:760px;font-size:33px;line-height:1;font-weight:600;letter-spacing:.15em">Non torréfiée</div>
+      <div id="purete-l4" class="t in cream caps r" style="top:814px;font-size:33px;line-height:1;font-weight:600;letter-spacing:.15em">Qualité cosmétique</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const IN = (sel, t, d = 1.1, y = 22) => tl.fromTo(sel, { opacity: 0, y, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: d, ease: "power3.out" }, t);
+    const OUT = (sel, t, d = 0.6) => tl.to(sel, { opacity: 0, filter: "blur(7px)", duration: d, ease: "power2.in" }, t);
+    tl.fromTo("#purete-wrap",{opacity:0},{opacity:1,duration:0.8,ease:"sine.inOut"},0);
+    tl.fromTo("#purete-cam",{scale:1.0},{scale:1.06,duration:6.3,ease:"sine.inOut",transformOrigin:"18% 52%"},0);
+    IN("#purete-l1",0.89); tl.fromTo("#purete-shine",{backgroundPosition:"100% 0"},{backgroundPosition:"0% 0",duration:2.2,ease:"sine.inOut"},1.24);
+    IN("#purete-l2",1.49);
+    tl.fromTo("#purete-hair",{scaleX:0,opacity:1},{scaleX:1,duration:0.9,ease:"power3.out",transformOrigin:"100% 50%"},2.04);
+    IN("#purete-l3",2.29); IN("#purete-l4",2.64);
+    OUT(["#purete-l1","#purete-l2","#purete-hair","#purete-l3","#purete-l4"],4.79,0.6);
+    window.__timelines["purete"] = tl;
+  </script>
+</template>

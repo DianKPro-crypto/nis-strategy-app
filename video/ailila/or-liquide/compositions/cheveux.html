@@ -1,0 +1,36 @@
+<template>
+  <style>
+    @font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 600;font-display:block;src:url("assets/fonts/PlayfairDisplay-normal.woff2") format("woff2");}
+    @font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 600;font-display:block;src:url("assets/fonts/PlayfairDisplay-italic.woff2") format("woff2");}
+    @font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:block;src:url("assets/fonts/Inter-normal.woff2") format("woff2");}
+    #root{position:absolute;inset:0;overflow:hidden;}
+    .wrap,.cam,.full,.shade{position:absolute;inset:0;}
+    .plate{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;}
+    .t{position:absolute;white-space:nowrap;}
+    .pf{font-family:"Playfair Display",serif;} .in{font-family:"Inter",sans-serif;}
+    .cream{color:#FBF3E4;} .gold{color:#EEC363;}
+    .caps{text-transform:uppercase;}
+    .shine{background:linear-gradient(100deg,#C99A3E 0%,#EEC363 30%,#FFF4D6 48%,#EEC363 64%,#C99A3E 100%);background-size:320% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;}
+    .spk{position:absolute;opacity:0;}
+    #cheveux-shade{background:radial-gradient(ellipse 50% 24% at 6% 18.5%,rgba(11,20,68,.84) 0%,rgba(11,20,68,.66) 50%,rgba(11,20,68,0) 100%);}
+  </style>
+  <div id="root" data-composition-id="cheveux" data-width="1080" data-height="1920">
+    <div id="cheveux-wrap" class="wrap">
+      <div id="cheveux-cam" class="cam"><video id="cheveux-clip" class="clip plate" src="assets/video/cheveux.mp4" data-start="0" data-duration="4.403" data-media-start="0.0" data-track-index="1" muted playsinline></video></div>
+      <div id="cheveux-shade" class="shade"></div>
+      <div id="cheveux-k" class="t in cream caps" style="left:72px;top:262px;font-size:29px;line-height:1;font-weight:600;letter-spacing:.2em">Premier geste</div>
+      <div id="cheveux-w" class="t pf gold" style="left:68px;top:304px;font-size:104px;line-height:1.15;font-style:italic;font-weight:500">Cheveux</div>
+      <div id="cheveux-l1" class="t in cream" style="left:74px;top:448px;font-size:37px;line-height:1.25;font-weight:500">Des longueurs</div>
+      <div id="cheveux-l2" class="t in cream" style="left:74px;top:494px;font-size:37px;line-height:1.25;font-weight:500">aux pointes.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const IN = (sel, t, d = 1.1, y = 22) => tl.fromTo(sel, { opacity: 0, y, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: d, ease: "power3.out" }, t);
+    const OUT = (sel, t, d = 0.6) => tl.to(sel, { opacity: 0, filter: "blur(7px)", duration: d, ease: "power2.in" }, t);
+    tl.fromTo("#cheveux-wrap",{opacity:0},{opacity:1,duration:0.8,ease:"sine.inOut"},0);
+    IN("#cheveux-k",0.55,0.8,0); IN("#cheveux-w",0.7); IN(["#cheveux-l1","#cheveux-l2"],1.15,0.9,12);
+    OUT(["#cheveux-k","#cheveux-w","#cheveux-l1","#cheveux-l2"],3.20,0.45);
+    window.__timelines["cheveux"] = tl;
+  </script>
+</template>

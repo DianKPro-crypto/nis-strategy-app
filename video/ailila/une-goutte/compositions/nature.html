@@ -1,0 +1,64 @@
+<template>
+  <style>
+    @font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 600;font-display:block;src:url("assets/fonts/PlayfairDisplay-normal.woff2") format("woff2");}
+    @font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 600;font-display:block;src:url("assets/fonts/PlayfairDisplay-italic.woff2") format("woff2");}
+    @font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:block;src:url("assets/fonts/Inter-normal.woff2") format("woff2");}
+    #root{position:absolute;inset:0;overflow:hidden;}
+    .wrap,.cam,.full,.shade{position:absolute;inset:0;}
+    .plate{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;}
+    .t{position:absolute;white-space:nowrap;}
+    .pf{font-family:"Playfair Display",serif;} .in{font-family:"Inter",sans-serif;}
+    .cream{color:#FBF3E4;} .gold{color:#EEC363;}
+    .caps{text-transform:uppercase;}
+    .shine{background:linear-gradient(100deg,#C99A3E 0%,#EEC363 30%,#FFF4D6 48%,#EEC363 64%,#C99A3E 100%);background-size:320% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;}
+    .spk{position:absolute;opacity:0;}
+    
+    .c{left:0;width:1080px;text-align:center;} .navy{color:#0B1444;}
+    .k{left:0;width:1080px;text-align:center;top:252px;font:600 36px/1 "Inter",sans-serif;letter-spacing:.2em;word-spacing:.15em;padding-left:.2em;}
+    .h{left:0;width:1080px;text-align:center;top:290px;font:italic 500 146px/1.14 "Playfair Display",serif;}
+    .w,.l{display:inline-block;will-change:transform;} .l{padding:0 .14em;margin:0 -.14em;}
+    .p{display:inline-block;transform-origin:50% 60%;} .num{font-variant-numeric:tabular-nums;}
+    .gl{background:linear-gradient(100deg,#D9AC4C 0%,#EEC363 34%,#FFF7DE 50%,#EEC363 66%,#D9AC4C 100%);background-size:320% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;}
+    .ln{position:absolute;left:132px;height:80px;white-space:nowrap;font:600 54px/80px "Inter",sans-serif;letter-spacing:-.005em;transform-origin:0 50%;}
+    .ln .in1{display:block;padding:0 28px;}
+    .hot{position:absolute;inset:0;border-radius:40px;padding:0 28px;overflow:hidden;}
+    .bl{position:absolute;left:-62px;top:18px;width:44px;height:44px;}
+  </style>
+  <div id="root" data-composition-id="nature" data-width="1080" data-height="1920">
+    <div id="nature-wrap" class="wrap">
+      <div id="nature-k" class="t navy caps k"><span class="w">Huile</span> <span class="w">d’argan</span></div>
+      <div id="nature-h" class="t navy h" style="font-size:112px;top:300px"><span class="p"><span class="w">Naturellement</span> <span class="w">riche</span></span></div>
+      <div id="nature-n" class="t pf navy c num" style="top:640px;font-size:160px;line-height:1;font-weight:600;font-variant-numeric:lining-nums"><span class="p"><span id="nature-v">80</span>&#8239;%</span></div>
+      <div id="nature-l" class="t in navy c" style="top:816px;font-size:38px;line-height:1.18;font-weight:700"><span class="w">d’acides</span> <span class="w">gras</span><br><span class="w">insaturés</span></div>
+      <div id="nature-o9" class="t in" style="left:86px;top:1090px;height:66px;line-height:66px;padding:0 30px;border-radius:33px;background:#0B1444;color:#FFF6DD;font-size:44px;font-weight:700"><span class="p">46&#8239;% oméga-9</span></div>
+      <div id="nature-o6" class="t in" style="right:86px;top:1090px;height:66px;line-height:66px;padding:0 30px;border-radius:33px;background:#8A3F0B;color:#FFF6DD;font-size:44px;font-weight:700"><span class="p">34&#8239;% oméga-6</span></div>
+      <div id="nature-e" class="t pf navy c" style="top:1360px;font-size:100px;line-height:1.1;font-style:italic;font-weight:500"><span class="p"><span class="w">et</span> <span class="w">en</span> <span class="w">vitamine</span> <span class="w">E</span></span></div>
+      <div id="nature-note" class="t in navy c" style="top:1514px;font-size:34px;line-height:1.2;font-weight:600">Composition moyenne de l’huile d’argan</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const IN = (sel, t, d = 1.1, y = 22) => tl.fromTo(sel, { opacity: 0, y, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: d, ease: "power3.out" }, t);
+    const OUT = (sel, t, d = 0.6) => tl.to(sel, { opacity: 0, filter: "blur(7px)", duration: d, ease: "power2.in" }, t);
+    
+    const root=document.querySelector('[data-composition-id="nature"]');
+    const A=(t)=>+(t-6.6164).toFixed(4);
+    const BE=0.52636;
+    const WORDS=(sel,t,st=BE/4,y=40)=>tl.fromTo(sel,{opacity:0,y,scale:.8,rotation:-4},{opacity:1,y:0,scale:1,rotation:0,duration:.5,stagger:st,ease:"back.out(1.9)"},t);
+    const LETTERS=(sel,t)=>tl.fromTo(sel,{opacity:0,y:86,rotation:14,scale:.7},{opacity:1,y:0,rotation:0,scale:1,duration:.62,stagger:BE/9,ease:"back.out(2)"},t);
+    const WAVE=(sel,t,h=-16)=>{tl.to(sel,{y:h,duration:.16,stagger:.045,ease:"sine.out"},t);tl.to(sel,{y:0,duration:.34,stagger:.045,ease:"back.out(2.4)"},t+.16);};
+    const LIGHT=(sel,t)=>tl.fromTo(sel,{backgroundPosition:"100% 0"},{backgroundPosition:"0% 0",duration:1.1,stagger:.05,ease:"sine.inOut",immediateRender:false},t);
+    const PULSE=(sel,a,z,step,k)=>{for(let t=a;t<z-.05;t+=step){tl.to(sel,{scale:k,duration:.08,ease:"power2.out"},Math.max(0,t-.03));tl.to(sel,{scale:1,duration:.36,ease:"power2.out"},t+.05);}};
+    const LEAVE=(sel,t,d=.28)=>tl.to(sel,{opacity:0,y:-34,duration:d,stagger:.03,ease:"power2.in"},t);
+    WORDS("#nature-k .w",A(6.7375)); WORDS("#nature-h .w",A(6.8427),BE); 
+    const v={n:0},el=root.querySelector("#nature-v"); el.textContent="0"; tl.fromTo("#nature-n",{opacity:0,scale:.6},{opacity:1,scale:1,duration:.5,ease:"back.out(2)"},A(7.3691));
+    tl.to(v,{n:46,duration:1.5791,ease:"power2.inOut",onUpdate:()=>{el.textContent=Math.round(v.n);}},A(7.8955)); tl.to(v,{n:80,duration:1.0527,ease:"power2.inOut",onUpdate:()=>{el.textContent=Math.round(v.n);}},A(9.4746));
+    WORDS("#nature-l .w",A(8.4218),BE/2,24);
+    tl.fromTo("#nature-o9",{opacity:0,x:-120,scale:.8},{opacity:1,x:0,scale:1,duration:.55,ease:"back.out(1.8)"},A(9.4746)); tl.fromTo("#nature-o6",{opacity:0,x:120,scale:.8},{opacity:1,x:0,scale:1,duration:.55,ease:"back.out(1.8)"},A(10.5273));
+    PULSE("#nature-n .p",A(10.5273),A(10.9484),9,1.16); PULSE("#nature-n .p",A(12.6328),A(16.0015),2.1055,1.06);
+    WORDS("#nature-e .w",A(11.5800),BE/2); PULSE("#nature-e .p",A(13.6855),A(16.0015),2.1055,1.05);
+    tl.fromTo("#nature-note",{opacity:0,y:20},{opacity:1,y:0,duration:.5,ease:"power3.out"},A(10.5273));
+    LEAVE(["#nature-n","#nature-l","#nature-o9","#nature-o6","#nature-e","#nature-note","#nature-h","#nature-k"],A(15.7909),.24);
+    window.__timelines["nature"] = tl;
+  </script>
+</template>

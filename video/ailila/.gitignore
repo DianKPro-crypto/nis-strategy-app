@@ -1,0 +1,8 @@
+# Sorties et caches : se refabriquent avec les commandes du README
+out/
+review/
+.hyperframes/
+node_modules/
+renders/
+*.npy
+*.wav

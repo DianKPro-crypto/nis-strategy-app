@@ -1,0 +1,60 @@
+<template>
+  <style>
+    @font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 600;font-display:block;src:url("assets/fonts/PlayfairDisplay-normal.woff2") format("woff2");}
+    @font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 600;font-display:block;src:url("assets/fonts/PlayfairDisplay-italic.woff2") format("woff2");}
+    @font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:block;src:url("assets/fonts/Inter-normal.woff2") format("woff2");}
+    #root{position:absolute;inset:0;overflow:hidden;}
+    .wrap,.cam,.full,.shade{position:absolute;inset:0;}
+    .plate{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;}
+    .t{position:absolute;white-space:nowrap;}
+    .pf{font-family:"Playfair Display",serif;} .in{font-family:"Inter",sans-serif;}
+    .cream{color:#FBF3E4;} .gold{color:#EEC363;}
+    .caps{text-transform:uppercase;}
+    .shine{background:linear-gradient(100deg,#C99A3E 0%,#EEC363 30%,#FFF4D6 48%,#EEC363 64%,#C99A3E 100%);background-size:320% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;}
+    .spk{position:absolute;opacity:0;}
+    
+    .c{left:0;width:1080px;text-align:center;} .navy{color:#0B1444;}
+    .k{left:0;width:1080px;text-align:center;top:252px;font:600 36px/1 "Inter",sans-serif;letter-spacing:.2em;word-spacing:.15em;padding-left:.2em;}
+    .h{left:0;width:1080px;text-align:center;top:290px;font:italic 500 146px/1.14 "Playfair Display",serif;}
+    .w,.l{display:inline-block;will-change:transform;} .l{padding:0 .14em;margin:0 -.14em;}
+    .p{display:inline-block;transform-origin:50% 60%;} .num{font-variant-numeric:tabular-nums;}
+    .gl{background:linear-gradient(100deg,#D9AC4C 0%,#EEC363 34%,#FFF7DE 50%,#EEC363 66%,#D9AC4C 100%);background-size:320% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;}
+    .ln{position:absolute;left:132px;height:80px;white-space:nowrap;font:600 54px/80px "Inter",sans-serif;letter-spacing:-.005em;transform-origin:0 50%;}
+    .ln .in1{display:block;padding:0 28px;}
+    .hot{position:absolute;inset:0;border-radius:40px;padding:0 28px;overflow:hidden;}
+    .bl{position:absolute;left:-62px;top:18px;width:44px;height:44px;}
+    #commande-pill{padding:28px 58px;border-radius:999px;color:#0B1444;background:linear-gradient(180deg,#F8DD9C,#EEC363 55%,#D3A244);box-shadow:0 10px 40px rgba(238,195,99,.26);font-family:"Inter",sans-serif;font-weight:700;font-size:42px;line-height:1;}
+  </style>
+  <div id="root" data-composition-id="commande" data-width="1080" data-height="1920">
+    <div id="commande-wrap" class="wrap">
+      <div id="commande-title" class="t pf c" style="top:212px;font-size:124px;line-height:1.15;font-style:italic;font-weight:500"><span class="l gl" data-layout-allow-occlusion style="margin-right:-0.2120em">L</span><span class="l gl" data-layout-allow-occlusion style="margin-right:-0.1646em">’</span><span class="l gl" data-layout-allow-occlusion style="margin-right:-0.1400em">o</span><span class="l gl" data-layout-allow-occlusion style="margin-right:-0.1400em">r</span><span style="display:inline-block;width:.24em"></span><span class="l gl" data-layout-allow-occlusion style="margin-right:-0.1400em">l</span><span class="l gl" data-layout-allow-occlusion style="margin-right:-0.1400em">i</span><span class="l gl" data-layout-allow-occlusion style="margin-right:-0.1400em">q</span><span class="l gl" data-layout-allow-occlusion style="margin-right:-0.1400em">u</span><span class="l gl" data-layout-allow-occlusion style="margin-right:-0.1400em">i</span><span class="l gl" data-layout-allow-occlusion style="margin-right:-0.1400em">d</span><span class="l gl" data-layout-allow-occlusion style="margin-right:-0.1400em">e</span></div>
+      <div id="commande-sub" class="t in cream caps c" style="top:361px;font-size:35px;line-height:1;font-weight:600;letter-spacing:.17em;word-spacing:.22em;padding-left:.17em"><span class="w">Huile</span> <span class="w">d’argan</span> <span class="w">·</span> <span class="w">100&#8239;%</span> <span class="w">pure</span></div>
+      <div id="commande-row" class="t pf cream c" style="top:1172px;font-size:62px;line-height:1.15;font-style:italic;font-weight:500"><span id="commande-b0" class="p">Cheveux</span><svg class="sep" viewBox="0 0 100 100" width="26" height="26" style="margin:0 26px;vertical-align:8px" fill="#EEC363" aria-hidden="true"><path d="M50 0L64.6 14.6L85.4 14.6L85.4 35.4L100 50L85.4 64.6L85.4 85.4L64.6 85.4L50 100L35.4 85.4L14.6 85.4L14.6 64.6L0 50L14.6 35.4L14.6 14.6L35.4 14.6Z"/></svg><span id="commande-b1" class="p">Visage</span><svg class="sep" viewBox="0 0 100 100" width="26" height="26" style="margin:0 26px;vertical-align:8px" fill="#EEC363" aria-hidden="true"><path d="M50 0L64.6 14.6L85.4 14.6L85.4 35.4L100 50L85.4 64.6L85.4 85.4L64.6 85.4L50 100L35.4 85.4L14.6 85.4L14.6 64.6L0 50L14.6 35.4L14.6 14.6L35.4 14.6Z"/></svg><span id="commande-b2" class="p">Peau</span></div>
+      <div id="commande-cta" class="t c" style="top:1278px"><span id="commande-pill" class="p">Commandez dès maintenant</span></div>
+      <div id="commande-tel" class="t in cream c num" style="top:1424px;font-size:90px;line-height:1.1;font-weight:700;letter-spacing:.01em"><svg id="commande-wa" viewBox="0 0 256 258" width="100" height="101" role="img" aria-label="WhatsApp Business" style="vertical-align:-19px;margin-right:24px"><path fill="#25D366" d="M5.463 127.456c-.006 21.677 5.658 42.843 16.428 61.499L4.433 252.697l65.232-17.104a123 123 0 0 0 58.8 14.97h.054c67.815 0 123.018-55.183 123.047-123.01c.013-32.867-12.775-63.773-36.009-87.025c-23.23-23.25-54.125-36.061-87.043-36.076c-67.823 0-123.022 55.18-123.05 123.004"/><path fill="#fff" d="M1.07 127.416c-.007 22.457 5.86 44.38 17.014 63.704L0 257.147l67.571-17.717c18.618 10.151 39.58 15.503 60.91 15.511h.055c70.248 0 127.434-57.168 127.464-127.423c.012-34.048-13.236-66.065-37.3-90.15C194.633 13.286 162.633.014 128.536 0C58.276 0 1.099 57.16 1.071 127.416m40.24 60.376l-2.523-4.005c-10.606-16.864-16.204-36.352-16.196-56.363C22.614 69.029 70.138 21.52 128.576 21.52c28.3.012 54.896 11.044 74.9 31.06c20.003 20.018 31.01 46.628 31.003 74.93c-.026 58.395-47.551 105.91-105.943 105.91h-.042c-19.013-.01-37.66-5.116-53.922-14.765l-3.87-2.295l-40.098 10.513z"/><path fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round" d="M85.04 183.5V71.5H132.18Q145.21 71.5 153.93 75.22Q162.64 78.93 166.99 85.42Q171.34 91.9 171.34 100.26Q171.34 106.91 168.55 111.83Q165.75 116.75 160.94 119.87Q156.13 123 150.01 124.31V125.45Q156.7 125.71 162.63 129.03Q168.55 132.36 172.26 138.35Q175.96 144.34 175.96 152.64Q175.96 161.47 171.37 168.46Q166.77 175.45 157.7 179.47Q148.64 183.5 135.22 183.5ZM109.38 164.62H130.39Q141.11 164.62 146.02 160.72Q150.93 156.82 150.93 150.46Q150.93 145.72 148.5 142.06Q146.08 138.4 141.62 136.31Q137.15 134.23 131.01 134.23H109.38ZM109.38 118.55H128.55Q133.76 118.55 137.88 116.79Q142.01 115.03 144.39 111.76Q146.77 108.5 146.77 103.97Q146.77 97.85 142.17 94.04Q137.57 90.22 129.02 90.22H109.38Z"/></svg><span class="w">+253</span>&nbsp;<span class="w">77</span>&nbsp;<span class="w">04</span>&nbsp;<span class="w">39</span>&nbsp;<span class="w">39</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const IN = (sel, t, d = 1.1, y = 22) => tl.fromTo(sel, { opacity: 0, y, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: d, ease: "power3.out" }, t);
+    const OUT = (sel, t, d = 0.6) => tl.to(sel, { opacity: 0, filter: "blur(7px)", duration: d, ease: "power2.in" }, t);
+    
+    const root=document.querySelector('[data-composition-id="commande"]');
+    const A=(t)=>+(t-55.4420).toFixed(4);
+    const BE=0.52636;
+    const WORDS=(sel,t,st=BE/4,y=40)=>tl.fromTo(sel,{opacity:0,y,scale:.8,rotation:-4},{opacity:1,y:0,scale:1,rotation:0,duration:.5,stagger:st,ease:"back.out(1.9)"},t);
+    const LETTERS=(sel,t)=>tl.fromTo(sel,{opacity:0,y:86,rotation:14,scale:.7},{opacity:1,y:0,rotation:0,scale:1,duration:.62,stagger:BE/9,ease:"back.out(2)"},t);
+    const WAVE=(sel,t,h=-16)=>{tl.to(sel,{y:h,duration:.16,stagger:.045,ease:"sine.out"},t);tl.to(sel,{y:0,duration:.34,stagger:.045,ease:"back.out(2.4)"},t+.16);};
+    const LIGHT=(sel,t)=>tl.fromTo(sel,{backgroundPosition:"100% 0"},{backgroundPosition:"0% 0",duration:1.1,stagger:.05,ease:"sine.inOut",immediateRender:false},t);
+    const PULSE=(sel,a,z,step,k)=>{for(let t=a;t<z-.05;t+=step){tl.to(sel,{scale:k,duration:.08,ease:"power2.out"},Math.max(0,t-.03));tl.to(sel,{scale:1,duration:.36,ease:"power2.out"},t+.05);}};
+    const LEAVE=(sel,t,d=.28)=>tl.to(sel,{opacity:0,y:-34,duration:d,stagger:.03,ease:"power2.in"},t);
+    LETTERS("#commande-title .l",A(55.7947)); LIGHT("#commande-title .l",A(57.3738)); LIGHT("#commande-title .l",A(62.1111)); LIGHT("#commande-title .l",A(66.3220)); WORDS("#commande-sub .w",A(56.8474),BE/4,24);
+    tl.fromTo("#commande-b0",{opacity:0,y:40,scale:.7},{opacity:1,y:0,scale:1,duration:.5,ease:"back.out(2)"},A(57.9001));tl.fromTo("#commande-b1",{opacity:0,y:40,scale:.7},{opacity:1,y:0,scale:1,duration:.5,ease:"back.out(2)"},A(58.4265));tl.fromTo("#commande-b2",{opacity:0,y:40,scale:.7},{opacity:1,y:0,scale:1,duration:.5,ease:"back.out(2)"},A(58.9529));
+    tl.fromTo("#commande-row .sep",{opacity:0,scale:0,rotation:-180},{opacity:1,scale:1,rotation:0,duration:.5,stagger:BE,ease:"back.out(2)"},A(58.1633));
+    tl.fromTo("#commande-cta",{opacity:0,scale:.6},{opacity:1,scale:1,duration:.55,ease:"back.out(2)"},A(60.0056));
+    tl.fromTo("#commande-wa",{opacity:0,scale:0,rotation:-40},{opacity:1,scale:1,rotation:0,duration:.55,ease:"back.out(2.2)"},A(60.5320)); WORDS("#commande-tel .w",A(61.0583),BE,44);
+    PULSE("#commande-pill",A(63.1638),A(69.2696),1.0527,1.06); WAVE("#commande-tel .w",A(65.2693),-14); WAVE("#commande-tel .w",A(67.3747),-14); PULSE("#commande-wa",A(63.6902),A(69.2696),BE,1.1);
+    PULSE("#commande-b0",A(64.2165),A(69.2696),2.1055,1.1);PULSE("#commande-b1",A(64.7429),A(69.2696),2.1055,1.1);PULSE("#commande-b2",A(65.2693),A(69.2696),2.1055,1.1);
+    window.__timelines["commande"] = tl;
+  </script>
+</template>

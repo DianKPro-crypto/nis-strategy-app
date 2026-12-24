@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Aïlila — L’or liquide</title>
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 600;font-display:block;src:url("assets/fonts/PlayfairDisplay-normal.woff2") format("woff2");}
+    @font-face{font-family:"Playfair Display";font-style:italic;font-weight:400 600;font-display:block;src:url("assets/fonts/PlayfairDisplay-italic.woff2") format("woff2");}
+    @font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:block;src:url("assets/fonts/Inter-normal.woff2") format("woff2");}
+      *{margin:0;padding:0;box-sizing:border-box;}
+      html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0B1444;}
+      #root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0B1444;}
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="52.2" data-width="1080" data-height="1920">
+      <div id="garde" data-composition-id="garde" data-composition-src="compositions/garde.html" data-start="0.000" data-duration="5.781" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:1"></div>
+      <div id="origine" data-composition-id="origine" data-composition-src="compositions/origine.html" data-start="4.931" data-duration="6.182" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:2"></div>
+      <div id="purete" data-composition-id="purete" data-composition-src="compositions/purete.html" data-start="10.263" data-duration="6.167" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:3"></div>
+      <div id="rituel" data-composition-id="rituel" data-composition-src="compositions/rituel.html" data-start="15.580" data-duration="4.403" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:4"></div>
+      <div id="cheveux" data-composition-id="cheveux" data-composition-src="compositions/cheveux.html" data-start="19.133" data-duration="4.403" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:5"></div>
+      <div id="visage" data-composition-id="visage" data-composition-src="compositions/visage.html" data-start="22.686" data-duration="4.402" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:6"></div>
+      <div id="corps" data-composition-id="corps" data-composition-src="compositions/corps.html" data-start="26.238" data-duration="4.403" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:7"></div>
+      <div id="eclat" data-composition-id="eclat" data-composition-src="compositions/eclat.html" data-start="29.791" data-duration="5.299" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:8"></div>
+      <div id="commande" data-composition-id="commande" data-composition-src="compositions/commande.html" data-start="34.240" data-duration="8.410" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:9"></div>
+      <div id="signature" data-composition-id="signature" data-composition-src="compositions/signature.html" data-start="41.800" data-duration="10.400" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:10"></div>
+      <div id="eclats" data-composition-id="eclats" data-composition-src="compositions/eclats.html" data-start="0" data-duration="32" data-track-index="3" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:30;mix-blend-mode:screen"></div>
+      <audio id="musique" class="clip" src="assets/musique.m4a" data-start="0" data-duration="52.2" data-track-index="10" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
