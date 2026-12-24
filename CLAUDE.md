@@ -20,3 +20,7 @@ Préférences exprimées par Dr Sidibé ; à appliquer par défaut à toute vid�
 ### Éthique et provenance
 - Photos de terrain de Dr Sidibé uniquement ; pas d'images générées par IA présentées comme réelles.
 - Vérifier consentements (parents pour les enfants), autorisation des logos institutionnels, et marquer « Données illustratives — à valider par l'équipe pays » tant que les chiffres ne sont pas validés.
+
+## Préférences de Dr Dian Sidibé — suivi des travaux
+
+- **Toujours envoyer un message quand c'est prêt.** Dès qu'un livrable est terminé et contrôlé (vidéo, document, export), prévenir Dr Sidibé dans la conversation, avec les fichiers et un court résumé, sans attendre qu'il demande où en est le travail. Ajouter une notification sur son téléphone quand l'outil est disponible.
